@@ -11412,8 +11412,11 @@ class Router {
     const next = this.screens[name];
     if (!next) return false;
     const merged = { ...options, ...extra };
-    const state = { vpbScreen: name, opts: plainOpts(merged) };
+    // 세션을 들고 여는 화면(아케이드 직접 플레이 등)은 일시적 기록 — 옵션은 비우고 표시만 남긴다.
+    const transient = Boolean(merged.session);
+    const state = transient ? { vpbScreen: name, opts: {}, transient: true } : { vpbScreen: name, opts: plainOpts(merged) };
     const same = this.name === name;
+    const leavingTransient = Boolean(this.entry && this.entry.transient);
     this.current?.leave?.();
     this.previous = same ? this.previous : this.name;
     this.current = next;
@@ -11425,6 +11428,8 @@ class Router {
       this.record(state, true); // 첫 진입(home)은 replaceState
     } else if (this.fromPop) {
       this.entry = state; // 이미 기록 위를 되돌아온 이동이다
+    } else if (leavingTransient) {
+      this.record(state, true); // 직접 플레이 화면을 나가면 그 칸을 대신 바꾼다(뒤로가기로 빈 세션이 다시 열리지 않게)
     } else {
       this.record(state, same); // 같은 화면은 새로 쌓지 않고 그 칸만 되새긴다
     }
