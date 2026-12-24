@@ -7,7 +7,7 @@
  * - 아이콘·기타 정적 파일: cache-first + 백그라운드 갱신
  * - 새 SW는 대기 상태로 두고, 페이지의 "새 버전 적용" 버튼이 SKIP_WAITING을 보내면 즉시 활성화
  */
-const CACHE = 'vpb-v0.2.0';
+const CACHE = 'vpb-v0.3.0';
 const CORE = [
   './',
   './index.html',
