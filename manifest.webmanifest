@@ -1,0 +1,21 @@
+{
+  "name": "가상 프로야구",
+  "short_name": "가상야구",
+  "description": "100% 가상 한국 프로야구 10구단 — 3D 아케이드 타격·투구·홈런 더비 + 감독 시뮬레이션 (오프라인 지원)",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1a12",
+  "theme_color": "#0f2318",
+  "categories": ["games", "sports"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
