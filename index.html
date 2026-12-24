@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- PWA (가상 프로야구 배포 빌드) -->
 <meta name="theme-color" content="#0f2318">
-<meta name="app-version" content="0.4.1">
+<meta name="app-version" content="0.5.0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -186,6 +186,8 @@ small { font-size: 12.5px; color: var(--dim); }
 .play-transition small { padding: 2px 11px; border-radius: 999px; background: var(--amber); color: #221600; font-size: 13px; font-weight: 900; }
 .play-transition b { font-size: clamp(22px, 3.2vw, 34px); font-weight: 900; line-height: 1.15; color: #fff; }
 .play-transition span { font-size: 15px; font-weight: 700; color: #dfe8e1; }
+/* 전환 안내가 떠 있는 동안에는 조작 힌트를 감춘다 */
+.play.has-transition .bat-controls .hint, .play.has-transition .pitch-panel .hint { visibility: hidden; }
 @keyframes transition-in { from { transform: translate(-50%, -46%) scale(.94); } }
 
 .hud-info { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: stretch; border-radius: 6px; overflow: hidden; background: rgba(8, 18, 14, .86); pointer-events: none; }
@@ -194,12 +196,19 @@ small { font-size: 12.5px; color: var(--dim); }
 .duel small { min-width: 50px; }
 .duel b { font-size: 16px; }
 .duel span { font-size: 13px; color: var(--dim); }
+.duel .info-season { font-size: 12px; color: #dfe8e1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.duel .cond { font-size: 14px; }
 .speed { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: center; align-items: baseline; column-gap: 4px; min-width: 118px; padding: 8px 14px; background: rgba(0, 0, 0, .35); }
 .speed b { font: 800 36px/1 var(--num); color: var(--amber); }
 .speed span { grid-column: 1 / -1; font-weight: 800; text-align: center; }
 .hint { font-size: 13.5px; color: #dfe8e1; text-shadow: 0 1px 3px #000; }
 .mo { display: none; }
 .bat-controls { position: absolute; right: 14px; bottom: 14px; display: grid; justify-items: end; gap: 10px; }
+/* 왼손 조준 패드: 손가락이 가운데 존을 가리지 않게 왼쪽 아래에서 조준한다(모바일만) */
+.aim-pad { display: none; position: absolute; left: 8px; bottom: 8px; width: 132px; height: 112px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px; background: rgba(8, 18, 14, .58); touch-action: none; }
+.aim-pad-zone { position: absolute; inset: 20.6%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); border: 2px solid rgba(244, 240, 225, .85); pointer-events: none; }
+.aim-pad-zone span { border: 1px solid rgba(255, 255, 255, .18); }
+.aim-pad-cursor { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border: 4px solid var(--amber); border-radius: 50%; pointer-events: none; }
 .bat-buttons { display: flex; align-items: flex-end; gap: 10px; }
 .btn.swing { width: 116px; height: 72px; border: 0; border-radius: 8px; background: var(--amber); color: #221600; font-size: 24px; font-weight: 900; touch-action: none; }
 .btn.bunt { width: 72px; height: 54px; touch-action: none; }
@@ -324,11 +333,22 @@ kbd { font: 700 12px var(--num); opacity: .6; }
 .picks li { display: flex; gap: 4px; }
 .pick { flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 4px 10px; text-align: left; line-height: 1.3; }
 .pick small { grid-column: 1; }
-.tired { grid-area: 1 / 2 / 3 / 3; color: var(--red); font-size: 12.5px; font-style: normal; font-weight: 700; }
+/* 오늘 컨디션 화살표 */
+.cond { font: 900 14px/1 var(--num); letter-spacing: -.12em; }
+.cond-up2, .cond-up { color: #6fe39b; }
+.cond-flat { color: #a3b8ab; }
+.cond-down, .cond-down2 { color: #ff8d78; }
+.pen-side { grid-area: 1 / 2 / 3 / 3; display: grid; justify-items: end; gap: 2px; }
+.pen-side small { font-variant-numeric: tabular-nums; }
+.pen-gauge { display: block; width: 64px; height: 7px; border-radius: 4px; background: #0a1410; overflow: hidden; }
+.pen-gauge i { display: block; height: 100%; background: var(--green); }
+.pen-gauge.low i { background: var(--red); }
+.b2b { padding: 0 6px; border-radius: 4px; background: #6a2418; color: #ffd2c8; font-size: 12px; font-style: normal; font-weight: 800; line-height: 1.5; }
 .slot b, .pick b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
 .slot .chips, .pick .chips, .starter .chips { margin-left: 0; }
 .slot-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .slot > * { min-width: 0; }
+.mound > span { grid-column: 1 / -1; font-size: 13.5px; }
 .mound .nick { grid-column: 1 / -1; }
 .radar-row { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .radar { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -383,7 +403,7 @@ kbd { font: 700 12px var(--num); opacity: .6; }
 .hub-record { display: flex; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
 .hub-record b { font-size: 17px; }
 .hub-record span { font-size: 20px; font-weight: 900; color: var(--amber); }
-.hub-head nav { display: flex; gap: 6px; }
+.hub-head nav { display: flex; flex-wrap: wrap; gap: 6px; }
 .hub-grid { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 12px; align-items: start; }
 .hub-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .hub-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
@@ -399,8 +419,8 @@ kbd { font: 700 12px var(--num); opacity: .6; }
 .today-mid { display: grid; align-content: center; justify-items: center; padding: 10px 6px; text-align: center; }
 .today-mid h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--dim); }
 .today-mid strong { font: 900 34px/1.15 var(--num); color: var(--amber); }
-.today-go { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: end; gap: 14px; padding: 12px 16px 14px; border-top: 1px solid var(--line); background: #0d1b15; }
-.today-go .big { min-height: 56px; font-size: 18px; }
+.today-go { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1.25fr); align-items: end; gap: 14px; padding: 12px 16px 14px; border-top: 1px solid var(--line); background: #0d1b15; }
+.today-go .big { min-height: 56px; padding-inline: 12px; font-size: 18px; }
 .quick-status { margin-bottom: 4px; font-size: 13px; font-weight: 700; color: var(--dim); font-variant-numeric: tabular-nums; }
 .quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .quick-btn { flex-direction: column; gap: 0; padding: 4px; line-height: 1.25; border-color: #6b5a2a; }
@@ -531,7 +551,7 @@ kbd { font: 700 12px var(--num); opacity: .6; }
   .btn.primary:hover:not(:disabled) { background: #ffc957; }
   .btn.ghost { background: transparent; border-color: transparent; color: #2c4166; }
   .btn.ghost:hover { background: rgba(255, 255, 255, .6); color: var(--chalk); }
-  .btn[aria-pressed="true"] { background: var(--chalk); color: #fff; }
+  .btn[aria-pressed="true"], .btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--chalk); color: #fff; }
   .panel { border-radius: 14px; box-shadow: 0 2px 6px rgba(30, 60, 100, .08); }
   .trait { border-color: #d9b45a; background: #fff6dd; color: #7a4a00; }
   .gauge i { background: #f5a30f; }
@@ -642,6 +662,7 @@ body:has([data-screen="home"].no-stage) { background: #4d9a3c; }
 
 /* ── 나만의 선수: 만들기 ── */
 .my-page > *, .records-page > *, .hall-page > *, .ps-page > * { max-width: 1240px; margin-inline: auto; }
+:is(.my-page, .records-page, .hall-page, .ps-page) > .dialog-back { max-width: none; margin: 0; }
 .my-create, .my-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .my-form { display: grid; gap: 14px; }
 .my-field { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -699,6 +720,11 @@ body:has([data-screen="home"].no-stage) { background: #4d9a3c; }
 .my-line dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 8px; margin-bottom: 6px; }
 .my-line dl div { padding: 8px 4px; border-radius: 10px; background: var(--panel-2); text-align: center; }
 .my-line dt { font-size: 12.5px; font-weight: 700; color: var(--dim); }
+.my-line + .my-history { margin-top: 10px; }
+.my-history { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+.my-history li { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.my-history li:last-child { border-bottom: 0; }
+.my-year { padding: 2px 12px; border-radius: 12px; background: #12306a; color: #fff; font-size: 14px; }
 .my-line dd { font: 900 24px/1.15 var(--num); }
 
 /* ── 기록실 ── */
@@ -712,6 +738,20 @@ body:has([data-screen="home"].no-stage) { background: #4d9a3c; }
 .records-table tbody th span { display: flex; align-items: center; gap: 8px; }
 .records-table .rank { font: 800 18px var(--num); text-align: center; }
 .boards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.board-card header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.board-card header h2 { margin: 0; }
+.board-dialog { display: flex; flex-direction: column; width: min(560px, 100%); overflow: hidden; }
+.board-dialog .panel-head { flex: none; }
+.board-dialog h2 { margin: 0; font-size: 20px; }
+.board-dialog .btn { flex: none; }
+.board-scope { flex: none; display: flex; gap: 6px; margin-top: 10px; }
+.full-board { flex: 0 1 auto; min-height: 0; max-height: min(70vh, 520px); margin-top: 10px; overflow-y: auto; overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
+.full-board li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.full-board i { grid-row: span 2; font: 800 16px var(--num); color: var(--dim); text-align: center; }
+.full-board strong { grid-row: span 2; font: 800 18px var(--num); }
+.full-board .detail { grid-column: 2; grid-row: 2; }
+.full-board .mine { background: var(--pick); }
+.full-board .none { display: block; }
 .board-card h2 small, .race h2 small { margin-left: 8px; font-weight: 700; }
 .board-card li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px; border-radius: 8px; }
 .board-card li + li { border-top: 1px solid var(--line); }
@@ -798,6 +838,39 @@ body:has([data-screen="home"].no-stage) { background: #4d9a3c; }
   .progress.finish { grid-template-columns: 1fr; }
 }
 
+/* 70-spectator.css */
+/* 3D 고속 관전 */
+.spectator { cursor: grab; }
+.spectator:active { cursor: grabbing; }
+.spec-controls { position: absolute; right: 14px; bottom: 14px; display: grid; justify-items: end; gap: 8px; max-width: min(640px, calc(100% - 28px)); cursor: default; }
+.spec-ticker { max-width: 100%; padding: 6px 14px; border-radius: 6px; background: rgba(8, 18, 14, .88); font-size: 15px; font-weight: 700; line-height: 1.35; }
+.spec-ticker:empty { display: none; }
+.spec-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 12px; }
+.spec-group { display: flex; gap: 4px; }
+.spec-group .btn:not(.primary) { background: rgba(10, 22, 17, .86); }
+.spec-group .btn[aria-pressed="true"], .spec-group .btn[aria-pressed="true"]:hover, .hud-right .btn[aria-pressed="true"] { background: var(--chalk); border-color: var(--chalk); color: #10201a; }
+.spectator .statcast { top: 36%; bottom: auto; }
+.spec-panel { width: min(520px, 100%); }
+.spec-panel h2 { margin: 0; }
+.spec-panel .picks { gap: 6px; margin-top: 10px; }
+.spec-panel .pick { min-height: 54px; }
+.spec-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 8px; }
+.spec-score { font: 900 30px/1.2 var(--num); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) {
+  .spec-controls { left: 8px; right: 8px; bottom: 8px; justify-items: stretch; max-width: none; }
+  .spec-ticker { font-size: 13.5px; text-align: center; }
+  .spec-row { justify-content: space-between; gap: 6px; }
+  .spec-group .btn { padding-inline: 10px; }
+  .spec-cams { flex: 1 1 100%; }
+  .spec-cams .btn { flex: 1; min-width: 0; padding-inline: 4px; }
+}
+@media (orientation: landscape) and (max-width: 940px) and (max-height: 520px) {
+  .spec-row { flex-wrap: nowrap; }
+  .spec-cams { flex: 0 1 auto; }
+  .spec-group .btn { padding-inline: 9px; font-size: 13px; }
+}
+
 /* 90-mobile.css */
 @media (max-width: 1180px) {
   .team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -825,16 +898,20 @@ body:has([data-screen="home"].no-stage) { background: #4d9a3c; }
   .bug-team .emblem { width: 22px; height: 22px; }
   .bug-mid { padding-inline: 5px; }
   .bug-count { padding-right: 7px; }
-  .callout { inset: 15% 0 auto; }
-  .play-transition { top: 27%; width: min(92vw, 340px); padding: 12px 14px; }
+  .callout { inset: 25% 0 auto; }
+  .play-transition { top: 34%; width: min(92vw, 340px); padding: 12px 14px; }
   .play-transition b { font-size: 22px; }
   .play-transition span { font-size: 13.5px; }
-  [data-screen="arcade-pitching"] .play-transition { top: 34%; }
-  .hud-info { left: 8px; bottom: 8px; flex-direction: column-reverse; width: min(200px, calc(100% - 142px)); }
+  /* 선수 카드는 점수판 아래로 올리고, 왼쪽 아래는 조준 패드에 내준다 */
+  .hud-info { top: 78px; left: 8px; bottom: auto; max-width: calc(100% - 96px); }
+  .aim-pad { display: block; }
   .duel { padding: 8px 10px; }
   .duel p { flex-wrap: wrap; gap: 0 6px; }
   .duel small { min-width: 0; }
   .duel span { flex-basis: 100%; font-size: 12.5px; }
+  .duel .cond, .duel .spec-stamina { flex-basis: auto; }
+  [data-screen="derby"] .hud-info { top: 96px; }
+  [data-screen="arcade-pitching"] .hud-info { max-width: calc(100% - 122px); } /* 강판 버튼까지 세 줄 */
   .speed { min-width: 84px; padding: 6px 8px; }
   .speed b { font-size: 27px; }
   .bat-controls { right: 8px; bottom: 8px; }
@@ -848,8 +925,6 @@ body:has([data-screen="home"].no-stage) { background: #4d9a3c; }
   .zone-pad { width: 142px; height: 178px; }
   .meter-wrap { grid-column: 1 / -1; }
   kbd { display: none; }
-  [data-screen="arcade-pitching"] .hud-info { bottom: auto; top: 78px; left: 8px; flex-direction: row; width: auto; max-width: calc(100% - 96px); }
-  [data-screen="arcade-pitching"] .callout { inset: 25% 0 auto; }
   .derby-hud { padding: 8px 12px; gap: 12px; }
   .outs i { width: 10px; height: 10px; }
 
@@ -877,8 +952,7 @@ body:has([data-screen="home"].no-stage) { background: #4d9a3c; }
   .manager[data-tab="spray"] .desk > [data-tab="spray"] { display: block; }
   .radar-svg { width: 118px; height: 87px; }
   .cast-panel.final .cast { max-height: 130px; }
-  .statcast { bottom: auto; top: 33%; }
-  [data-screen="arcade-pitching"] .statcast { top: 43%; }
+  .statcast { bottom: auto; top: 43%; }
   .statcast > span { padding: 5px 11px; }
   .statcast b { font-size: 20px; }
   .progress { grid-template-columns: 1fr 1fr; }
@@ -908,6 +982,26 @@ body:has([data-screen="home"].no-stage) { background: #4d9a3c; }
   .league-grid .col { grid-column: 1 / -1; }
   .leaders { grid-template-columns: 1fr 1fr; }
   .set-row { align-items: flex-start; flex-direction: column; }
+}
+/* 가로로 눕힌 휴대폰(844×390): 카드 왼쪽 위, 조준 패드 왼쪽 아래, 버튼 오른쪽 아래 */
+@media (orientation: landscape) and (max-width: 940px) and (max-height: 520px) {
+  .hud-info { top: 82px; bottom: auto; max-width: min(300px, calc(100% - 150px)); }
+  [data-screen="derby"] .hud-info { top: 92px; }
+  .hud-right { flex-direction: row; }
+  .duel { padding: 5px 9px; gap: 2px; }
+  .aim-pad { display: block; height: 88px; }
+  .bat-controls .hint { left: 148px; right: 134px; bottom: calc(10px + var(--badge-room)); }
+  .play-transition, .statcast { left: 60%; }
+  .play-transition { width: 320px; }
+  .callout { left: 300px; right: 120px; }
+  /* 투구 패널은 오른쪽에 붙여 가운데 존을 비워 둔다 */
+  .pitch-panel { left: auto; width: 366px; padding: 8px; gap: 6px; }
+  .pitch-types { grid-template-columns: 1fr 1fr; }
+  .btn.type { padding-inline: 8px; gap: 4px; font-size: 14px; }
+  .btn.type small { font-size: 12px; }
+  .zone-pad { height: 160px; }
+  .release { min-height: 44px; }
+  .meter-wrap { gap: 5px; }
 }
 @media (max-height: 830px) and (min-width: 861px) {
   .lineup .tip { font-size: 12px; margin-bottom: 4px; white-space: nowrap; }
@@ -1011,6 +1105,17 @@ const BALANCE = deepFreeze({
     nickname: { minGames: 15, seasonGames: 144, hrPace: 28, sbPace: 25, minAb: 50, hotAvg: 0.33, minOuts: 30, lowEra: 2.5, high: 66 },
   },
 
+  // 시즌 폼(-6~+6)과 일일 컨디션(-2~+2). points = 폼 + 컨디션 × dayStep. 리그 평균은 0이라 전체 기록은 거의 그대로다.
+  condition: {
+    yearFormSd: 2.5, yearFormMin: -6, yearFormMax: 6,
+    dayStep: 2,
+    dayWeights: { '-2': 8, '-1': 22, '0': 40, '1': 22, '2': 8 },
+    batWindowPerPoint: 0.0035, // 콘택트 창 배수
+    batExitPerPoint: 0.22, // 타구 속도[km/h]
+    pitStuffPerPoint: 0.30, pitControlPerPoint: 0.25,
+    pitSpeedPerPoint: 0.04, // 구속[km/h]
+  },
+
   // 감독실 승부처 카드가 뜨는 기준
   decisions: { fromInning: 7, maxDiff: 2, maxOuts: 1, pitchCount: 90, maxPerGame: 3 },
 
@@ -1052,6 +1157,7 @@ const BALANCE = deepFreeze({
     speedLoss: 7, stuffLoss: 24, controlLoss: 26, // 피로 1.0일 때 감소량
     maxFatigue: 1.5, restPenaltyPerDay: 14, starterRestDays: 4,
     relieverMaxPitches: 28,
+    backToBack: { perDay: 16, max: 32 }, // 어제도 던진 투수에게 더하는 피로(투구 수). 연투가 이어질수록 커진다
   },
 
   // 타자 AI의 스윙 선택
@@ -1149,13 +1255,33 @@ const BALANCE = deepFreeze({
       normal: { name: '보통', hint: 0.58, slow: 1.65, window: 1.2, assist: 0.75, meter: 1150, meterGreen: 0.12, aiWindow: 1.0, exit: 2 },
       hard: { name: '어려움', hint: 2, slow: 1.3, window: 0.95, assist: 1.0, meter: 850, meterGreen: 0.08, aiWindow: 1.1, exit: 0 },
     },
-    playSpeed: 1.45, // 타구·주루 재생 배속
-    windupMs: 1150, readyMs: 900, resultMs: 950, stealMs: 1700, afterPlayMs: 1100, lateMs: 190, aimLimit: 1.7,
+    progressSpeeds: [1, 1.5, 2], // 설정에서 고르는 진행 속도
+    playSpeed: 1.6, // 타구·주루 재생 배속
+    windupMs: 1000, readyMs: 750, resultMs: 800, stealMs: 1700, afterPlayMs: 900, lateMs: 190, aimLimit: 1.7,
     transitionMs: 1250, // 나만의 선수(v0.4.1): 내 타석·수비 반 이닝이 끝나고 다음 차례가 열릴 때까지의 짧은 전환
     // 릴리스 미터: 초록 구간 밖이면 제구·구위가 나빠진다
     release: { sweeps: 2, perfectCommand: 0.55, missCommand: 2.1, perfectStuff: 7, missStuff: -14, missSpeed: -4, center: 0.72 },
     // 손맛(판정과 무관): 맞는 순간 멈춤, 카메라 흔들림[m], 공 잔상 개수
     juice: { hitStopMs: 50, shake: 0.05, shakeMs: 160, homerShake: 1.6, trail: 10, trailGap: 0.7 },
+    thumb: { lift: 70, padLift: 36 }, // 터치 조준점을 엄지 위로 띄우는 거리[px]: 3D 화면 / 존 패드
+  },
+
+  // 3D 고속 관전. 카메라는 THREE 월드 좌표의 구면좌표(target 기준 yaw·pitch·dist)
+  spectator: {
+    speeds: [1, 2, 4],
+    windupMs: 900,
+    flightSlow: 1.0, // 공 도착 시간 = 실제 비행 시간 × flightSlow
+    resultMs: 800, afterPlayMs: 800,
+    playSpeed: 1.45, // 타구·주루 재생 배속(배속 버튼은 여기에 곱한다)
+    tickerMax: 90,
+    camDefault: 'home',
+    cams: {
+      home: { name: '홈 뒤', target: [0, 1.2, -10], yaw: 0, pitch: 0.22, dist: 24 },
+      stands: { name: '관중석', target: [0, 1.0, -25], yaw: 1.05, pitch: 0.30, dist: 62 },
+      outfield: { name: '외야', target: [0, 1.6, -25], yaw: 3.14159, pitch: 0.20, dist: 108 },
+      sky: { name: '상공', target: [0, 0, -40], yaw: 0, pitch: 1.02, dist: 105 },
+    },
+    camLimit: { minDist: 12, maxDist: 190, minPitch: 0.04, maxPitch: 1.45, rotPerPx: 0.006, tiltPerPx: 0.004, zoomPer: 0.0012 },
   },
 
   league: { cycles: 8, seriesLength: 2, startMonth: 3, startDate: 29, year: 2101 }, // 8×9라운드×2연전 = 팀당 144경기
@@ -1226,6 +1352,14 @@ const BALANCE = deepFreeze({
       closer: { kind: 'pitcher', role: 'RP', duty: 'closer', name: '마무리', desc: '9회를 책임집니다 · 세이브왕 도전', attrs: { stuff: 70, control: 60, stamina: 42 }, speed: 152, pitches: { fastball: 80, slider: 66, splitter: 62 }, traits: [] },
       setup: { kind: 'pitcher', role: 'RP', duty: 'setup', name: '필승조', desc: '7·8회 리드를 지킵니다 · 홀드왕 도전', attrs: { stuff: 65, control: 65, stamina: 46 }, speed: 148, pitches: { fastball: 70, slider: 62, cutter: 62 }, traits: [] },
       long: { kind: 'pitcher', role: 'RP', duty: 'long', name: '롱릴리프', desc: '선발이 일찍 내려가면 길게 던집니다', attrs: { stuff: 58, control: 62, stamina: 70 }, speed: 143, pitches: { fastball: 62, sinker: 60, curve: 58, changeup: 58 }, traits: [] },
+    },
+    // 다년 커리어: 새 나이 ≤ 경계면 그 변화량
+    career: {
+      startAge: [19, 23],
+      aging: {
+        trainable: [[24, 1], [27, 0], [30, -1], [99, -2]], physical: [[25, 1], [30, 0], [99, -1]], velo: [[25, 0.5], [29, 0], [99, -0.7]],
+        min: 25, attrMax: 86, physicalMax: 88, speedMin: 132, speedMax: 158,
+      },
     },
     train: { batter: { contact: '컨택트', power: '파워', eye: '선구안', speed: '주력', glove: '수비' }, pitcher: { stuff: '구위', control: '제구', stamina: '스태미나' } },
   },
@@ -1585,12 +1719,76 @@ __exports.ballType = ballType;
 __exports.fieldBall = fieldBall;
 });
 
+__define('core/condition.js', function (__exports, __require) {
+"use strict";
+// 시즌 폼(한 해 동안 고정)과 일일 컨디션(경기일마다 바뀜). 시드·날짜·선수 id만으로 정해져 저장할 것이 없다.
+// 선수에게 붙이는 일은 createContext와 Season이 하고, 판정에는 traits.js의 battingMods/pitchingMods로만 들어간다.
+const { BALANCE } = __require('core/balance.js');
+const { Rng, clamp, mixSeed } = __require('core/rng.js');
+
+const C = BALANCE.condition;
+
+const COND_TIERS = [-2, -1, 0, 1, 2];
+const COND_INFO = {
+  '-2': { arrow: '↓↓', name: '매우 나쁨' }, '-1': { arrow: '↓', name: '나쁨' }, '0': { arrow: '→', name: '보통' },
+  '1': { arrow: '↑', name: '좋음' }, '2': { arrow: '↑↑', name: '매우 좋음' },
+};
+const CLS = { '-2': 'down2', '-1': 'down', '0': 'flat', '1': 'up', '2': 'up2' };
+
+const formAt = (base, id) => clamp(Math.round(new Rng(mixSeed(base, id)).normal(0, C.yearFormSd)), C.yearFormMin, C.yearFormMax) || 0; // -0 방지
+const tierAt = (base, id) => new Rng(mixSeed(base, id)).weighted(COND_TIERS.map((t) => [t, C.dayWeights[t]]));
+const formBase = (seed) => mixSeed(seed, 'yearForm');
+const dayBase = (seed, day) => mixSeed(mixSeed(seed, 'dayCond'), day);
+
+function yearFormOf(seed, id) { return formAt(formBase(seed), id); }
+function dayCondOf(seed, day, id) { return tierAt(dayBase(seed, day), id); }
+
+function applyYearForm(players, seed) {
+  const base = formBase(seed);
+  for (const p of Object.values(players)) p.yearForm = formAt(base, p.id);
+  return players;
+}
+
+function applyDayCond(players, seed, day) {
+  const base = dayBase(seed, day);
+  for (const p of Object.values(players)) p.dayCond = tierAt(base, p.id);
+  return players;
+}
+
+// 판정에 쓰는 점수. 두 필드가 없는 선수는 0이라 아무 변화가 없다.
+function formPoints(player) {
+  return (player?.yearForm ?? 0) + (player?.dayCond ?? 0) * C.dayStep;
+}
+
+function condOf(player) {
+  const dayCond = player?.dayCond ?? 0;
+  return { yearForm: player?.yearForm ?? 0, dayCond, ...COND_INFO[dayCond], points: formPoints(player) };
+}
+
+function condBadge(player) {
+  const tier = player?.dayCond ?? 0;
+  return { arrow: COND_INFO[tier].arrow, tier, cls: CLS[tier] };
+}
+
+__exports.COND_TIERS = COND_TIERS;
+__exports.COND_INFO = COND_INFO;
+__exports.yearFormOf = yearFormOf;
+__exports.dayCondOf = dayCondOf;
+__exports.applyYearForm = applyYearForm;
+__exports.applyDayCond = applyDayCond;
+__exports.formPoints = formPoints;
+__exports.condOf = condOf;
+__exports.condBadge = condBadge;
+});
+
 __define('core/traits.js', function (__exports, __require) {
 "use strict";
 // 선수 특성: 정의·보유 판정·상황별 효과. 계수는 전부 BALANCE.traits에서 가져온다.
 const { BALANCE } = __require('core/balance.js');
+const { formPoints } = __require('core/condition.js');
 
 const T = BALANCE.traits;
+const C = BALANCE.condition;
 
 // side: bat=타자, pit=투수, any=모두(수비)
 const TRAITS = {
@@ -1624,6 +1822,10 @@ function hasTrait(player, id) {
 // active에는 지금 조건이 맞아 실제로 적용되는 특성만 담긴다.
 function battingMods(batter, s = {}) {
   const m = { window: 1, exit: 0, launch: 0, chase: 1, zone: 1, swing: 0, active: [] };
+  const pts = formPoints(batter); // 폼·컨디션은 특성이 없는 선수에게도 적용된다
+  m.window *= 1 + pts * C.batWindowPerPoint;
+  m.exit += pts * C.batExitPerPoint;
+  m.form = pts;
   const add = (id) => {
     const c = T[id];
     m.window *= c.window ?? 1;
@@ -1651,6 +1853,11 @@ function battingMods(batter, s = {}) {
 // 투수 특성 → 투구 보정. s: { type, inning, regulation, diff, tiredSaved }
 function pitchingMods(pitcher, s = {}) {
   const m = { speed: 0, stuff: 0, control: 0, intent: 0, active: [] };
+  const pts = formPoints(pitcher);
+  m.stuff += pts * C.pitStuffPerPoint;
+  m.control += pts * C.pitControlPerPoint;
+  m.speed += pts * C.pitSpeedPerPoint;
+  m.form = pts;
   const list = traitsOf(pitcher);
   if (!list.length) return m;
   const add = (id) => {
@@ -1853,6 +2060,23 @@ function fatigueOf(pitcher, pitches) {
   return clamp((pitches - fresh) / (limit - fresh), 0, S.maxFatigue);
 }
 
+// 스태미나 게이지 0~100. pitchesWithTired: 오늘 투구 수 + 경기 전부터 쌓인 피로
+function staminaPercent(pitcher, pitchesWithTired) {
+  return Math.round(clamp(100 * (1 - fatigueOf(pitcher, pitchesWithTired)), 0, 100));
+}
+
+// 그 투수가 day에 등판하면 며칠째 연투인가(1 = 연투 아님)
+function restStreak(rest, id, day) {
+  const r = rest?.[id];
+  return r && r.day === day - 1 ? (r.streak ?? 1) + 1 : 1;
+}
+
+// 어제도 던진 투수에게 더해지는 피로(투구 수). 연투가 아니면 0
+function backToBackLoad(rest, id, day) {
+  const { perDay, max } = BALANCE.stamina.backToBack;
+  return Math.min(max, perDay * (restStreak(rest, id, day) - 1));
+}
+
 // 이닝이터 덕분에 피로를 덜 받는 중인가
 function tiredSaved(pitcher, pitches) {
   return hasTrait(pitcher, 'workhorse') && pitches > baseLimit(pitcher) * S.freshShare;
@@ -1934,6 +2158,9 @@ function isHitByPitch(pitch, batSide, rng) {
 
 __exports.pitchLimit = pitchLimit;
 __exports.fatigueOf = fatigueOf;
+__exports.staminaPercent = staminaPercent;
+__exports.restStreak = restStreak;
+__exports.backToBackLoad = backToBackLoad;
 __exports.tiredSaved = tiredSaved;
 __exports.choosePitchType = choosePitchType;
 __exports.chooseTarget = chooseTarget;
@@ -2119,6 +2346,241 @@ __exports.resolveSwing = resolveSwing;
 __exports.resolveBunt = resolveBunt;
 });
 
+__define('core/baserunning.js', function (__exports, __require) {
+"use strict";
+const { BALANCE } = __require('core/balance.js');
+const { clamp } = __require('core/rng.js');
+const { hasTrait } = __require('core/traits.js');
+
+const R = BALANCE.running;
+const S = BALANCE.steal;
+
+// bases: [1루, 2루, 3루] 각각 null 또는 주자 { id, pid(책임 투수), er(자책 대상) }
+// 모든 함수는 { bases, scored, outs, moves } 를 돌려준다. moves: { id, from, to, out }  (0=타석, 4=홈)
+function start(bases) {
+  return { bases: [null, null, null], scored: [], outs: 0, moves: [], from: bases };
+}
+
+function put(res, runner, from, to) {
+  res.moves.push({ id: runner.id, from, to: Math.min(to, 4), out: false });
+  if (to >= 4) res.scored.push(runner);
+  else res.bases[to - 1] = runner;
+}
+
+function kill(res, runner, from, to) {
+  res.moves.push({ id: runner.id, from, to, out: true });
+  res.outs += 1;
+}
+
+function done(res) {
+  delete res.from;
+  return res;
+}
+
+const adv = (p, runner, speedOf, outs) =>
+  clamp(p + (speedOf(runner.id) - 50) * R.perSpeed + (outs === 2 ? R.twoOutBonus : 0), 0.03, 0.97);
+
+// 볼넷·사구: 밀어내기만 진루
+function walk(bases, batter) {
+  const res = start(bases);
+  const [a, b, c] = bases;
+  if (c) put(res, c, 3, a && b ? 4 : 3);
+  if (b) put(res, b, 2, a ? 3 : 2);
+  if (a) put(res, a, 1, 2);
+  put(res, batter, 0, 1);
+  return done(res);
+}
+
+// 한 베이스 더 노리다 잡힐 확률. 수비수 어깨와 주자 발이 가른다.
+const caught = (base, runner, speedOf, arm) =>
+  clamp(base + ((arm ?? 50) - 50) * R.thrownOutPerArm + (speedOf(runner.id) - 50) * R.thrownOutPerSpeed, 0, 0.5);
+
+// 안타·실책 출루. opts: { infield, error, arm: 수비수 어깨, safe: 무리한 주루를 하지 않음(끝내기 상황) }
+function hit(bases, batter, n, outs, speedOf, rng, opts = {}) {
+  const res = start(bases);
+  const [a, b, c] = bases;
+  const risky = !opts.infield && !opts.error && !opts.safe;
+  if (c) put(res, c, 3, 4);
+  if (n >= 3) {
+    if (b) put(res, b, 2, 4);
+    if (a) put(res, a, 1, 4);
+  } else if (n === 2) {
+    if (b) put(res, b, 2, 4);
+    if (a) {
+      const go = rng.chance(adv(R.firstScoresOnDouble, a, speedOf, outs));
+      if (go && risky && rng.chance(caught(R.thrownOutHome, a, speedOf, opts.arm))) kill(res, a, 1, 4);
+      else put(res, a, 1, go ? 4 : 3);
+    }
+  } else {
+    const pB = opts.infield ? 0 : opts.error ? R.errorExtraBase : adv(R.secondScoresOnSingle, b ?? batter, speedOf, outs);
+    const bScores = b && rng.chance(pB);
+    const bOut = bScores && risky && rng.chance(caught(R.thrownOutHome, b, speedOf, opts.arm));
+    if (bOut) kill(res, b, 2, 4);
+    else if (b) put(res, b, 2, bScores ? 4 : 3);
+    if (a) {
+      const pA = opts.infield ? 0 : opts.error ? R.errorExtraBase : adv(R.firstToThirdOnSingle, a, speedOf, outs);
+      const go = (!b || bScores) && !bOut && rng.chance(pA);
+      if (go && risky && rng.chance(caught(R.thrownOutThird, a, speedOf, opts.arm))) kill(res, a, 1, 3);
+      else put(res, a, 1, go ? 3 : 2);
+    }
+    // 타자 주자가 2루까지 욕심내다 잡힌다. 앞 주자가 2루를 비웠을 때만.
+    if (risky && !res.outs && !res.bases[1] && rng.chance(caught(R.stretchOut, batter, speedOf, opts.arm))) {
+      kill(res, batter, 0, 2);
+      return done(res);
+    }
+  }
+  put(res, batter, 0, n);
+  return done(res);
+}
+
+// 외야수가 공을 더듬어 모두 한 베이스씩 더 간다. extra: 실책 덕분에 들어온 주자 수(타점·자책 제외)
+function bobble(res) {
+  const [a, b, c] = res.bases;
+  const up = (r, to) => {
+    res.moves.find((m) => m.id === r.id).to = to;
+    if (to >= 4) res.scored.push({ ...r, er: false });
+  };
+  if (c) up(c, 4);
+  if (b) up(b, 3);
+  if (a) up(a, 2);
+  res.bases = [null, a, b];
+  res.extra = c ? 1 : 0;
+  return res;
+}
+
+// 땅볼 아웃: 병살·포스아웃·진루타
+function groundOut(bases, batter, outs, fld, batterRunT, speedOf, rng) {
+  const res = start(bases);
+  const [a, b, c] = bases;
+  if (outs === 2 || !a) {
+    kill(res, batter, 0, 1);
+    if (res.outs + outs >= 3) {
+      [c && [c, 3], b && [b, 2], a && [a, 1]].filter(Boolean).forEach(([r, i]) => put(res, r, i, i));
+      return done(res);
+    }
+    const cGo = c && rng.chance(R.thirdScoresOnGround);
+    if (c) put(res, c, 3, cGo ? 4 : 3);
+    if (b) put(res, b, 2, (!c || cGo) && rng.chance(R.groundAdvance) ? 3 : 2);
+    return done(res);
+  }
+  // 1루 주자 있음: 2루 포스를 노리고, 시간이 남으면 1루로 이어 던진다.
+  const toSecond = fld.t + BALANCE.fielding.transferInfield + Math.hypot(fld.x, fld.z - 38.8) / BALANCE.fielding.throwInfield;
+  const runT = R.forceTime - (speedOf(a.id) - 50) * R.forceTimePer + rng.normal(0, R.forceSd);
+  if (toSecond < runT) {
+    kill(res, a, 1, 2);
+    const relay = toSecond + R.relayTransfer + 27.4 / BALANCE.fielding.throwInfield;
+    if (relay < batterRunT) kill(res, batter, 0, 1);
+    else put(res, batter, 0, 1);
+    const over = outs + res.outs >= 3;
+    if (b) put(res, b, 2, over ? 2 : 3);
+    if (c) put(res, c, 3, over ? 3 : 4);
+    return done(res);
+  }
+  // 타자만 아웃, 주자들은 포스 진루
+  kill(res, batter, 0, 1);
+  if (c) put(res, c, 3, 4);
+  if (b) put(res, b, 2, 3);
+  put(res, a, 1, 2);
+  return done(res);
+}
+
+// 뜬공·직선타 아웃: 희생플라이와 태그업
+function airOut(bases, batter, outs, fld, speedOf, rng) {
+  const res = start(bases);
+  const [a, b, c] = bases;
+  kill(res, batter, 0, 1);
+  const depth = Math.hypot(fld.x, fld.z);
+  const deep = (ref) => 1 / (1 + Math.exp(-(depth - ref) / R.sacFlySpread));
+  const canTag = outs < 2 && fld.type !== 'line';
+  let cGo = false;
+  if (c) {
+    cGo = canTag && rng.chance(clamp(deep(R.sacFlyDistance) + (speedOf(c.id) - 50) * R.perSpeed * 0.5, 0, 0.98));
+    put(res, c, 3, cGo ? 4 : 3);
+  }
+  if (b) put(res, b, 2, canTag && (!c || cGo) && rng.chance(deep(R.tagFromSecondDistance) * 0.7) ? 3 : 2);
+  if (a) put(res, a, 1, 1);
+  res.sacFly = cGo;
+  return done(res);
+}
+
+// 번트 타구 처리. pop이면 뜬공 아웃.
+function bunt(bases, batter, outs, pop, speedOf, rng, trait = null) {
+  const B = BALANCE.bunt;
+  const res = start(bases);
+  const [a, b, c] = bases;
+  const stay = () => {
+    if (c) put(res, c, 3, 3);
+    if (b) put(res, b, 2, 2);
+    if (a) put(res, a, 1, 1);
+  };
+  if (pop) {
+    kill(res, batter, 0, 1);
+    stay();
+    return { ...done(res), result: 'BP' };
+  }
+  if (rng.chance(B.hit + (trait?.hit ?? 0) + Math.max(0, speedOf(batter.id) - 50) * B.hitPerSpeed)) {
+    return { ...hit(bases, batter, 1, outs, speedOf, rng, { infield: true }), result: '1B' };
+  }
+  if (outs === 2 || (!a && !b && !c)) {
+    kill(res, batter, 0, 1);
+    stay();
+    return { ...done(res), result: 'GO' };
+  }
+  const forced = a ? (b ? (c ? 3 : 2) : 1) : 0; // 포스 상태인 선두 주자의 루
+  if (forced && rng.chance(B.leadOut * (trait?.leadOut ?? 1))) {
+    const lead = bases[forced - 1];
+    kill(res, lead, forced, forced + 1);
+    if (c && forced !== 3) put(res, c, 3, 3);
+    if (b && forced !== 2) put(res, b, 2, 3);
+    if (a && forced !== 1) put(res, a, 1, 2);
+    put(res, batter, 0, 1);
+    return { ...done(res), result: 'FC' };
+  }
+  kill(res, batter, 0, 1);
+  if (c) put(res, c, 3, 4);
+  if (b) put(res, b, 2, 3);
+  if (a) put(res, a, 1, 2);
+  return { ...done(res), result: 'SH' };
+}
+
+// 도루 가능한 주자의 루(1 또는 2), 없으면 0
+function stealBase(bases) {
+  if (bases[0] && !bases[1]) return 1;
+  if (bases[1] && !bases[2]) return 2;
+  return 0;
+}
+
+function stealChance(runner, catcher, pitcher, from) {
+  return clamp(
+    S.success + (runner.speed - 50) * S.perSpeed + ((catcher?.arm ?? 50) - 50) * S.perArm
+      + (pitcher.control - 50) * S.perHold + (from === 2 ? S.thirdPenalty : 0)
+      + (hasTrait(runner, 'speedThief') ? BALANCE.traits.speedThief.success : 0),
+    S.min, S.max,
+  );
+}
+
+function steal(bases, from, success) {
+  const res = start(bases);
+  bases.forEach((r, i) => {
+    if (!r) return;
+    if (i + 1 !== from) put(res, r, i + 1, i + 1);
+    else if (success) put(res, r, from, from + 1);
+    else kill(res, r, from, from + 1);
+  });
+  return done(res);
+}
+
+__exports.walk = walk;
+__exports.hit = hit;
+__exports.bobble = bobble;
+__exports.groundOut = groundOut;
+__exports.airOut = airOut;
+__exports.bunt = bunt;
+__exports.stealBase = stealBase;
+__exports.stealChance = stealChance;
+__exports.steal = steal;
+});
+
 __define('core/roster.js', function (__exports, __require) {
 "use strict";
 const { BALANCE } = __require('core/balance.js');
@@ -2187,6 +2649,184 @@ __exports.positionPenalty = positionPenalty;
 __exports.fielderAt = fielderAt;
 __exports.autoOrder = autoOrder;
 __exports.validateLineup = validateLineup;
+});
+
+__define('core/tactics.js', function (__exports, __require) {
+"use strict";
+const { BALANCE } = __require('core/balance.js');
+const { backToBackLoad, fatigueOf, pitchLimit } = __require('core/pitch.js');
+const { hasTrait } = __require('core/traits.js');
+const { stealBase } = __require('core/baserunning.js');
+const { battingValue, positionPenalty } = __require('core/roster.js');
+
+const M = BALANCE.manager;
+
+const TACTICS = {
+  normal: { name: '정상', side: 'both' },
+  power: { name: '강공', side: 'off', desc: '크게 휘두른다. 장타↑ 헛스윙↑' },
+  wait: { name: '기다리기', side: 'off', desc: '2스트라이크 전까지 공을 고른다' },
+  bunt: { name: '번트', side: 'off', desc: '주자를 한 베이스 보낸다' },
+  steal: { name: '도루', side: 'off', desc: '다음 공에 주자가 뛴다' },
+  ibb: { name: '고의사구', side: 'def', desc: '타자를 그냥 걸러 보낸다' },
+  avoid: { name: '승부 회피', side: 'def', desc: '존 밖으로만 던져 유인한다' },
+};
+
+const ALIAS = { 정상: 'normal', 강공: 'power', 기다리기: 'wait', 번트: 'bunt', 도루: 'steal', 고의사구: 'ibb', '승부 회피': 'avoid', 승부회피: 'avoid' };
+
+function tacticKey(name) {
+  return TACTICS[name] ? name : ALIAS[name] ?? null;
+}
+
+// 지금 쓸 수 없는 작전이면 이유를, 쓸 수 있으면 null을 돌려준다.
+function tacticBlocked(game, name, side) {
+  const s = game.state;
+  const t = TACTICS[name];
+  if (!t) return '없는 작전입니다';
+  if (s.final) return '경기가 끝났습니다';
+  const role = side === game.battingKey() ? 'off' : 'def';
+  if (t.side !== 'both' && t.side !== role) return role === 'off' ? '공격 중에는 쓸 수 없습니다' : '수비 중에는 쓸 수 없습니다';
+  if (name === 'steal' && !stealBase(s.bases)) return '뛸 수 있는 주자가 없습니다';
+  if (name === 'bunt' && s.strikes === 2) return '2스트라이크에서는 번트를 대지 않습니다';
+  return null;
+}
+
+// AI 감독의 공격 작전
+function aiOffense(game) {
+  const { state: s, rng } = game;
+  const side = game.battingKey();
+  const other = side === 'home' ? 'away' : 'home';
+  const diff = s.score[side] - s.score[other];
+  const from = stealBase(s.bases);
+  if (from && Math.abs(diff) <= BALANCE.steal.closeGameRuns) {
+    const T = BALANCE.steal;
+    const runner = game.players[s.bases[from - 1].id];
+    let p = T.attempt + (runner.speed - 50) * T.attemptPerSpeed;
+    if (hasTrait(runner, 'speedThief')) p += BALANCE.traits.speedThief.attempt;
+    if (from === 2) p *= T.attemptThird;
+    if (rng.chance(p)) return 'steal';
+  }
+  const B = BALANCE.bunt;
+  const X = hasTrait(game.batter(), 'buntMaster') ? BALANCE.traits.buntMaster : null;
+  if (s.outs === 0 && s.bases[0] && !s.bases[2] && s.inning >= B.aiFromInning && Math.abs(diff) <= 1
+    && game.batter().contact <= B.aiMaxContact + (X?.aiContact ?? 0) && rng.chance(B.aiChance + (X?.aiChance ?? 0))) return 'bunt';
+  return 'normal';
+}
+
+function aiDefense(game) {
+  const { state: s, rng } = game;
+  const side = game.battingKey();
+  const diff = s.score[side] - s.score[side === 'home' ? 'away' : 'home'];
+  if (s.inning >= M.ibbInning && s.bases[1] && !s.bases[0] && Math.abs(diff) <= 1
+    && game.batter().power >= M.ibbPower && rng.chance(M.ibbChance)) return 'ibb';
+  return 'normal';
+}
+
+// 교체가 필요하면 새 투수 id, 아니면 null
+function aiPitchingChange(game, key, newHalf) {
+  const s = game.state;
+  const team = s.sides[key];
+  const p = game.players[team.pitcher];
+  const line = s.box[p.id].p;
+  const pitches = line.pitches + (team.tired[p.id] ?? 0);
+  const limit = pitchLimit(p);
+  const lead = s.score[key] - s.score[key === 'home' ? 'away' : 'home'];
+  let change = false;
+  if (p.id === team.starter) {
+    change = pitches >= limit * M.starterShare || line.r >= M.starterRunLimit
+      || (s.inning >= M.starterLateInning && newHalf && pitches >= limit * M.starterLateShare);
+  } else {
+    // 연투 피로는 구위·제구를 깎을 뿐, 강판 기준에는 넣지 않는다. 넣으면 오르자마자 내려가 불펜이 연쇄로 소모된다.
+    const worked = pitches - Math.min(team.tired[p.id] ?? 0, backToBackLoad(game.rest, p.id, game.day));
+    change = worked >= Math.max(limit * M.relieverShare, BALANCE.stamina.relieverMaxPitches)
+      || (newHalf && line.outs > 0 && worked >= limit * M.relieverNewInning)
+      || (newHalf && s.inning >= s.regulation && lead > 0 && lead <= M.closerLead && team.bullpen[0] && line.outs > 0);
+  }
+  if (!change || !team.bullpen.length || team.pitchers.length >= M.maxPitchersPerGame) return null;
+  return pickReliever(game, key, lead);
+}
+
+// 지금 낼 수 있는 가장 좋은 불펜(막판 상황 특성까지 본다)
+function bestReliever(game, key) {
+  const s = game.state;
+  const team = s.sides[key];
+  const T = BALANCE.traits;
+  const late = s.inning >= s.regulation;
+  const score = (id) => {
+    const p = game.players[id];
+    return p.stuff + p.control - (team.tired[id] ?? 0)
+      + (hasTrait(p, 'iceVeins') ? T.iceVeins.stuff + T.iceVeins.control : 0)
+      + (late && hasTrait(p, 'ninthBlowup') ? T.ninthBlowup.stuff + T.ninthBlowup.control : 0);
+  };
+  return team.bullpen.slice().sort((a, b) => score(b) - score(a))[0] ?? null;
+}
+
+// 보직(마무리·필승조·롱릴리프)이 정해진 나만의 투수는 보직에 맞는 상황에 먼저 낸다.
+// 보직이 없는 선수만 있으면 pen은 능력순 그대로다.
+function dutyPick(game, all, lead) {
+  const s = game.state;
+  const duty = (id) => game.players[id].duty;
+  if (!all.some(duty)) return { pick: null, pen: all };
+  const late = s.inning >= s.regulation;
+  const setupTime = !late && s.inning >= s.regulation - M.setupInnings;
+  const fits = {
+    closer: late && lead >= 0 && lead <= M.closerLead,
+    setup: setupTime && lead > 0 && lead <= M.closerLead,
+    long: !late && !setupTime,
+  };
+  const rest = all.filter((id) => !duty(id));
+  return { pick: all.find((id) => fits[duty(id)]) ?? null, pen: rest.length ? rest : all };
+}
+
+// 불펜은 능력순. 접전이면 좋은 투수를, 크게 벌어지면 아래쪽 투수를 쓴다.
+function pickReliever(game, key, lead) {
+  const s = game.state;
+  const team = s.sides[key];
+  const score = (id) => game.players[id].stuff + game.players[id].control - (team.tired[id] ?? 0);
+  const all = team.bullpen.slice().sort((a, b) => score(b) - score(a));
+  const duty = dutyPick(game, all, lead);
+  if (duty.pick) return duty.pick;
+  const { pen } = duty;
+  const late = s.inning >= s.regulation;
+  if (late && lead > 0 && lead <= M.closerLead) return pen[0];
+  if (Math.abs(lead) > 4) return pen[pen.length - 1];
+  if (!late && pen.length > 1) return pen[s.inning >= s.regulation - 1 ? 1 : Math.min(2, pen.length - 1)];
+  return pen[0];
+}
+
+function aiPinchHitter(game) {
+  const { state: s, rng } = game;
+  const key = game.battingKey();
+  const team = s.sides[key];
+  if (s.inning < M.pinchInning || !team.bench.length) return null;
+  if (s.score[key] > s.score[key === 'home' ? 'away' : 'home']) return null;
+  if (s.protect && team.lineup[team.next].id === s.protect) return null; // 나만의 타자는 빼지 않는다
+  const slot = team.lineup[team.next];
+  const now = battingValue(game.players[slot.id]);
+  let best = null;
+  for (const id of team.bench) {
+    const p = game.players[id];
+    if (positionPenalty(p, slot.pos) > BALANCE.roster.altPosition) continue;
+    const v = battingValue(p);
+    if (v - now >= M.pinchGain && (!best || v > best.v)) best = { id, v };
+  }
+  return best && rng.chance(M.pinchChance) ? best.id : null;
+}
+
+function currentFatigue(game, key) {
+  const team = game.state.sides[key];
+  return fatigueOf(game.players[team.pitcher], game.state.box[team.pitcher].p.pitches + (team.tired[team.pitcher] ?? 0));
+}
+
+__exports.TACTICS = TACTICS;
+__exports.tacticKey = tacticKey;
+__exports.tacticBlocked = tacticBlocked;
+__exports.aiOffense = aiOffense;
+__exports.aiDefense = aiDefense;
+__exports.aiPitchingChange = aiPitchingChange;
+__exports.bestReliever = bestReliever;
+__exports.pickReliever = pickReliever;
+__exports.aiPinchHitter = aiPinchHitter;
+__exports.currentFatigue = currentFatigue;
 });
 
 __define('core/textcast.js', function (__exports, __require) {
@@ -2312,7 +2952,8 @@ const { resolveSwing } = __require('core/swing.js');
 const { battingMods, hasTrait, traitEvents } = __require('core/traits.js');
 const { fenceDistance, flyBall } = __require('core/battedball.js');
 const { isCalledStrike } = __require('core/zone.js');
-const { simHalf, simPA } = __require('core/sim.js');
+const { simGame, simHalf, simPA } = __require('core/sim.js');
+const { bestReliever } = __require('core/tactics.js');
 const { HALF_NAME, basesText } = __require('core/textcast.js');
 
 const A = BALANCE.arcade;
@@ -2345,6 +2986,7 @@ class BaseSession {
     this.listeners = [];
     this.hitStop = 0; // 맞는 순간 멈춰 있을 남은 시간(ms)
     this.over = false;
+    this.maxSteps = 500; // tick 한 번에 넘길 수 있는 단계 수
   }
 
   on(fn) {
@@ -2387,7 +3029,7 @@ class BaseSession {
     this.hitStop -= held;
     let left = ms - held;
     let guard = 0;
-    while (left > 0 && !this.over && guard++ < 500) {
+    while (left > 0 && !this.over && guard++ < this.maxSteps) {
       const room = this.duration() - this.t;
       if (left < room) {
         this.t += left;
@@ -2547,6 +3189,18 @@ class ArcadeSession extends BaseSession {
     this.phase = 'done';
     this.refresh();
     this.emit('done', reason);
+  }
+
+  // 나만의 투수가 스스로 마운드를 내려온다. 가장 좋은 불펜에게 넘기고 남은 경기는 끝까지 자동으로 치른다.
+  pullPitcher() {
+    if (this.kind !== 'pitching' || !this.ownPitcher || this.over) return { ok: false, reason: '나만의 투수로 던지는 중에만 내려올 수 있습니다' };
+    const { game, userKey } = this;
+    game.pitch = null; // 던지려던 공은 거둔다
+    const id = game.side(userKey).pitcher === this.ownPitcher ? bestReliever(game, userKey) : null;
+    const reliever = id && game.changePitcher(userKey, id).ok ? id : null;
+    simGame(game, { assist: true });
+    this.end('relieved');
+    return { ok: true, reliever, final: true };
   }
 
   // 투구 조작 1: 구종·코스를 정하고 릴리스 미터 시작
@@ -2841,6 +3495,7 @@ class DerbySession extends BaseSession {
 
 __exports.DIFFICULTIES = DIFFICULTIES;
 __exports.playSeconds = playSeconds;
+__exports.BaseSession = BaseSession;
 __exports.ArcadeSession = ArcadeSession;
 __exports.DerbySession = DerbySession;
 });
@@ -2910,7 +3565,7 @@ __define('core/awards.js', function (__exports, __require) {
 "use strict";
 // 기록실: 순위표·개인 타이틀·MVP·골든글러브. 시즌 기록을 읽기만 한다.
 const { BALANCE } = __require('core/balance.js');
-const { battingRates, pitchingRates, rate3 } = __require('core/stats.js');
+const { battingRates, ipText, pitchingRates, rate3 } = __require('core/stats.js');
 const { POS_NAME } = __require('core/roster.js');
 
 const A = BALANCE.awards;
@@ -2923,6 +3578,23 @@ const PIT_BOARDS = [
   { id: 'era', name: '평균자책점', king: '방어율왕' }, { id: 'win', name: '다승', king: '다승왕' }, { id: 'so', name: '탈삼진', king: '탈삼진왕' },
   { id: 'sv', name: '세이브', king: '세이브왕' }, { id: 'hld', name: '홀드', king: '홀드왕' },
 ];
+const BOARDS = { batting: BAT_BOARDS, pitching: PIT_BOARDS };
+
+// 부문별 값·표시·규정 여부. 카드(상위 5명)와 전체 순위가 같은 정의를 쓴다. zero: 0도 기록인 비율 부문
+const eraOf = (r) => `ERA ${r.rate.era.toFixed(2)}`;
+const avgOf = (r) => `타율 ${rate3(r.rate.avg)}`;
+const inningsText = (r) => `${ipText(r.p.outs) || '0'}이닝`;
+const BOARD_RULE = {
+  avg: { value: (r) => r.rate.avg, text: rate3, zero: true, qualify: true, detail: (r) => `${r.b.pa}타석 · ${r.b.h}안타` },
+  hr: { value: (r) => r.b.hr, detail: avgOf }, rbi: { value: (r) => r.b.rbi, detail: avgOf }, hits: { value: (r) => r.b.h, detail: avgOf }, sb: { value: (r) => r.b.sb, detail: avgOf },
+  ops: { value: (r) => r.rate.ops, text: rate3, zero: true, qualify: true, detail: (r) => `${r.b.pa}타석` },
+  // 한 타자도 못 잡고 자책점만 있으면 평균자책점은 무한대라 맨 뒤로 보낸다.
+  era: { value: (r) => (r.p.outs ? r.rate.era : r.p.er ? 999 : 0), text: (v) => (v === 999 ? '∞' : v.toFixed(2)), asc: true, zero: true, qualify: true, detail: (r) => `${inningsText(r)} · ${r.p.k}K` },
+  win: { value: (r) => r.p.w, qualify: true, detail: eraOf }, so: { value: (r) => r.p.k, qualify: true, detail: inningsText },
+  sv: { value: (r) => r.p.sv, detail: (r) => `${eraOf(r)} · ${r.p.g}G` }, hld: { value: (r) => r.p.hld ?? 0, detail: (r) => `${eraOf(r)} · ${r.p.g}G` },
+};
+function boardHasScope(id) { return Boolean(BOARD_RULE[id]?.qualify); }
+
 const GG_POS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'P'];
 
 function qualifiers(teamGames) {
@@ -2967,25 +3639,51 @@ function ggPit(p) {
     + p.k * w.k + p.w * w.w + p.sv * w.sv + (p.hld ?? 0) * w.hld + p.outs * w.outs;
 }
 
+// 기록이 있는 타자·투수 줄과 규정 기준
+function statRows({ data, ctx }) {
+  const need = qualifiers(Math.max(1, data.day));
+  const rows = Object.entries(data.stats).filter(([id]) => ctx.players[id]).map(([id, s]) => ({ id, player: ctx.players[id], ...s }));
+  return {
+    need,
+    batting: rows.filter((r) => r.b?.pa).map((r) => ({ ...r, rate: battingRates(r.b), full: r.b.pa >= need.pa })),
+    pitching: rows.filter((r) => r.p?.bf).map((r) => ({ ...r, rate: pitchingRates(r.p), full: r.p.outs >= need.outs })),
+  };
+}
+
+// 값이 같으면 타석·이닝이 많은 쪽, 그다음 id 순이라 언제 계산해도 순서가 같다.
+const workOf = (r) => (r.b && !r.player.role ? r.b.pa : r.p?.outs ?? 0);
+function rankBoard(rows, id, onlyFull) {
+  const { value, asc, zero } = BOARD_RULE[id];
+  return rows.filter((r) => r.full || !onlyFull).map((r) => ({ r, v: value(r) }))
+    .sort((x, y) => (asc ? x.v - y.v : y.v - x.v) || workOf(y.r) - workOf(x.r) || (x.r.id < y.r.id ? -1 : 1))
+    .filter((x) => zero || x.v > 0);
+}
+const boardText = (id, v) => (BOARD_RULE[id].text ?? String)(v);
+
+// 한 부문의 1등부터 꼴등까지. 규정이 없는 부문은 qualified와 상관없이 늘 전체다.
+function fullBoard(season, boardId, { qualified = true } = {}) {
+  const group = Object.keys(BOARDS).find((g) => BOARDS[g].some((b) => b.id === boardId));
+  if (!group) return null;
+  const { data, ctx } = season;
+  const onlyFull = qualified && boardHasScope(boardId);
+  const my = data.myPlayer?.slotId;
+  return {
+    board: { ...BOARDS[group].find((b) => b.id === boardId), group }, qualified: onlyFull,
+    rows: rankBoard(statRows(season)[group], boardId, onlyFull).map(({ r, v }, i) => ({
+      rank: i + 1, id: r.id, name: r.player.name, teamId: r.player.teamId, teamShort: ctx.teams[r.player.teamId].short, value: v, valueText: boardText(boardId, v),
+      mine: my ? r.id === my : r.player.teamId === data.userTeam, qualified: r.full, detail: BOARD_RULE[boardId].detail(r),
+    })),
+  };
+}
+
 // season → 기록실 한 판. 시즌 중에는 지금 순위, 끝난 뒤에는 확정된 수상(awards)이 함께 온다.
 function recordsBoard(season, { source = season.data.myPlayer ? 'career' : 'season' } = {}) {
   const { data, ctx } = season;
   const teamGames = Math.max(1, data.day);
-  const qualified = qualifiers(teamGames);
-  const rows = Object.entries(data.stats).filter(([id]) => ctx.players[id]).map(([id, s]) => ({ id, player: ctx.players[id], ...s }));
-  const bat = rows.filter((r) => r.b?.pa).map((r) => ({ ...r, rate: battingRates(r.b) }));
-  const pit = rows.filter((r) => r.p?.bf).map((r) => ({ ...r, rate: pitchingRates(r.p) }));
+  const { need: qualified, batting: bat, pitching: pit } = statRows(season);
   const who = ({ id, player }) => ({ id, name: player.name, teamId: player.teamId, teamShort: ctx.teams[player.teamId].short });
-  // 값이 같으면 타석·이닝이 많은 쪽, 그다음 id 순이라 언제 계산해도 순서가 같다.
-  const work = (r) => (r.b && !r.player.role ? r.b.pa : r.p?.outs ?? 0);
-  const rank = (list, value, asc) => list.map((r) => ({ r, v: value(r) }))
-    .sort((x, y) => (asc ? x.v - y.v : y.v - x.v) || work(y.r) - work(x.r) || (x.r.id < y.r.id ? -1 : 1));
-  const top = (list, value, text = String, { asc = false, zero = false } = {}) => rank(list, value, asc)
-    .filter((x) => zero || x.v > 0).slice(0, A.top).map(({ r, v }) => ({ ...who(r), value: v, valueText: text(v) }));
-
-  const fullBat = bat.filter((r) => r.b.pa >= qualified.pa);
-  const fullPit = pit.filter((r) => r.p.outs >= qualified.outs);
-  const era = (v) => v.toFixed(2);
+  const top = (rows, boards) => Object.fromEntries(boards.map(({ id }) => [id, rankBoard(rows, id, boardHasScope(id))
+    .slice(0, A.top).map(({ r, v }) => ({ ...who(r), value: v, valueText: boardText(id, v) }))]));
 
   const standings = season.standings().map((t) => ({
     rank: t.rank, teamId: t.teamId, name: ctx.teams[t.teamId].name, short: ctx.teams[t.teamId].short, color: ctx.teams[t.teamId].color,
@@ -2993,8 +3691,8 @@ function recordsBoard(season, { source = season.data.myPlayer ? 'career' : 'seas
   }));
 
   const race = [
-    ...bat.filter((r) => !r.player.role).map((r) => ({ r, v: mvpBat(r.b), kind: 'batter', line: batterLine(r.b), qualified: r.b.pa >= qualified.pa })),
-    ...pit.map((r) => ({ r, v: mvpPit(r.p), kind: 'pitcher', line: pitcherLine(r.p), qualified: r.p.outs >= qualified.outs })),
+    ...bat.filter((r) => !r.player.role).map((r) => ({ r, v: mvpBat(r.b), kind: 'batter', line: batterLine(r.b), qualified: r.full })),
+    ...pit.map((r) => ({ r, v: mvpPit(r.p), kind: 'pitcher', line: pitcherLine(r.p), qualified: r.full })),
   ].sort((x, y) => y.v - x.v || (x.r.id < y.r.id ? -1 : 1));
 
   const goldenGlove = GG_POS.map((pos) => {
@@ -3006,14 +3704,7 @@ function recordsBoard(season, { source = season.data.myPlayer ? 'career' : 'seas
 
   return {
     teamGames, source, standings,
-    batting: {
-      avg: top(fullBat, (r) => r.rate.avg, rate3), hr: top(bat, (r) => r.b.hr), rbi: top(bat, (r) => r.b.rbi),
-      hits: top(bat, (r) => r.b.h), sb: top(bat, (r) => r.b.sb), ops: top(fullBat, (r) => r.rate.ops, rate3),
-    },
-    pitching: {
-      era: top(fullPit, (r) => r.rate.era, era, { asc: true, zero: true }), win: top(fullPit, (r) => r.p.w), so: top(fullPit, (r) => r.p.k),
-      sv: top(pit, (r) => r.p.sv), hld: top(pit, (r) => r.p.hld ?? 0),
-    },
+    batting: top(bat, BAT_BOARDS), pitching: top(pit, PIT_BOARDS),
     mvp: race.slice(0, A.top).map((x, i) => ({ rank: i + 1, ...who(x.r), kind: x.kind, score: Math.round(x.v), line: x.line, qualified: x.qualified })),
     goldenGlove, awards: data.awards ?? null, qualified,
   };
@@ -3047,10 +3738,12 @@ function awardBadge(name) {
 
 __exports.BAT_BOARDS = BAT_BOARDS;
 __exports.PIT_BOARDS = PIT_BOARDS;
+__exports.boardHasScope = boardHasScope;
 __exports.GG_POS = GG_POS;
 __exports.qualifiers = qualifiers;
 __exports.batterLine = batterLine;
 __exports.pitcherLine = pitcherLine;
+__exports.fullBoard = fullBoard;
 __exports.recordsBoard = recordsBoard;
 __exports.finalizeAwards = finalizeAwards;
 __exports.awardsOfPlayer = awardsOfPlayer;
@@ -3592,417 +4285,6 @@ __exports.settleClub = settleClub;
 __exports.upgradeCost = upgradeCost;
 __exports.canUpgrade = canUpgrade;
 __exports.upgradeFacility = upgradeFacility;
-});
-
-__define('core/baserunning.js', function (__exports, __require) {
-"use strict";
-const { BALANCE } = __require('core/balance.js');
-const { clamp } = __require('core/rng.js');
-const { hasTrait } = __require('core/traits.js');
-
-const R = BALANCE.running;
-const S = BALANCE.steal;
-
-// bases: [1루, 2루, 3루] 각각 null 또는 주자 { id, pid(책임 투수), er(자책 대상) }
-// 모든 함수는 { bases, scored, outs, moves } 를 돌려준다. moves: { id, from, to, out }  (0=타석, 4=홈)
-function start(bases) {
-  return { bases: [null, null, null], scored: [], outs: 0, moves: [], from: bases };
-}
-
-function put(res, runner, from, to) {
-  res.moves.push({ id: runner.id, from, to: Math.min(to, 4), out: false });
-  if (to >= 4) res.scored.push(runner);
-  else res.bases[to - 1] = runner;
-}
-
-function kill(res, runner, from, to) {
-  res.moves.push({ id: runner.id, from, to, out: true });
-  res.outs += 1;
-}
-
-function done(res) {
-  delete res.from;
-  return res;
-}
-
-const adv = (p, runner, speedOf, outs) =>
-  clamp(p + (speedOf(runner.id) - 50) * R.perSpeed + (outs === 2 ? R.twoOutBonus : 0), 0.03, 0.97);
-
-// 볼넷·사구: 밀어내기만 진루
-function walk(bases, batter) {
-  const res = start(bases);
-  const [a, b, c] = bases;
-  if (c) put(res, c, 3, a && b ? 4 : 3);
-  if (b) put(res, b, 2, a ? 3 : 2);
-  if (a) put(res, a, 1, 2);
-  put(res, batter, 0, 1);
-  return done(res);
-}
-
-// 한 베이스 더 노리다 잡힐 확률. 수비수 어깨와 주자 발이 가른다.
-const caught = (base, runner, speedOf, arm) =>
-  clamp(base + ((arm ?? 50) - 50) * R.thrownOutPerArm + (speedOf(runner.id) - 50) * R.thrownOutPerSpeed, 0, 0.5);
-
-// 안타·실책 출루. opts: { infield, error, arm: 수비수 어깨, safe: 무리한 주루를 하지 않음(끝내기 상황) }
-function hit(bases, batter, n, outs, speedOf, rng, opts = {}) {
-  const res = start(bases);
-  const [a, b, c] = bases;
-  const risky = !opts.infield && !opts.error && !opts.safe;
-  if (c) put(res, c, 3, 4);
-  if (n >= 3) {
-    if (b) put(res, b, 2, 4);
-    if (a) put(res, a, 1, 4);
-  } else if (n === 2) {
-    if (b) put(res, b, 2, 4);
-    if (a) {
-      const go = rng.chance(adv(R.firstScoresOnDouble, a, speedOf, outs));
-      if (go && risky && rng.chance(caught(R.thrownOutHome, a, speedOf, opts.arm))) kill(res, a, 1, 4);
-      else put(res, a, 1, go ? 4 : 3);
-    }
-  } else {
-    const pB = opts.infield ? 0 : opts.error ? R.errorExtraBase : adv(R.secondScoresOnSingle, b ?? batter, speedOf, outs);
-    const bScores = b && rng.chance(pB);
-    const bOut = bScores && risky && rng.chance(caught(R.thrownOutHome, b, speedOf, opts.arm));
-    if (bOut) kill(res, b, 2, 4);
-    else if (b) put(res, b, 2, bScores ? 4 : 3);
-    if (a) {
-      const pA = opts.infield ? 0 : opts.error ? R.errorExtraBase : adv(R.firstToThirdOnSingle, a, speedOf, outs);
-      const go = (!b || bScores) && !bOut && rng.chance(pA);
-      if (go && risky && rng.chance(caught(R.thrownOutThird, a, speedOf, opts.arm))) kill(res, a, 1, 3);
-      else put(res, a, 1, go ? 3 : 2);
-    }
-    // 타자 주자가 2루까지 욕심내다 잡힌다. 앞 주자가 2루를 비웠을 때만.
-    if (risky && !res.outs && !res.bases[1] && rng.chance(caught(R.stretchOut, batter, speedOf, opts.arm))) {
-      kill(res, batter, 0, 2);
-      return done(res);
-    }
-  }
-  put(res, batter, 0, n);
-  return done(res);
-}
-
-// 외야수가 공을 더듬어 모두 한 베이스씩 더 간다. extra: 실책 덕분에 들어온 주자 수(타점·자책 제외)
-function bobble(res) {
-  const [a, b, c] = res.bases;
-  const up = (r, to) => {
-    res.moves.find((m) => m.id === r.id).to = to;
-    if (to >= 4) res.scored.push({ ...r, er: false });
-  };
-  if (c) up(c, 4);
-  if (b) up(b, 3);
-  if (a) up(a, 2);
-  res.bases = [null, a, b];
-  res.extra = c ? 1 : 0;
-  return res;
-}
-
-// 땅볼 아웃: 병살·포스아웃·진루타
-function groundOut(bases, batter, outs, fld, batterRunT, speedOf, rng) {
-  const res = start(bases);
-  const [a, b, c] = bases;
-  if (outs === 2 || !a) {
-    kill(res, batter, 0, 1);
-    if (res.outs + outs >= 3) {
-      [c && [c, 3], b && [b, 2], a && [a, 1]].filter(Boolean).forEach(([r, i]) => put(res, r, i, i));
-      return done(res);
-    }
-    const cGo = c && rng.chance(R.thirdScoresOnGround);
-    if (c) put(res, c, 3, cGo ? 4 : 3);
-    if (b) put(res, b, 2, (!c || cGo) && rng.chance(R.groundAdvance) ? 3 : 2);
-    return done(res);
-  }
-  // 1루 주자 있음: 2루 포스를 노리고, 시간이 남으면 1루로 이어 던진다.
-  const toSecond = fld.t + BALANCE.fielding.transferInfield + Math.hypot(fld.x, fld.z - 38.8) / BALANCE.fielding.throwInfield;
-  const runT = R.forceTime - (speedOf(a.id) - 50) * R.forceTimePer + rng.normal(0, R.forceSd);
-  if (toSecond < runT) {
-    kill(res, a, 1, 2);
-    const relay = toSecond + R.relayTransfer + 27.4 / BALANCE.fielding.throwInfield;
-    if (relay < batterRunT) kill(res, batter, 0, 1);
-    else put(res, batter, 0, 1);
-    const over = outs + res.outs >= 3;
-    if (b) put(res, b, 2, over ? 2 : 3);
-    if (c) put(res, c, 3, over ? 3 : 4);
-    return done(res);
-  }
-  // 타자만 아웃, 주자들은 포스 진루
-  kill(res, batter, 0, 1);
-  if (c) put(res, c, 3, 4);
-  if (b) put(res, b, 2, 3);
-  put(res, a, 1, 2);
-  return done(res);
-}
-
-// 뜬공·직선타 아웃: 희생플라이와 태그업
-function airOut(bases, batter, outs, fld, speedOf, rng) {
-  const res = start(bases);
-  const [a, b, c] = bases;
-  kill(res, batter, 0, 1);
-  const depth = Math.hypot(fld.x, fld.z);
-  const deep = (ref) => 1 / (1 + Math.exp(-(depth - ref) / R.sacFlySpread));
-  const canTag = outs < 2 && fld.type !== 'line';
-  let cGo = false;
-  if (c) {
-    cGo = canTag && rng.chance(clamp(deep(R.sacFlyDistance) + (speedOf(c.id) - 50) * R.perSpeed * 0.5, 0, 0.98));
-    put(res, c, 3, cGo ? 4 : 3);
-  }
-  if (b) put(res, b, 2, canTag && (!c || cGo) && rng.chance(deep(R.tagFromSecondDistance) * 0.7) ? 3 : 2);
-  if (a) put(res, a, 1, 1);
-  res.sacFly = cGo;
-  return done(res);
-}
-
-// 번트 타구 처리. pop이면 뜬공 아웃.
-function bunt(bases, batter, outs, pop, speedOf, rng, trait = null) {
-  const B = BALANCE.bunt;
-  const res = start(bases);
-  const [a, b, c] = bases;
-  const stay = () => {
-    if (c) put(res, c, 3, 3);
-    if (b) put(res, b, 2, 2);
-    if (a) put(res, a, 1, 1);
-  };
-  if (pop) {
-    kill(res, batter, 0, 1);
-    stay();
-    return { ...done(res), result: 'BP' };
-  }
-  if (rng.chance(B.hit + (trait?.hit ?? 0) + Math.max(0, speedOf(batter.id) - 50) * B.hitPerSpeed)) {
-    return { ...hit(bases, batter, 1, outs, speedOf, rng, { infield: true }), result: '1B' };
-  }
-  if (outs === 2 || (!a && !b && !c)) {
-    kill(res, batter, 0, 1);
-    stay();
-    return { ...done(res), result: 'GO' };
-  }
-  const forced = a ? (b ? (c ? 3 : 2) : 1) : 0; // 포스 상태인 선두 주자의 루
-  if (forced && rng.chance(B.leadOut * (trait?.leadOut ?? 1))) {
-    const lead = bases[forced - 1];
-    kill(res, lead, forced, forced + 1);
-    if (c && forced !== 3) put(res, c, 3, 3);
-    if (b && forced !== 2) put(res, b, 2, 3);
-    if (a && forced !== 1) put(res, a, 1, 2);
-    put(res, batter, 0, 1);
-    return { ...done(res), result: 'FC' };
-  }
-  kill(res, batter, 0, 1);
-  if (c) put(res, c, 3, 4);
-  if (b) put(res, b, 2, 3);
-  if (a) put(res, a, 1, 2);
-  return { ...done(res), result: 'SH' };
-}
-
-// 도루 가능한 주자의 루(1 또는 2), 없으면 0
-function stealBase(bases) {
-  if (bases[0] && !bases[1]) return 1;
-  if (bases[1] && !bases[2]) return 2;
-  return 0;
-}
-
-function stealChance(runner, catcher, pitcher, from) {
-  return clamp(
-    S.success + (runner.speed - 50) * S.perSpeed + ((catcher?.arm ?? 50) - 50) * S.perArm
-      + (pitcher.control - 50) * S.perHold + (from === 2 ? S.thirdPenalty : 0)
-      + (hasTrait(runner, 'speedThief') ? BALANCE.traits.speedThief.success : 0),
-    S.min, S.max,
-  );
-}
-
-function steal(bases, from, success) {
-  const res = start(bases);
-  bases.forEach((r, i) => {
-    if (!r) return;
-    if (i + 1 !== from) put(res, r, i + 1, i + 1);
-    else if (success) put(res, r, from, from + 1);
-    else kill(res, r, from, from + 1);
-  });
-  return done(res);
-}
-
-__exports.walk = walk;
-__exports.hit = hit;
-__exports.bobble = bobble;
-__exports.groundOut = groundOut;
-__exports.airOut = airOut;
-__exports.bunt = bunt;
-__exports.stealBase = stealBase;
-__exports.stealChance = stealChance;
-__exports.steal = steal;
-});
-
-__define('core/tactics.js', function (__exports, __require) {
-"use strict";
-const { BALANCE } = __require('core/balance.js');
-const { fatigueOf, pitchLimit } = __require('core/pitch.js');
-const { hasTrait } = __require('core/traits.js');
-const { stealBase } = __require('core/baserunning.js');
-const { battingValue, positionPenalty } = __require('core/roster.js');
-
-const M = BALANCE.manager;
-
-const TACTICS = {
-  normal: { name: '정상', side: 'both' },
-  power: { name: '강공', side: 'off', desc: '크게 휘두른다. 장타↑ 헛스윙↑' },
-  wait: { name: '기다리기', side: 'off', desc: '2스트라이크 전까지 공을 고른다' },
-  bunt: { name: '번트', side: 'off', desc: '주자를 한 베이스 보낸다' },
-  steal: { name: '도루', side: 'off', desc: '다음 공에 주자가 뛴다' },
-  ibb: { name: '고의사구', side: 'def', desc: '타자를 그냥 걸러 보낸다' },
-  avoid: { name: '승부 회피', side: 'def', desc: '존 밖으로만 던져 유인한다' },
-};
-
-const ALIAS = { 정상: 'normal', 강공: 'power', 기다리기: 'wait', 번트: 'bunt', 도루: 'steal', 고의사구: 'ibb', '승부 회피': 'avoid', 승부회피: 'avoid' };
-
-function tacticKey(name) {
-  return TACTICS[name] ? name : ALIAS[name] ?? null;
-}
-
-// 지금 쓸 수 없는 작전이면 이유를, 쓸 수 있으면 null을 돌려준다.
-function tacticBlocked(game, name, side) {
-  const s = game.state;
-  const t = TACTICS[name];
-  if (!t) return '없는 작전입니다';
-  if (s.final) return '경기가 끝났습니다';
-  const role = side === game.battingKey() ? 'off' : 'def';
-  if (t.side !== 'both' && t.side !== role) return role === 'off' ? '공격 중에는 쓸 수 없습니다' : '수비 중에는 쓸 수 없습니다';
-  if (name === 'steal' && !stealBase(s.bases)) return '뛸 수 있는 주자가 없습니다';
-  if (name === 'bunt' && s.strikes === 2) return '2스트라이크에서는 번트를 대지 않습니다';
-  return null;
-}
-
-// AI 감독의 공격 작전
-function aiOffense(game) {
-  const { state: s, rng } = game;
-  const side = game.battingKey();
-  const other = side === 'home' ? 'away' : 'home';
-  const diff = s.score[side] - s.score[other];
-  const from = stealBase(s.bases);
-  if (from && Math.abs(diff) <= BALANCE.steal.closeGameRuns) {
-    const T = BALANCE.steal;
-    const runner = game.players[s.bases[from - 1].id];
-    let p = T.attempt + (runner.speed - 50) * T.attemptPerSpeed;
-    if (hasTrait(runner, 'speedThief')) p += BALANCE.traits.speedThief.attempt;
-    if (from === 2) p *= T.attemptThird;
-    if (rng.chance(p)) return 'steal';
-  }
-  const B = BALANCE.bunt;
-  const X = hasTrait(game.batter(), 'buntMaster') ? BALANCE.traits.buntMaster : null;
-  if (s.outs === 0 && s.bases[0] && !s.bases[2] && s.inning >= B.aiFromInning && Math.abs(diff) <= 1
-    && game.batter().contact <= B.aiMaxContact + (X?.aiContact ?? 0) && rng.chance(B.aiChance + (X?.aiChance ?? 0))) return 'bunt';
-  return 'normal';
-}
-
-function aiDefense(game) {
-  const { state: s, rng } = game;
-  const side = game.battingKey();
-  const diff = s.score[side] - s.score[side === 'home' ? 'away' : 'home'];
-  if (s.inning >= M.ibbInning && s.bases[1] && !s.bases[0] && Math.abs(diff) <= 1
-    && game.batter().power >= M.ibbPower && rng.chance(M.ibbChance)) return 'ibb';
-  return 'normal';
-}
-
-// 교체가 필요하면 새 투수 id, 아니면 null
-function aiPitchingChange(game, key, newHalf) {
-  const s = game.state;
-  const team = s.sides[key];
-  const p = game.players[team.pitcher];
-  const line = s.box[p.id].p;
-  const pitches = line.pitches + (team.tired[p.id] ?? 0);
-  const limit = pitchLimit(p);
-  const lead = s.score[key] - s.score[key === 'home' ? 'away' : 'home'];
-  let change = false;
-  if (p.id === team.starter) {
-    change = pitches >= limit * M.starterShare || line.r >= M.starterRunLimit
-      || (s.inning >= M.starterLateInning && newHalf && pitches >= limit * M.starterLateShare);
-  } else {
-    change = pitches >= Math.max(limit * M.relieverShare, BALANCE.stamina.relieverMaxPitches)
-      || (newHalf && line.outs > 0 && pitches >= limit * M.relieverNewInning)
-      || (newHalf && s.inning >= s.regulation && lead > 0 && lead <= M.closerLead && team.bullpen[0] && line.outs > 0);
-  }
-  if (!change || !team.bullpen.length || team.pitchers.length >= M.maxPitchersPerGame) return null;
-  return pickReliever(game, key, lead);
-}
-
-// 지금 낼 수 있는 가장 좋은 불펜(막판 상황 특성까지 본다)
-function bestReliever(game, key) {
-  const s = game.state;
-  const team = s.sides[key];
-  const T = BALANCE.traits;
-  const late = s.inning >= s.regulation;
-  const score = (id) => {
-    const p = game.players[id];
-    return p.stuff + p.control - (team.tired[id] ?? 0)
-      + (hasTrait(p, 'iceVeins') ? T.iceVeins.stuff + T.iceVeins.control : 0)
-      + (late && hasTrait(p, 'ninthBlowup') ? T.ninthBlowup.stuff + T.ninthBlowup.control : 0);
-  };
-  return team.bullpen.slice().sort((a, b) => score(b) - score(a))[0] ?? null;
-}
-
-// 보직(마무리·필승조·롱릴리프)이 정해진 나만의 투수는 보직에 맞는 상황에 먼저 낸다.
-// 보직이 없는 선수만 있으면 pen은 능력순 그대로다.
-function dutyPick(game, all, lead) {
-  const s = game.state;
-  const duty = (id) => game.players[id].duty;
-  if (!all.some(duty)) return { pick: null, pen: all };
-  const late = s.inning >= s.regulation;
-  const setupTime = !late && s.inning >= s.regulation - M.setupInnings;
-  const fits = {
-    closer: late && lead >= 0 && lead <= M.closerLead,
-    setup: setupTime && lead > 0 && lead <= M.closerLead,
-    long: !late && !setupTime,
-  };
-  const rest = all.filter((id) => !duty(id));
-  return { pick: all.find((id) => fits[duty(id)]) ?? null, pen: rest.length ? rest : all };
-}
-
-// 불펜은 능력순. 접전이면 좋은 투수를, 크게 벌어지면 아래쪽 투수를 쓴다.
-function pickReliever(game, key, lead) {
-  const s = game.state;
-  const team = s.sides[key];
-  const score = (id) => game.players[id].stuff + game.players[id].control - (team.tired[id] ?? 0);
-  const all = team.bullpen.slice().sort((a, b) => score(b) - score(a));
-  const duty = dutyPick(game, all, lead);
-  if (duty.pick) return duty.pick;
-  const { pen } = duty;
-  const late = s.inning >= s.regulation;
-  if (late && lead > 0 && lead <= M.closerLead) return pen[0];
-  if (Math.abs(lead) > 4) return pen[pen.length - 1];
-  if (!late && pen.length > 1) return pen[s.inning >= s.regulation - 1 ? 1 : Math.min(2, pen.length - 1)];
-  return pen[0];
-}
-
-function aiPinchHitter(game) {
-  const { state: s, rng } = game;
-  const key = game.battingKey();
-  const team = s.sides[key];
-  if (s.inning < M.pinchInning || !team.bench.length) return null;
-  if (s.score[key] > s.score[key === 'home' ? 'away' : 'home']) return null;
-  if (s.protect && team.lineup[team.next].id === s.protect) return null; // 나만의 타자는 빼지 않는다
-  const slot = team.lineup[team.next];
-  const now = battingValue(game.players[slot.id]);
-  let best = null;
-  for (const id of team.bench) {
-    const p = game.players[id];
-    if (positionPenalty(p, slot.pos) > BALANCE.roster.altPosition) continue;
-    const v = battingValue(p);
-    if (v - now >= M.pinchGain && (!best || v > best.v)) best = { id, v };
-  }
-  return best && rng.chance(M.pinchChance) ? best.id : null;
-}
-
-function currentFatigue(game, key) {
-  const team = game.state.sides[key];
-  return fatigueOf(game.players[team.pitcher], game.state.box[team.pitcher].p.pitches + (team.tired[team.pitcher] ?? 0));
-}
-
-__exports.TACTICS = TACTICS;
-__exports.tacticKey = tacticKey;
-__exports.tacticBlocked = tacticBlocked;
-__exports.aiOffense = aiOffense;
-__exports.aiDefense = aiDefense;
-__exports.aiPitchingChange = aiPitchingChange;
-__exports.bestReliever = bestReliever;
-__exports.pickReliever = pickReliever;
-__exports.aiPinchHitter = aiPinchHitter;
-__exports.currentFatigue = currentFatigue;
 });
 
 __define('core/game.js', function (__exports, __require) {
@@ -4947,11 +5229,13 @@ __define('core/migrate.js', function (__exports, __require) {
 const { FACILITY_IDS, defaultClub } = __require('core/club.js');
 const { defaultTraining } = __require('core/training.js');
 const { BALANCE } = __require('core/balance.js');
+const { BAT_KEYS, PIT_KEYS } = __require('core/stats.js');
 
 // 저장 형식 버전과 마이그레이션. 형식을 바꿀 때는 버전을 올리고 STEPS에 한 칸을 더한다.
 // 1: v0.1(필드 없음) · 2: v0.2(타구 기록·역전 순간·승부처 기록, 불러온 로스터) · 3: v0.3(구단·훈련·성장)
 // 4: v0.4(가을야구·수상·명예의 전당 영입·나만의 선수, 투수 홀드)
-const SAVE_SCHEMA_VERSION = 4;
+// 5: v0.5(투수 연투 일수, 나만의 선수 다년 커리어)
+const SAVE_SCHEMA_VERSION = 5;
 
 const PS_KEYS = Object.keys(BALANCE.postseason.rounds);
 const isRecord = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -4999,6 +5283,11 @@ const STEPS = {
     for (const s of Object.values(data.stats)) if (isRecord(s?.p) && !Number.isFinite(s.p.hld)) s.p.hld = 0;
     return fillExtras(data);
   },
+  // 등판 기록에 연투 일수만 더한다.
+  4(data) {
+    for (const rest of [data.rest, data.postseason?.rest]) for (const r of Object.values(rest ?? {})) if (isRecord(r) && !Number.isInteger(r.streak)) r.streak = 1;
+    return fillExtras(data);
+  },
 };
 
 function schemaOf(data) {
@@ -5018,6 +5307,23 @@ function migrateSeason(raw) {
   return fillExtras(data);
 }
 
+// 통산 기록 줄: 아는 칸만 숫자로 채운다.
+function totalLine(raw, keys) {
+  return Object.fromEntries(keys.map((k) => [k, Number.isFinite(raw?.[k]) ? raw[k] : 0]));
+}
+
+// v0.5 다년 커리어 칸. v0.4에서 이미 등재된 커리어는 은퇴한 것으로 보고, 통산은 MyCareer 생성자가 정산한다.
+function fillCareer(data) {
+  const count = (v, base) => (Number.isInteger(v) && v >= base ? v : base);
+  data.year = count(data.year, 1);
+  data.age = Number.isInteger(data.age) && data.age > 0 ? data.age : BALANCE.myPlayer.career.startAge[0];
+  data.retired = Boolean(data.retired) || Boolean(data.inducted);
+  data.settledYear = Math.min(count(data.settledYear, 0), data.year);
+  const t = isRecord(data.careerTotals) ? data.careerTotals : {};
+  data.careerTotals = { seasons: count(t.seasons, 0), b: totalLine(t.b, BAT_KEYS), p: totalLine(t.p, PIT_KEYS) };
+  data.history = Array.isArray(data.history) ? data.history.filter(isRecord) : [];
+}
+
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
 
 // 나만의 선수 저장을 최신 형식으로. 못 읽으면 이유를 담아 던진다.
@@ -5033,14 +5339,17 @@ function migrateMyCareer(raw) {
   };
   data.inducted = isRecord(data.inducted) && text(data.inducted.hallId) ? data.inducted : null;
   data.lastResult = text(data.lastResult) ? data.lastResult : null;
+  fillCareer(data);
   if (!data.season.myPlayer) data.season.myPlayer = { kind: data.kind, slotId: data.slotId, style: data.style };
   return data;
 }
 
+const SETTING_CHOICES = { orientation: ['auto', 'landscape', 'portrait'], progressSpeed: BALANCE.arcade.progressSpeeds };
+
 // 설정: 아는 항목 중 자료형이 맞는 것만 받고 나머지는 기본값을 쓴다.
 function migrateSettings(raw, defaults) {
   const out = { ...defaults, saveSchemaVersion: SAVE_SCHEMA_VERSION };
-  for (const k of Object.keys(defaults)) if (raw && typeof raw[k] === typeof defaults[k]) out[k] = raw[k];
+  for (const k of Object.keys(defaults)) if (raw && typeof raw[k] === typeof defaults[k] && (SETTING_CHOICES[k]?.includes(raw[k]) ?? true)) out[k] = raw[k];
   return out;
 }
 
@@ -5173,6 +5482,7 @@ __define('core/postseason.js', function (__exports, __require) {
 // 가을야구: 1~5위 토너먼트. 정규시즌 기록(results·stats·rest)은 건드리지 않고 자기 자리(data.postseason)에만 쌓는다.
 const { BALANCE } = __require('core/balance.js');
 const { mixSeed } = __require('core/rng.js');
+const { restStreak } = __require('core/pitch.js');
 const { simGame } = __require('core/sim.js');
 const { boxLine, boxScore, performersOf } = __require('core/quickSim.js');
 const { BAT_KEYS, PIT_KEYS, addLine, emptyLine } = __require('core/stats.js');
@@ -5255,7 +5565,7 @@ function recordGame(ps, season, game) {
     const t = series.tally[id] ?? (series.tally[id] = {});
     if (x.b.pa) addLine(t.b ?? (t.b = emptyLine(BAT_KEYS)), x.b, BAT_KEYS);
     if (x.p.g) addLine(t.p ?? (t.p = emptyLine(PIT_KEYS)), x.p, PIT_KEYS);
-    if (x.p.pitches) ps.rest[id] = { day: ps.day, pitches: x.p.pitches };
+    if (x.p.pitches) ps.rest[id] = { day: ps.day, pitches: x.p.pitches, streak: restStreak(ps.rest, id, ps.day) };
   }
   ps.day += 1;
   season.data.setup.starter = null;
@@ -5519,6 +5829,8 @@ __define('core/season.js', function (__exports, __require) {
 "use strict";
 const { BALANCE } = __require('core/balance.js');
 const { mixSeed } = __require('core/rng.js');
+const { applyDayCond, applyYearForm } = __require('core/condition.js');
+const { backToBackLoad, restStreak } = __require('core/pitch.js');
 const { Game, createGameState } = __require('core/game.js');
 const { simGame } = __require('core/sim.js');
 const { computeStandings, createSchedule, dayToDate } = __require('core/league.js');
@@ -5540,6 +5852,8 @@ const S = BALANCE.stamina;
 // custom: 불러온 로스터 JSON(없으면 100% 가상 생성 선수단), recruits: 자리를 차지한 나만의 선수·명예의 전당 선수
 function createContext(rosterSeed, custom = null, recruits = null) {
   const rosters = applyRecruits(applyCustomRoster(createRosters(rosterSeed), custom).rosters, recruits);
+  applyYearForm(rosters.players, rosterSeed);
+  applyDayCond(rosters.players, rosterSeed, 0);
   return { rosters, players: rosters.players, teams: applyCustomTeams(TEAM_MAP, custom?.teams) };
 }
 
@@ -5553,6 +5867,10 @@ class Season {
     this.schedule = createSchedule(TEAM_IDS);
     this.days = this.schedule[this.schedule.length - 1].day + 1;
     this.game = data.current ? new Game(data.current, this.ctx) : null;
+    // 가을야구 경기가 열려 있으면 그 날짜와 그때의 등판 기록을 쓴다.
+    const fall = this.game && this.finished && data.postseason;
+    applyDayCond(this.ctx.players, data.seed, fall ? fall.day : Math.min(data.day, this.days - 1));
+    if (this.game) this.attachRest(this.game, fall ? fall.rest : data.rest, fall ? fall.day : data.day);
     this.cache = null;
     if (this.finished) finalizeAwards(data, this); // 끝난 채로 저장된 옛 시즌도 수상자를 정해 준다
   }
@@ -5589,7 +5907,14 @@ class Season {
     return this.cache;
   }
 
-  // 투수별 남은 피로(투구 수로 환산)
+  // 불펜 연투 표시가 읽는 등판 기록. 경기 상태(JSON)에는 넣지 않는다.
+  attachRest(game, rest, day) {
+    game.rest = rest;
+    game.day = day;
+    return game;
+  }
+
+  // 투수별 남은 피로(투구 수로 환산). 어제도 던졌으면 연투한 만큼 더 쌓인다.
   tiredMap(teamId, day, rest = this.data.rest) {
     const out = {};
     const t = this.ctx.rosters.teams[teamId];
@@ -5599,7 +5924,8 @@ class Season {
       if (!r) continue;
       const gap = day - r.day;
       const need = t.sp.includes(id) ? S.starterRestDays - (gap - 1) - (r.extra ?? 0) : Math.max(0, Math.ceil(r.pitches / 15) - (gap - 1));
-      if (need > 0) out[id] = Math.round(need * S.restPenaltyPerDay * facility * (t.sp.includes(id) ? 1 : 0.6));
+      const tired = Math.max(0, need) * S.restPenaltyPerDay * (t.sp.includes(id) ? 1 : 0.6) + backToBackLoad(rest, id, day);
+      if (tired > 0) out[id] = Math.round(tired * facility);
     }
     return out;
   }
@@ -5631,6 +5957,7 @@ class Season {
   // rest·seed·maxInnings는 가을야구가 따로 정한다.
   buildGame(entry, { user = false, quiet = false, rest, seed, maxInnings } = {}) {
     const u = this.data.userTeam;
+    applyDayCond(this.ctx.players, this.data.seed, entry.day);
     const state = createGameState({
       id: entry.id, seed: seed ?? mixSeed(this.data.seed, entry.id), maxInnings, homeId: entry.home, awayId: entry.away, rosters: this.ctx.rosters,
       home: this.sideSetup(entry.home, entry.day, rest), away: this.sideSetup(entry.away, entry.day, rest),
@@ -5638,7 +5965,7 @@ class Season {
     });
     // 나만의 선수 시즌: 팀 운영은 AI가 맡고, 내 타자는 대타로 빼지 않는다.
     if (this.data.myPlayer) Object.assign(state, { userAssist: true, protect: this.data.myPlayer.slotId });
-    return new Game(state, this.ctx, { quiet });
+    return this.attachRest(new Game(state, this.ctx, { quiet }), rest ?? this.data.rest, entry.day);
   }
 
   // 오늘 내 팀 경기를 연다(이미 열려 있으면 그대로). 정규시즌이 끝났으면 가을야구의 내 팀 경기.
@@ -5663,7 +5990,7 @@ class Season {
       if (x.b.g) addLine(t.b ?? (t.b = emptyLine(BAT_KEYS)), x.b, BAT_KEYS);
       if (x.p.g) addLine(t.p ?? (t.p = emptyLine(PIT_KEYS)), x.p, PIT_KEYS);
       addLine(t.f ?? (t.f = emptyLine(FLD_KEYS)), x.f, FLD_KEYS);
-      if (x.p.pitches) this.data.rest[id] = { day: entry.day, pitches: x.p.pitches };
+      if (x.p.pitches) this.data.rest[id] = { day: entry.day, pitches: x.p.pitches, streak: restStreak(this.data.rest, id, entry.day) };
     }
     this.cache = null;
   }
@@ -5687,6 +6014,7 @@ class Season {
     this.data.setup.starter = null;
     this.data.day += 1;
     if (this.finished) finalizeAwards(this.data, this);
+    else applyDayCond(this.ctx.players, this.data.seed, this.data.day);
     return { day, date: this.date(day), results: this.gamesOn(day).map((g) => ({ ...g, ...this.result(g.id) })), user, ...after };
   }
 
@@ -5749,11 +6077,10 @@ __exports.Season = Season;
 
 __define('core/hallOfFame.js', function (__exports, __require) {
 "use strict";
-// 명예의 전당: 시즌을 마친 나만의 선수 목록과 구단 영입. 저장은 앱이 한다.
+// 명예의 전당: 은퇴한 나만의 선수 목록과 구단 영입. 저장은 앱이 한다.
 const { BALANCE } = __require('core/balance.js');
 const { batterLine, pitcherLine, awardsOfPlayer } = __require('core/awards.js');
 const { attrKeys, pickSlot } = __require('core/recruits.js');
-const { BAT_KEYS, PIT_KEYS, emptyLine } = __require('core/stats.js');
 const { POS_NAME } = __require('core/roster.js');
 const { Season } = __require('core/season.js');
 
@@ -5770,7 +6097,7 @@ function cleanHall(raw) {
       && (e.kind === 'pitcher' ? isRecord(e.attrs.pitches) : typeof e.pos === 'string');
     if (ok) seen.add(e.hallId);
     return ok;
-  }).map((e) => ({ ...e, awards: Array.isArray(e.awards) ? e.awards : [], traits: Array.isArray(e.traits) ? e.traits : [], recruited: Boolean(e.recruited) }))
+  }).map((e) => ({ ...e, awards: Array.isArray(e.awards) ? e.awards : [], traits: Array.isArray(e.traits) ? e.traits : [], recruited: Boolean(e.recruited), years: Number.isFinite(e.years) ? e.years : 1 }))
     .slice(0, BALANCE.hall.max);
 }
 
@@ -5784,15 +6111,16 @@ function addToHall(list, entry) {
 function hallEntryFromCareer(career, awards) {
   const { data, player, season } = career;
   const pitcher = data.kind === 'pitcher';
-  const line = career.line();
-  const raw = season.statsOf(data.slotId);
+  const cl = career.careerLine(); // 통산 기록
+  const line = pitcher ? cl.p : cl.b;
   const attrs = Object.fromEntries(attrKeys(data.kind).map((k) => [k, player[k]]));
   if (pitcher) attrs.pitches = { ...player.pitches };
   return {
     careerId: `${data.kind}:${data.seed}:${data.slotId}`, name: data.name, kind: data.kind, teamId: data.teamId, teamName: season.ctx.teams[data.teamId].name,
     pos: data.pos, role: data.role, bats: data.bats, throws: data.throws, style: data.style, attrs, traits: [...player.traits],
-    line, awards: awardsOfPlayer(awards, data.slotId),
-    title: pitcher ? pitcherLine(raw.p ?? emptyLine(PIT_KEYS)) : batterLine(raw.b ?? emptyLine(BAT_KEYS)),
+    line, years: cl.seasons,
+    awards: data.history.length ? [...new Set(data.history.flatMap((x) => x.awards ?? []))] : awardsOfPlayer(awards, data.slotId),
+    title: pitcher ? pitcherLine(line) : batterLine(line),
     seasonDate: season.date(season.days - 1), recruited: false, origin: 'myPlayer',
   };
 }
@@ -6033,15 +6361,15 @@ __exports.fanReactions = fanReactions;
 
 __define('core/myCareer.js', function (__exports, __require) {
 "use strict";
-// 나만의 타자·투수: 선수 한 명으로 한 시즌을 보낸다. 시즌 자체는 일반 Season과 똑같고, 내 차례까지만 자동으로 넘긴다.
+// 나만의 타자·투수: 선수 한 명으로 은퇴할 때까지 여러 시즌을 보낸다. 시즌 자체는 일반 Season과 똑같고, 내 차례까지만 자동으로 넘긴다.
 const { BALANCE } = __require('core/balance.js');
-const { Rng } = __require('core/rng.js');
+const { Rng, clamp, mixSeed } = __require('core/rng.js');
 const { simPA } = __require('core/sim.js');
 const { Season, createContext } = __require('core/season.js');
 const { SAVE_SCHEMA_VERSION, migrateMyCareer } = __require('core/migrate.js');
-const { pickSlot } = __require('core/recruits.js');
+const { attrKeys, pickSlot } = __require('core/recruits.js');
 const { attrCap, canGrow, growOne } = __require('core/training.js');
-const { qualifiers } = __require('core/awards.js');
+const { awardsOfPlayer, batterLine, pitcherLine, qualifiers } = __require('core/awards.js');
 const { hallEntryFromCareer } = __require('core/hallOfFame.js');
 const { boxLine } = __require('core/quickSim.js');
 const { HALF_NAME } = __require('core/textcast.js');
@@ -6087,13 +6415,41 @@ function createMyPlayer(input) {
   return { ok: true, player: { kind, name, teamId, pos, role, bats, throws, style: s.id, spec } };
 }
 
+// 나이 한 살의 변화. table: [[이 나이까지, 변화량], …]
+const agingDelta = (table, age) => table.find(([until]) => age <= until)?.[1] ?? table[table.length - 1][1];
+const AGE_GROUP = {
+  batter: { contact: 'trainable', power: 'trainable', eye: 'trainable', speed: 'physical', range: 'physical', glove: 'physical' },
+  pitcher: { stuff: 'trainable', control: 'trainable', stamina: 'physical', speed: 'velo' },
+};
+
+// 새 나이에 맞춰 능력치를 옮긴 새 spec(원본은 그대로)
+function ageSpec(spec, kind, newAge) {
+  const G = M.career.aging;
+  const next = { ...spec };
+  for (const [k, group] of Object.entries(AGE_GROUP[kind])) {
+    const v = spec[k] + agingDelta(G[group], newAge);
+    next[k] = group === 'velo' ? Math.round(clamp(v, G.speedMin, G.speedMax) * 10) / 10
+      : Math.round(clamp(v, G.min, group === 'trainable' ? G.attrMax : G.physicalMax));
+  }
+  return next;
+}
+
+const emptyTotals = () => ({ seasons: 0, b: emptyLine(BAT_KEYS), p: emptyLine(PIT_KEYS) });
+
+// 내 선수가 slotId 자리에 들어간 새 시즌
+function openSeason(seed, custom, { slotId, teamId, kind, name, pos, role, bats, throws, style }, spec) {
+  const season = Season.create(seed, teamId, custom, [{ hallId: null, slotId, kind, name, pos, role, bats, throws, style, ...spec }]).toJSON();
+  season.myPlayer = { kind, slotId, style };
+  return season;
+}
+
 class MyCareer {
   // register(entry) → hallId: 명예의 전당에 올리는 일은 목록을 가진 쪽(앱)이 한다.
   constructor(data, { register = () => 'hof-1' } = {}) {
     this.data = data;
     this.register = register;
     this.season = new Season(data.season);
-    this.autoInduct();
+    this.settleSeason(); // 끝난 채로 저장된 옛 시즌도 통산에 넣는다
   }
 
   static create(input, { custom = null, register } = {}) {
@@ -6102,12 +6458,12 @@ class MyCareer {
     const { spec, ...info } = made.player;
     const seed = (Number.isFinite(input.seed) ? input.seed : Math.floor(Math.random() * 0xffffffff)) >>> 0;
     const slotId = pickSlot(createContext(seed, custom).rosters, info.teamId, info);
-    const { teamId, ...who } = info;
-    const season = Season.create(seed, teamId, custom, [{ hallId: null, slotId, ...who, ...spec }]).toJSON();
-    season.myPlayer = { kind: info.kind, slotId, style: info.style };
+    const season = openSeason(seed, custom, { ...info, slotId }, spec);
+    const age = clamp(new Season(season).ctx.players[slotId].age, ...M.career.startAge);
     return new MyCareer({
       v: 1, saveSchemaVersion: SAVE_SCHEMA_VERSION, ...info, slotId, spec, seed, inducted: null, season,
       myTraining: { attr: Object.keys(M.train[info.kind])[0], gauge: 0, log: [] }, lastResult: null,
+      year: 1, age, retired: false, settledYear: 0, careerTotals: emptyTotals(), history: [],
     }, { register });
   }
 
@@ -6154,7 +6510,7 @@ class MyCareer {
     };
   }
 
-  done() { return { done: true, finished: true, inducted: this.data.inducted }; }
+  done() { return { done: true, finished: true, inducted: this.data.inducted, retired: this.data.retired }; }
 
   // 오늘 경기에서 내 차례가 올 때까지. 안 오면(또는 다 지나갔으면) false
   seekTurn(g) {
@@ -6186,7 +6542,7 @@ class MyCareer {
     const before = games();
     const report = this.season.simulateDay();
     if (games() > before) this.gainTraining(report.user.result === 'w');
-    this.autoInduct();
+    this.settleSeason();
     return report;
   }
 
@@ -6264,7 +6620,7 @@ class MyCareer {
       inning: s.inning, half: s.half,
       score: { us: me, them: op, away: s.score.away, home: s.score.home },
       scoreText: `${away.short} ${s.score.away} : ${s.score.home} ${home.short}`,
-      whereText: final ? '경기 종료' : `${s.inning}회${HALF_NAME[s.half]} · 등판 종료`,
+      whereText: final ? (reason === 'relieved' ? '경기 종료 · 내려온 뒤 불펜이 남은 이닝을 마쳤습니다' : '경기 종료') : `${s.inning}회${HALF_NAME[s.half]} · 등판 종료`,
       usTeam: { id: s.sides[us].teamId, name: game.team(us).name, short: game.team(us).short },
       oppTeam: { id: s.sides[them].teamId, name: game.team(them).name, short: game.team(them).short },
       line, lineText,
@@ -6275,7 +6631,7 @@ class MyCareer {
     const from = this.season.data.day;
     while (!this.season.finished && this.season.data.day < from + n) this.simDay();
     const { day } = this.season.data;
-    return { days: day - from, fromDay: from, toDay: day, finished: this.season.finished, inducted: this.data.inducted, line: this.line() };
+    return { days: day - from, fromDay: from, toDay: day, finished: this.season.finished, inducted: this.data.inducted, retired: this.data.retired, line: this.line() };
   }
 
   simWeek() { return this.simDays(M.weekDays); }
@@ -6322,12 +6678,64 @@ class MyCareer {
     t.gauge = Math.min(t.gauge, M.gaugeMax);
   }
 
-  // 시즌이 끝났으면 명예의 전당에 한 번만 올린다.
-  autoInduct() {
-    if (!this.season.finished || this.data.inducted) return this.data.inducted;
+  // ── 다년 커리어 ──
+  // 끝난 시즌을 통산·지난 시즌 목록에 한 번만 넣는다. 명예의 전당은 은퇴할 때만 오른다.
+  settleSeason() {
+    const { data, season } = this;
+    if (!season.finished || data.settledYear >= data.year) return false;
+    const st = season.statsOf(data.slotId);
+    const totals = data.careerTotals;
+    addLine(totals.b, st.b ?? {}, BAT_KEYS);
+    addLine(totals.p, st.p ?? {}, PIT_KEYS);
+    totals.seasons += 1;
+    const [key, keys, toText] = this.pitcher ? ['p', PIT_KEYS, pitcherLine] : ['b', BAT_KEYS, batterLine];
+    const line = addLine(emptyLine(keys), st[key] ?? {}, keys);
+    data.history.push({
+      year: data.year, age: data.age, teamId: data.teamId, teamName: this.team.name, date: season.date(season.days - 1),
+      awards: awardsOfPlayer(season.data.awards, data.slotId), title: toText(line), line,
+    });
+    data.settledYear = data.year;
+    return true;
+  }
+
+  // 마친 시즌들의 통산 기록
+  careerLine() {
+    const { seasons, b, p } = this.data.careerTotals;
+    return { seasons, b: { ...b, ...battingRates(b) }, p: { ...p, ...pitchingRates(p) } };
+  }
+
+  // 한 살 더 먹고 새 시즌을 연다. 훈련으로 오른 능력치는 이어지고, 나이에 따라 조금 오르거나 내린다.
+  nextSeason() {
+    const { data } = this;
+    if (data.retired) return { ok: false, reason: '이미 은퇴한 선수입니다' };
+    if (!this.season.finished) return { ok: false, reason: '시즌이 끝나야 다음 시즌을 시작할 수 있습니다' };
+    this.settleSeason();
+    const { player } = this;
+    const now = {
+      ...data.spec, ...Object.fromEntries(attrKeys(data.kind).map((k) => [k, player[k]])), traits: [...player.traits],
+      ...(this.pitcher ? { pitches: { ...player.pitches } } : {}),
+    };
+    const year = data.year + 1;
+    const age = data.age + 1;
+    const spec = ageSpec(now, data.kind, age);
+    const seed = mixSeed(this.season.data.seed, 'year', year) >>> 0; // data.seed(커리어 시드)는 그대로 둔다
+    const season = openSeason(seed, this.season.data.custom ?? null, data, spec);
+    Object.assign(data, { year, age, spec, season, lastResult: null, inducted: null, retired: false, myTraining: { ...data.myTraining, gauge: 0 } });
+    this.season = new Season(season);
+    return { ok: true, year, age, name: data.name };
+  }
+
+  // 은퇴: 통산 기록으로 명예의 전당에 한 번 오른다.
+  retire() {
+    const { data } = this;
+    if (data.retired) return { ok: false, reason: '이미 은퇴한 선수입니다' };
+    if (!this.season.finished) return { ok: false, reason: '시즌이 끝나야 은퇴할 수 있습니다' };
+    this.settleSeason();
     const entry = hallEntryFromCareer(this, this.season.data.awards);
-    this.data.inducted = { hallId: this.register(entry), date: entry.seasonDate };
-    return this.data.inducted;
+    const hallId = this.register(entry);
+    data.retired = true;
+    data.inducted = { hallId, date: entry.seasonDate };
+    return { ok: true, hallId, name: data.name, seasons: data.careerTotals.seasons };
   }
 }
 
@@ -6335,6 +6743,7 @@ __exports.MY_POSITIONS = MY_POSITIONS;
 __exports.stylesFor = stylesFor;
 __exports.suggestMyName = suggestMyName;
 __exports.createMyPlayer = createMyPlayer;
+__exports.ageSpec = ageSpec;
 __exports.MyCareer = MyCareer;
 });
 
@@ -7008,11 +7417,18 @@ class CameraRig {
     else this.goal('derby', -0.35 * s, 1.42, 3.8, 0, 1.04, -6, 38, 0);
   }
 
+  // 존 한가운데를 화면 중심에 둔다(패드에서 고른 쪽과 화면에서 보이는 쪽이 늘 같게).
   // 투수 어깨 너머 중계 시점. 투수 모델이 화면 아래 구석에만 걸치도록 높이고 뒤로 뺐다.
   pitching(hand) {
     const s = hand === 'L' ? 1 : -1; // 던지는 팔 반대쪽으로 비켜 서서 존을 가리지 않는다
-    if (this.portrait) this.goal('pit', 1.2 * s, 3.9, -29.5, 0.04 * s, -0.35, 0, 20, 0);
-    else this.goal('pit', -2.45, 4.15, -31.2, -0.3, 0.72, 0, 12.4, 0);
+    if (this.portrait) this.goal('pit', 1.2 * s, 3.9, -29.5, 0, 0.82, 0, 20, 0);
+    else this.goal('pit', -2.45, 4.15, -31.2, 0, 0.82, 0, 12.4, 0);
+  }
+
+  // 관전: 세션이 가진 구면좌표(목표점·방위·높이각·거리)를 그대로 따른다.
+  spectator({ preset, yaw, pitch, dist, target: [x, y, z] }) {
+    const flat = Math.cos(pitch) * dist;
+    this.goal('spec', x + Math.sin(yaw) * flat, y + Math.sin(pitch) * dist, z + Math.cos(yaw) * flat, x, y, z, this.portrait ? 60 : preset === 'sky' ? 46 : 48, 7);
   }
 
   // 일반 타구: 홈 뒤 높은 곳에서 공을 따라 돈다. 시작부터 포수·심판 머리 위로 보이게 높인다.
@@ -8133,6 +8549,7 @@ const { Effects } = __require('render/effects.js');
 const { Playback } = __require('render/playback.js');
 const { Sky } = __require('render/sky.js');
 const { Stadium } = __require('render/stadium.js');
+const { zoneToMeters } = __require('core/zone.js');
 const { damp, toWorld } = __require('render/helpers.js');
 
 const THREE = window.THREE;
@@ -8249,7 +8666,8 @@ class Stage {
       const hot = this.session.pitch.speedKmh > 145;
       this.fx.clearTrail(hot ? '#ffd9a0' : '#cfe4ff', 0.2);
     }
-    if (type === 'phase' && ['ready', 'select', 'transition'].includes(data)) {
+    // 관전에는 준비 단계가 없어 와인드업이 새 투구의 시작이다.
+    if (type === 'phase' && (['ready', 'select', 'transition'].includes(data) || (data === 'windup' && this.session.kind === 'spectator'))) {
       this.playback = null;
       this.fx.clearTrail();
       this.fx.stopFireworks();
@@ -8290,7 +8708,7 @@ class Stage {
     const row = (key, team) => ({ name: team.short, color: team.accent, line: g.line[key].slice(-12), r: g.score[key], h: g.hits[key], e: g.errors[key] });
     this.stadium.setBoard({
       title: this.home.park.name, rows: [row('away', this.away), row('home', this.home)],
-      message: message ?? `${g.inning}회${g.half === 'top' ? '초' : '말'}  ${s.game.batter().name}`,
+      message: message ?? (s.ticker || `${g.inning}회${g.half === 'top' ? '초' : '말'}  ${s.game.batter().name}`),
     });
   }
 
@@ -8317,6 +8735,16 @@ class Stage {
   pick(clientX, clientY) {
     const r = this.canvas.getBoundingClientRect();
     return pickZone(this.rig.cam, new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1));
+  }
+
+  // 존 좌표 → 지금 카메라로 본 화면 좌표[CSS px] (검증용)
+  project(x, z) {
+    const m = zoneToMeters(x, z);
+    const { cam } = this.rig;
+    cam.updateMatrixWorld();
+    const p = toWorld(m.x, m.y, 0, new THREE.Vector3()).project(cam);
+    const r = this.canvas.getBoundingClientRect();
+    return { sx: r.left + ((p.x + 1) / 2) * r.width, sy: r.top + ((1 - p.y) / 2) * r.height, vw: window.innerWidth, vh: window.innerHeight };
   }
 
   frame(dt) {
@@ -8355,9 +8783,11 @@ class Stage {
     else this.dress(hud.fieldingKey);
     const { phase, t } = s;
     const view = s.kind;
+    const watching = view === 'spectator';
+    const windupMs = s.windupMs ?? A.windupMs;
     const flying = phase === 'flight';
     const playing = phase === 'play';
-    const pt = (t / 1000) * (playing ? A.playSpeed : 1);
+    const pt = (t / 1000) * (playing ? s.playSpeed ?? A.playSpeed : 1);
     const hand = s.pitch?.hand ?? (s.game ? s.game.pitcher().hand : 'R');
     const batSide = s.last?.swing && !['ready', 'windup', 'flight', 'select', 'meter', 'transition'].includes(phase) ? s.last.swing.side : hud.batSide;
 
@@ -8366,7 +8796,7 @@ class Stage {
     if (!playing || pt < 0.5) {
       p.mirror(hand === 'L');
       p.place(0, MOUND_Y, -BALANCE.pitch.mound, 0);
-      if (phase === 'windup') p.to(pitchPose(t / A.windupMs));
+      if (phase === 'windup') p.to(pitchPose(t / windupMs));
       else if (flying) p.to(pitchPose(1 + t / 450));
       else if (playing || phase === 'result') p.to(pitchPose(1.7), 0.3);
       else p.to(pitchPose(0), damp(9, dt));
@@ -8374,9 +8804,9 @@ class Stage {
 
     // ── 공 ──
     const B = this.ballView;
-    const far = view === 'pitching' ? 1.7 : 1.15;
+    const far = view === 'pitching' || watching ? 1.7 : 1.15;
     if (phase === 'windup') {
-      const u = t / A.windupMs;
+      const u = t / windupMs;
       if (u > 0.4) {
         p.parts.lowerR.localToWorld(this.v.set(0, -0.32, 0.04));
         B.setBall(this.v, far);
@@ -8389,7 +8819,7 @@ class Stage {
       toWorld(q.x, q.y, q.z, this.ball);
       // 손을 떠난 직후에는 실제 손 위치에서 궤적으로 이어 붙인다.
       if (u < 0.12 && this.heldBall) this.ball.lerp(this.heldBall, 1 - u / 0.12);
-      B.setBall(this.ball, far + (view === 'pitching' ? 0 : (1 - u) * 0.9));
+      B.setBall(this.ball, far + (view === 'pitching' || watching ? 0 : (1 - u) * 0.9));
       B.spin(dt);
       this.fx.pushTrail(this.ball);
       if (u >= 1.08) B.ball.visible = false;
@@ -8439,7 +8869,7 @@ class Stage {
 
     // ── 포수·심판 ──
     const c = this.actors.C;
-    const closeView = view !== 'pitching';
+    const closeView = view !== 'pitching' && !watching;
     c.visible = !closeView || playing;
     this.umpire.visible = !closeView || playing;
     const mainC = playing && s.last.play?.fielder === 'C' && !s.last.play.foulOut;
@@ -8474,7 +8904,7 @@ class Stage {
     this.drawRunners(s, hud, phase, pt, playing, batterMove);
 
     // ── 가이드 ──
-    const duel = ['ready', 'select', 'meter', 'windup', 'flight', 'result'].includes(phase);
+    const duel = !watching && ['ready', 'select', 'meter', 'windup', 'flight', 'result'].includes(phase);
     B.guide.visible = duel;
     const lv = s.level;
     const u = flying ? t / s.arrival : 0;
@@ -8483,7 +8913,7 @@ class Stage {
     B.aim.scale.setScalar(view === 'pitching' ? 1.5 : 1);
     B.ringAt(B.hint, s.pitch?.x ?? 0, s.pitch?.z ?? 0, flying && closeView && u > lv.hint - (s.eyeBonus ?? 0) && u < 1.05);
     if (B.hint.visible) B.hint.scale.setScalar(1 + (1 - Math.min(1, u)) * 3.2);
-    const seen = phase === 'result' && s.last?.pitch;
+    const seen = !watching && phase === 'result' && s.last?.pitch;
     B.ringAt(B.mark, seen ? s.last.pitch.x : 0, seen ? s.last.pitch.z : 0, Boolean(seen));
     if (seen) {
       B.mark.material.color.set({ ball: '#5fb4ff', hbp: '#5fb4ff' }[s.last.kind] ?? '#ff6a4d');
@@ -8516,20 +8946,28 @@ class Stage {
     });
   }
 
+  // 담장을 넘는 순간 한 번만 터지는 홈런 축하
+  celebrate(ev, pt) {
+    if (this.homered || pt < ev.path.hrT) return;
+    this.homered = true;
+    this.stadium.cheerNow(1.6);
+    this.fx.fireworks(this.ball, [this.home.accent, '#ff5d5d', '#7ad7ff', '#ffe27a', '#b58cff'], 14);
+    this.syncBoard(`홈런! ${Math.round(ev.play.distance)}m`);
+    this.emitHomer?.(ev);
+  }
+
   moveCamera(s, playing, pt, hand, batSide) {
     const rig = this.rig;
+    if (playing && s.last.play?.hr) this.celebrate(s.last, pt);
+    if (s.kind === 'spectator') {
+      rig.spectator(s.cam); // 타구를 따라가지 않고 보는 사람이 정한 시점을 지킨다
+      this.sky.setShadowArea(0, -10, 80);
+      return;
+    }
     if (playing && s.last.path) {
       const ev = s.last;
       if (ev.play?.hr) {
-        const landed = pt >= ev.path.end;
-        rig.homer(this.ball, this.playback.direction, pt, landed);
-        if (!this.homered && pt >= ev.path.hrT) {
-          this.homered = true;
-          this.stadium.cheerNow(1.6);
-          this.fx.fireworks(this.ball, [this.home.accent, '#ff5d5d', '#7ad7ff', '#ffe27a', '#b58cff'], 14);
-          this.syncBoard(`홈런! ${Math.round(ev.play.distance)}m`);
-          this.emitHomer?.(ev);
-        }
+        rig.homer(this.ball, this.playback.direction, pt, pt >= ev.path.end);
       } else if (s.kind === 'derby' && ev.kind === 'inplay') {
         rig.homer(this.ball, this.playback.direction, pt, false);
       } else rig.play(this.ball, pt);
@@ -8616,12 +9054,19 @@ __exports.dialog = dialog;
 __define('ui/fans.js', function (__exports, __require) {
 "use strict";
 const { fanComments } = __require('core/fanReaction.js');
+const { COND_INFO, condBadge } = __require('core/condition.js');
 const { TRAITS, traitsOf } = __require('core/traits.js');
 const { h } = __require('ui/dom.js');
 
 // 특성 꼬리표
 function traitChips(player) {
   return h('span', { class: 'chips' }, traitsOf(player).map((id) => h('em', { class: 'trait', title: `${TRAITS[id].name}: ${TRAITS[id].note}` }, TRAITS[id].badge)));
+}
+
+// 오늘 컨디션 화살표
+function condTag(player, testid) {
+  const { arrow, tier, cls } = condBadge(player);
+  return h('span', { class: `cond cond-${cls}`, testid, role: 'img', title: `오늘 컨디션 ${COND_INFO[tier].name}`, 'aria-label': `컨디션 ${COND_INFO[tier].name}` }, arrow);
 }
 
 // 경기 뒤 가상 커뮤니티 반응
@@ -8632,6 +9077,7 @@ function fanList(state, rosters, teams) {
 }
 
 __exports.traitChips = traitChips;
+__exports.condTag = condTag;
 __exports.fanList = fanList;
 });
 
@@ -8743,7 +9189,7 @@ __exports.Callout = Callout;
 __define('ui/playView.js', function (__exports, __require) {
 "use strict";
 const { BALANCE } = __require('core/balance.js');
-const { battingRates, rate3 } = __require('core/stats.js');
+const { battingRates, pitchingRates, rate3 } = __require('core/stats.js');
 const { RESULT_NAME } = __require('core/textcast.js');
 const { button, fill, h } = __require('ui/dom.js');
 const { shownBadges } = __require('core/traits.js');
@@ -8773,6 +9219,7 @@ function callFor(ev) {
 class PlayView {
   constructor(app, root, { controls }) {
     this.app = app;
+    this.root = root;
     this.callout = new Callout();
     this.hud = h('div', { class: 'hud-left' });
     this.info = h('div', { class: 'hud-info' });
@@ -8796,10 +9243,12 @@ class PlayView {
   showTransition(info) {
     fill(this.transition, h('small', {}, info.lead), h('b', { testid: 'transition-main' }, info.main), h('span', { testid: 'transition-sub' }, info.sub));
     this.transition.hidden = false;
+    this.root.classList.add('has-transition'); // 안내 뒤로 조작 힌트가 겹쳐 보이지 않게 숨긴다
   }
 
   hideTransition() {
     this.transition.hidden = true;
+    this.root.classList.remove('has-transition');
   }
 
   attach(session) {
@@ -8846,12 +9295,12 @@ class PlayView {
     if (type === 'resolve') {
       const c = callFor(data);
       let { sub } = c;
-      if (data.swing && !data.swing.bunt && this.session.kind !== 'pitching' && !data.play?.hr) {
+      if (data.swing && !data.swing.bunt && !['pitching', 'spectator'].includes(this.session.kind) && !data.play?.hr) {
         const g = GRADE[data.swing.grade];
         sub = [g, sub].filter(Boolean).join(' · ');
       }
       // 타구는 결과를 미리 알려 주지 않고, 공이 처리되는 순간에 띄운다.
-      const wait = data.play ? ((data.play.hr ? data.path.hrT : data.play.fielder || data.derby ? data.play.t : 0.6) / BALANCE.arcade.playSpeed) * 1000 : 0;
+      const wait = data.play ? ((data.play.hr ? data.path.hrT : data.play.fielder || data.derby ? data.play.t : 0.6) / (this.session.playSpeed ?? BALANCE.arcade.playSpeed)) * 1000 : 0;
       this.pending = { at: wait, c: { ...c, sub }, ev: data };
       this.paintStatcast(data, false);
       if (data.path) sound.play('bat', Math.min(1, Math.max(0, (data.swing.exitKmh - 90) / 80)));
@@ -8872,7 +9321,7 @@ class PlayView {
     const { sound } = this.app;
     // 내 팀의 안타·홈런·탈삼진에만 구단 팡파르가 울린다.
     const mine = s.kind === 'derby' ? s.batter.teamId : s.game.side(s.userKey).teamId;
-    const batting = s.kind !== 'pitching';
+    const batting = s.kind === 'spectator' ? s.hud.battingKey === s.userKey : s.kind !== 'pitching';
     if (ev.play?.hr) sound.play('homer', 0.6, batting ? mine : null);
     else if (['1B', '2B', '3B'].includes(ev.pa?.result)) sound.play('hit', 0.6, batting ? mine : null);
     else if (ev.pa?.result === 'E') sound.play('hit');
@@ -8891,6 +9340,31 @@ class PlayView {
     fill(this.statcast, cell('타구 속도', ev.swing.exitKmh.toFixed(1), ' km/h'), cell('발사각', String(Math.round(ev.swing.launch)), '°'), cell('비거리', landed ? String(Math.round(p.distance)) : '…', 'm'));
   }
 
+  // 카드에 보여 줄 시즌 누적 기록(시즌이 아닌 빠른 경기에서는 능력치)
+  seasonText(p, b) {
+    const s = this.session;
+    const season = this.app.seasonFor(s.game);
+    const ps = season?.statsOf(p.id).p;
+    const bs = season?.statsOf(b.id).b;
+    const { today, pitches } = s.hud;
+    const pitcher = ps?.outs
+      ? [`ERA ${pitchingRates(ps).era.toFixed(2)}`, `${ps.w}승 ${ps.l}패`, ps.sv && `${ps.sv}세이브`, ps.hld && `${ps.hld}홀드`, `${pitches}구`]
+      : ['첫 등판', `${pitches}구`];
+    const now = today.ab ? `오늘 ${today.ab}타수 ${today.h}안타` : null;
+    const batter = bs?.pa
+      ? [`타율 ${rate3(battingRates(bs).avg)}`, `${bs.hr}홈런`, `${bs.rbi}타점`, now]
+      : [now ?? `컨택 ${b.contact} 파워 ${b.power}`];
+    return { pitcher: pitcher.filter(Boolean).join(' · '), batter: batter.filter(Boolean).join(' · ') };
+  }
+
+  // 투수·타자 카드 두 줄. 관전 화면은 컨디션·스태미나를 더해 바꿔 쓴다.
+  duelRows(p, b, text) {
+    return [
+      h('p', {}, h('small', {}, '투수'), h('b', {}, p.name), traitChips(p), h('span', { class: 'info-season', testid: 'info-pitcher-season' }, text.pitcher)),
+      h('p', {}, h('small', {}, `${this.session.hud.order}번 타자`), h('b', {}, b.name), traitChips(b), h('span', { class: 'info-season', testid: 'info-batter-season' }, text.batter)),
+    ];
+  }
+
   paint() {
     const s = this.session;
     if (!s?.game) return;
@@ -8898,14 +9372,11 @@ class PlayView {
     fill(this.hud, scorebug(this.app, s.hud, g.team('away'), g.team('home')));
     const p = g.players[s.hud.pitcherId];
     const b = g.players[s.hud.batterId];
-    const { today } = s.hud;
     // 어려움에서는 공이 도착할 때까지 구종을 숨긴다.
     const live = s.kind === 'pitching' || s.difficulty !== 'hard' ? s.pitch : null;
     const shown = ['result', 'play'].includes(s.phase) ? s.last?.pitch : s.phase === 'flight' ? live : null;
     fill(this.info,
-      h('div', { class: 'duel' },
-        h('p', {}, h('small', {}, '투수'), h('b', {}, p.name), h('span', {}, `${s.hud.pitches}구`), traitChips(p)),
-        h('p', {}, h('small', {}, `${s.hud.order}번 타자`), h('b', {}, b.name), h('span', {}, today.ab ? `오늘 ${today.ab}타수 ${today.h}안타` : `컨택 ${b.contact} 파워 ${b.power}`), traitChips(b))),
+      h('div', { class: 'duel' }, this.duelRows(p, b, this.seasonText(p, b))),
       h('div', { class: 'speed', testid: 'pitch-speed' }, shown ? [h('b', {}, String(Math.round(shown.speedKmh))), h('small', {}, 'km/h'), h('span', {}, shown.name)] : h('span', { class: 'dim' }, '—')));
   }
 }
@@ -8933,18 +9404,43 @@ __exports.gameSummary = gameSummary;
 
 __define('ui/arcadeBatting.js', function (__exports, __require) {
 "use strict";
-const { button, dialog, fill, h } = __require('ui/dom.js');
+const { BALANCE } = __require('core/balance.js');
+const { dialog, fill, h } = __require('ui/dom.js');
 const { PlayView, gameSummary } = __require('ui/playView.js');
 
 const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 const KEY_SPEED = 2.6; // 존 단위/초
-const FINGER_LIFT = 70; // 손가락에 가리지 않게 조준점을 위로 띄우는 픽셀
+const { aimLimit, thumb } = BALANCE.arcade;
+const TOUCH_HINT = '왼쪽 패드로 조준하고 오른쪽 스윙 버튼을 누르세요';
 
 // 마우스·터치·키보드 조준과 스윙. 타격과 더비가 같이 쓴다.
 function bindBatting(app, view, root, swingBtn, buntBtn) {
   const held = new Set();
+  // 왼손 조준 패드(모바일): 문지르면 가운데 존의 조준 링이 그대로 따라 움직인다.
+  const cursor = h('i', { class: 'aim-pad-cursor', testid: 'aim-pad-cursor' });
+  const pad = h('div', { class: 'aim-pad', testid: 'aim-pad', role: 'application', 'aria-label': '왼손 조준 패드' }, h('div', { class: 'aim-pad-zone' }, Array.from({ length: 9 }, () => h('span', {}))), cursor);
+  root.append(pad);
+  const paintPad = () => {
+    const a = view.session?.aim;
+    if (!a) return;
+    cursor.style.left = `${50 + (a.x / aimLimit) * 50}%`;
+    cursor.style.top = `${50 - (a.z / aimLimit) * 50}%`;
+  };
+  const fromPad = (e) => {
+    if (!active) return;
+    const r = pad.getBoundingClientRect();
+    const y = e.clientY - (e.pointerType === 'touch' ? thumb.padLift : 0);
+    view.session?.setAim((((e.clientX - r.left) / r.width) * 2 - 1) * aimLimit, -(((y - r.top) / r.height) * 2 - 1) * aimLimit);
+    paintPad();
+  };
+  pad.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    pad.setPointerCapture(e.pointerId);
+    fromPad(e);
+  });
+  pad.addEventListener('pointermove', (e) => { if (e.buttons) fromPad(e); });
   let active = false;
-  const since = () => performance.now() - app.lastFrame; // 마지막 프레임 뒤 흐른 시간만큼 보정
+  const since = () => app.sinceFrame(); // 마지막 프레임 뒤 흐른 시간만큼 보정
   const swing = (bunt = false) => {
     if (!active || !view.session) return;
     view.session.press(since(), { bunt });
@@ -8952,15 +9448,15 @@ function bindBatting(app, view, root, swingBtn, buntBtn) {
   const aimAt = (e) => {
     const s = view.session;
     if (!s || !app.stage) return;
-    const z = app.stage.pick(e.clientX, e.clientY - (e.pointerType === 'touch' ? FINGER_LIFT : 0));
+    const z = app.stage.pick(e.clientX, e.clientY - (e.pointerType === 'touch' ? thumb.lift : 0));
     if (z) s.setAim(z.x, z.z);
   };
   const onMove = (e) => {
-    if (!active || e.target.closest?.('button')) return;
+    if (!active || e.target.closest?.('button, .aim-pad')) return;
     if (e.pointerType === 'mouse' || e.buttons) aimAt(e);
   };
   const onDown = (e) => {
-    if (!active || e.target.closest?.('button, .dialog-back')) return;
+    if (!active || e.target.closest?.('button, .aim-pad, .dialog-back')) return;
     aimAt(e);
     if (e.pointerType === 'mouse' && e.button === 0) swing();
   };
@@ -9000,7 +9496,9 @@ function bindBatting(app, view, root, swingBtn, buntBtn) {
     },
     frame(dt) {
       const s = view.session;
-      if (!s || !held.size) return;
+      if (!s) return;
+      paintPad();
+      if (!held.size) return;
       let { x, z } = s.aim;
       for (const k of held) {
         x += KEYS[k][0] * KEY_SPEED * dt;
@@ -9041,7 +9539,7 @@ function createArcadeBatting(app) {
       const session = o.session ?? app.makeArcade({ kind: 'batting', ...o });
       view.attach(session);
       view.exitBtn.textContent = options.returnTo === 'my-player' || !o.managed ? '나가기' : '감독실로';
-      fill(hint, h('span', { class: 'pc' }, '마우스로 조준 · 클릭/스페이스 스윙 · B 번트 · 방향키 미세 조준'), h('span', { class: 'mo' }, '화면을 문질러 조준하고 스윙 버튼을 누르세요'));
+      fill(hint, h('span', { class: 'pc' }, '마우스로 조준 · 클릭/스페이스 스윙 · B 번트 · 방향키 미세 조준'), h('span', { class: 'mo' }, TOUCH_HINT));
       session.on((type, data) => { if (type === 'done') finish(data); });
       input.on();
     },
@@ -9056,6 +9554,7 @@ function createArcadeBatting(app) {
   };
 }
 
+__exports.TOUCH_HINT = TOUCH_HINT;
 __exports.bindBatting = bindBatting;
 __exports.createArcadeBatting = createArcadeBatting;
 });
@@ -9069,6 +9568,10 @@ const { button, dialog, fill, h } = __require('ui/dom.js');
 const { PlayView, gameSummary } = __require('ui/playView.js');
 
 const PAD_LIMIT = 1.6; // 존 패드가 보여 주는 범위(존 단위)
+const { thumb } = BALANCE.arcade;
+// 투구 카메라는 마운드 뒤에서 홈을 보므로 화면 왼쪽이 코어 +x다. 패드도 같은 쪽이 되게 x만 뒤집는다.
+const padLeft = (x) => `${50 - (x / PAD_LIMIT) * 50}%`;
+const liftOf = (e) => (e.pointerType === 'touch' ? thumb.padLift : 0); // 패드 커서를 손가락 위로 띄운다
 const GRADE = { perfect: '완벽한 릴리스', good: '괜찮은 릴리스', bad: '릴리스가 흔들렸습니다' };
 const RING_SIGMA = 1.8; // 예상 제구 원의 반지름(표준편차 배수)
 
@@ -9085,12 +9588,13 @@ function createArcadePitching(app) {
   const note = h('p', { class: 'hint' });
   const panel = h('div', { class: 'pitch-panel' }, types, h('div', { class: 'pad-wrap' }, pad), h('div', { class: 'meter-wrap' }, meter, go, note));
   const view = new PlayView(app, root, { controls: panel });
+  // 나만의 투수로 던질 때만 보이는 강판 버튼. 남은 경기는 불펜과 자동 진행에 맡긴다.
+  const pullBtn = button('지금 내려오기', 'btn-pull-pitcher', () => view.session?.pullPitcher(), 'small', { 'aria-label': '지금 내려오기(강판)' });
+  view.exitBtn.before(pullBtn);
   let options = {};
   let type = 'fastball';
   let active = false;
   let timing = false; // false = 간단 투구(위치만), true = 릴리스 타이밍 미터
-
-  const since = () => performance.now() - app.lastFrame;
 
   function paintTypes() {
     const s = view.session;
@@ -9112,7 +9616,7 @@ function createArcadePitching(app) {
   function paintAim() {
     const a = view.session?.aim;
     if (!a) return;
-    cursor.style.left = `${50 + (a.x / PAD_LIMIT) * 50}%`;
+    cursor.style.left = padLeft(a.x);
     cursor.style.top = `${50 - (a.z / PAD_LIMIT) * 50}%`;
     paintRing();
   }
@@ -9123,7 +9627,7 @@ function createArcadePitching(app) {
     if (!s || s.kind !== 'pitching') return;
     const sigma = commandSd(s.game.pitcher(), s.game.fatigue(), type);
     const r = sigma * RING_SIGMA;
-    ring.style.left = `${50 + (s.aim.x / PAD_LIMIT) * 50}%`;
+    ring.style.left = padLeft(s.aim.x);
     ring.style.top = `${50 - (s.aim.z / PAD_LIMIT) * 50}%`;
     ring.style.width = `${(r / PAD_LIMIT) * 100}%`;
     ring.style.height = `${(r / PAD_LIMIT) * 100}%`;
@@ -9133,7 +9637,9 @@ function createArcadePitching(app) {
   function fromPad(e) {
     const r = pad.getBoundingClientRect();
     const lim = PAD_LIMIT;
-    view.session?.setAim(clamp((((e.clientX - r.left) / r.width) * 2 - 1) * lim, -lim, lim), clamp(-(((e.clientY - r.top) / r.height) * 2 - 1) * lim, -lim, lim));
+    const x = -((((e.clientX - r.left) / r.width) * 2 - 1) * lim);
+    const z = -((((e.clientY - liftOf(e) - r.top) / r.height) * 2 - 1) * lim);
+    view.session?.setAim(clamp(x, -lim, lim), clamp(z, -lim, lim));
     paintAim();
   }
 
@@ -9148,7 +9654,7 @@ function createArcadePitching(app) {
         s.quickPitch(type, { ...s.aim });
       }
     } else if (s.phase === 'meter' && timing) {
-      const r = s.release(since());
+      const r = s.release(app.sinceFrame());
       note.textContent = GRADE[r.grade];
       app.sound.play(r.grade === 'perfect' ? 'good' : 'click');
     }
@@ -9169,6 +9675,7 @@ function createArcadePitching(app) {
   go.addEventListener('click', (e) => { if (e.detail === 0) act(); }); // 키보드로 버튼을 눌렀을 때
   root.addEventListener('pointerdown', (e) => {
     if (!active || e.target.closest?.('button, .pitch-panel, .dialog-back, .play-top')) return;
+    // 누르는 순간 던지므로 띄우지 않는다: 누른 자리가 곧 공이 가는 자리다.
     const z = app.stage?.pick(e.clientX, e.clientY);
     if (z && Math.abs(z.x) < 2.4 && Math.abs(z.z) < 2.4 && view.session?.phase === 'select') {
       view.session.setAim(clamp(z.x, -PAD_LIMIT, PAD_LIMIT), clamp(z.z, -PAD_LIMIT, PAD_LIMIT));
@@ -9189,7 +9696,7 @@ function createArcadePitching(app) {
       if (!e.repeat) act();
     } else if (e.key === 'Escape') s.cancelMeter();
     else {
-      const d = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, 0.2], ArrowDown: [0, -0.2] }[e.key];
+      const d = { ArrowLeft: [0.2, 0], ArrowRight: [-0.2, 0], ArrowUp: [0, 0.2], ArrowDown: [0, -0.2] }[e.key];
       if (!d) return;
       e.preventDefault();
       s.setAim(clamp(s.aim.x + d[0], -PAD_LIMIT, PAD_LIMIT), clamp(s.aim.z + d[1], -PAD_LIMIT, PAD_LIMIT));
@@ -9239,6 +9746,7 @@ function createArcadePitching(app) {
       green.style.width = `${session.level.meterGreen * 100}%`;
       view.attach(session);
       view.exitBtn.textContent = o.returnTo === 'my-player' || !o.managed ? '나가기' : '감독실로';
+      pullBtn.hidden = !(session.ownPitcher && o.returnTo === 'my-player');
       session.on((t, data) => {
         if (t === 'phase') onPhase(data);
         if (t !== 'done') return;
@@ -9513,15 +10021,15 @@ __define('ui/derby.js', function (__exports, __require) {
 "use strict";
 const { BALANCE } = __require('core/balance.js');
 const { battingValue } = __require('core/roster.js');
-const { bindBatting } = __require('ui/arcadeBatting.js');
-const { button, dialog, fill, h } = __require('ui/dom.js');
+const { TOUCH_HINT, bindBatting } = __require('ui/arcadeBatting.js');
+const { dialog, fill, h } = __require('ui/dom.js');
 const { traitChips } = __require('ui/fans.js');
 const { PlayView } = __require('ui/playView.js');
 
 function createDerby(app) {
   const root = h('main', { class: 'play' });
   const swingBtn = h('button', { type: 'button', class: 'btn swing', testid: 'btn-swing' }, '스윙');
-  const hint = h('p', { class: 'hint' }, h('span', { class: 'pc' }, '공 아래쪽을 조준하면 더 높이 뜹니다 · 클릭/스페이스 스윙'), h('span', { class: 'mo' }, '화면을 문질러 조준 · 스윙 버튼'));
+  const hint = h('p', { class: 'hint' }, h('span', { class: 'pc' }, '공 아래쪽을 조준하면 더 높이 뜹니다 · 클릭/스페이스 스윙'), h('span', { class: 'mo' }, TOUCH_HINT));
   const view = new PlayView(app, root, { controls: h('div', { class: 'bat-controls' }, hint, h('div', { class: 'bat-buttons' }, swingBtn)) });
   const input = bindBatting(app, view, root, swingBtn, null);
   let isBest = false;
@@ -9636,13 +10144,15 @@ function createHall(app) {
   const root = h('main', { class: 'page hall-page' });
   let back = 'home';
 
-  function entry(e) {
+  const isMaxed = () => Boolean(app.season && app.season.data.recruits.filter((r) => r.hallId).length >= BALANCE.hall.recruitMax);
+
+  function entry(e, maxed) {
     const team = app.exhibition.teams[e.teamId];
     return h('li', { class: 'panel hall-entry', testid: `hall-entry-${e.hallId}` },
       team && emblem(team, 54),
       h('div', { class: 'hall-main' },
         h('h2', {}, e.name, h('small', {}, `${roleName(e)} · ${BALANCE.myPlayer.styles[e.style]?.name ?? '자유형'}`)),
-        h('p', { class: 'hall-line' }, e.title),
+        h('p', { class: 'hall-line' }, `${e.years > 1 ? `통산 ${e.years}시즌 · ` : ''}${e.title}`),
         h('p', { class: 'dim' }, `${e.teamName ?? team?.name ?? ''} · ${app.dateLabel(e.seasonDate)} 시즌 마감`),
         e.awards.length > 0 && awardChips(e.awards)),
       h('div', { class: 'hall-side' }, h('b', { class: e.recruited ? 'in-club' : '' }, e.recruited ? '영입됨' : '영입 가능'),
@@ -9650,13 +10160,13 @@ function createHall(app) {
   }
 
   function paint() {
-    const maxed = Boolean(app.season && app.season.data.recruits.filter((r) => r.hallId).length >= BALANCE.hall.recruitMax);
+    const maxed = isMaxed();
     fill(root,
-      h('header', { class: 'page-head' }, button('← 뒤로', 'btn-hall-back', () => app.go(back), 'ghost'), h('h1', {}, '명예의 전당'), h('p', {}, '시즌을 끝까지 마친 나만의 선수가 자동으로 오릅니다.')),
+      h('header', { class: 'page-head' }, button('← 뒤로', 'btn-hall-back', () => app.go(back), 'ghost'), h('h1', {}, '명예의 전당'), h('p', {}, '은퇴한 나만의 선수가 통산 기록과 함께 오릅니다.')),
       maxed && !app.season.finished && h('p', { class: 'dim', testid: 'hall-cap' }, `이번 시즌 영입 한도(${BALANCE.hall.recruitMax}명)를 채웠습니다. 새 시즌에 다시 영입할 수 있습니다.`),
       app.hall.length
-        ? h('ul', { class: 'hall-list', testid: 'hall-list' }, app.hall.map(entry))
-        : h('section', { class: 'panel empty', testid: 'hall-list' }, h('h2', {}, '아직 아무도 없습니다'), h('p', { class: 'dim' }, '나만의 타자나 투수로 한 시즌을 마치면 이곳에 이름이 걸리고, 나만의 구단으로 데려올 수 있습니다.'),
+        ? h('ul', { class: 'hall-list', testid: 'hall-list' }, app.hall.map((e) => entry(e, maxed)))
+        : h('section', { class: 'panel empty', testid: 'hall-list' }, h('h2', {}, '아직 아무도 없습니다'), h('p', { class: 'dim' }, '나만의 타자나 투수로 시즌을 치르고 은퇴하면 이곳에 이름이 걸리고, 나만의 구단으로 데려올 수 있습니다.'),
           h('div', { class: 'row' }, button('나만의 타자', 'btn-hall-batter', () => app.go('my-player', { mode: 'batter' }), 'primary'), button('나만의 투수', 'btn-hall-pitcher', () => app.go('my-player', { mode: 'pitcher' }), 'primary'))));
   }
 
@@ -9706,7 +10216,7 @@ function createHome(app) {
 
   function myDoor(kind) {
     const c = app.careers[kind];
-    return c ? `${c.data.name} · ${c.season.finished ? '시즌 종료' : careerLine(c)}` : null;
+    return c ? `${c.data.name} · ${c.data.year}년차 · ${c.data.retired ? '명예의 전당' : c.season.finished ? '시즌 종료' : careerLine(c)}` : null;
   }
 
   function clubNow() {
@@ -9727,7 +10237,7 @@ function createHome(app) {
             button('기록실', 'home-records', () => app.go('records'), 'small'), button('명예의 전당', 'home-hall', () => app.go('hall'), 'small'), button('설정', 'home-settings', () => app.go('settings'), 'small'))),
         h('div', { class: 'home-doors', testid: 'home-doors' },
           door({ id: 'batter', icon: '🏏', title: '나만의 타자', desc: '타자 한 명을 키워 명예의 전당으로', now: myDoor('batter'), tone: 'red', to: () => app.go('my-player', { mode: 'batter' }) }),
-          door({ id: 'pitcher', icon: '⚾', title: '나만의 투수', desc: '투수 한 명으로 한 시즌을 던집니다', now: myDoor('pitcher'), tone: 'blue', to: () => app.go('my-player', { mode: 'pitcher' }) }),
+          door({ id: 'pitcher', icon: '⚾', title: '나만의 투수', desc: '투수 한 명으로 은퇴할 때까지 던집니다', now: myDoor('pitcher'), tone: 'blue', to: () => app.go('my-player', { mode: 'pitcher' }) }),
           door({ id: 'club', icon: '🏟️', title: '나만의 구단', desc: '시즌 운영 · 가을야구', now: clubNow(), tone: 'green', to: () => app.go('hub') }),
           door({ id: 'quick', icon: '🎯', title: '빠른 경기 · 더비', desc: '타격 · 투구 · 홈런 더비를 바로', now: best ? `더비 최고 ${best}홈런` : null, tone: 'amber', to: () => app.go('quick') })),
         h('p', { class: 'home-note' }, '등장하는 구단·선수·구장은 모두 가상입니다.')));
@@ -9931,6 +10441,7 @@ function createHub(app) {
         side(home, starter(g.home), 'home')),
       h('div', { class: 'today-go' },
         button(st?.final ? '감독실에서 결과 확인' : st ? '감독실에서 이어서 운영' : '감독실에서 경기 운영', 'btn-play-today', () => app.go('manager'), 'primary big'),
+        button('3D 고속 관전', 'btn-watch-today', () => app.go('spectator'), 'big', { 'aria-label': '3D 고속 관전으로 관전하기' }),
         h('div', { class: 'quick', role: 'group', 'aria-label': '빠른 시뮬' },
           h('p', { class: 'quick-status', 'aria-live': 'polite' }, run ? '빠른 시뮬 진행 중…' : st && !st.final ? '빠른 시뮬 · 이 경기는 코치가 마무리' : '빠른 시뮬'),
           h('div', { class: 'quick-row' }, QUICK.map(([n, label, sub]) => button([h('b', {}, label), sub && h('small', {}, sub)], `btn-quick-${n}`, () => quick(n), 'quick-btn'))))));
@@ -10034,7 +10545,7 @@ function createHub(app) {
     const list = app.hall.filter((e) => !e.recruited);
     const joined = s ? s.data.recruits.filter((r) => r.hallId) : [];
     const maxed = joined.length >= BALANCE.hall.recruitMax;
-    const note = !app.hall.length ? '나만의 타자·투수로 한 시즌을 마치면 이곳에서 우리 팀으로 데려올 수 있습니다.' : !s ? '구단을 시작하면 이 선수들을 영입할 수 있습니다.' : s.finished ? '시즌이 끝나 영입할 수 없습니다. 새 시즌에서 다시 영입하세요.' : null;
+    const note = !app.hall.length ? '나만의 타자·투수가 은퇴하면 이곳에서 우리 팀으로 데려올 수 있습니다.' : !s ? '구단을 시작하면 이 선수들을 영입할 수 있습니다.' : s.finished ? '시즌이 끝나 영입할 수 없습니다. 새 시즌에서 다시 영입하세요.' : null;
     return h('section', { class: 'panel hof-panel', testid: 'hof-panel' }, h('div', { class: 'panel-head' }, h('h2', {}, '명예의 전당 영입'), button('전체 보기', 'btn-open-hall', () => app.go('hall'), 'small')),
       note && h('p', { class: 'dim' }, note),
       joined.length > 0 && h('p', { class: 'joined', testid: 'hof-joined' }, `우리 팀: ${joined.map((r) => r.name).join(', ')} (${joined.length}/${BALANCE.hall.recruitMax})`),
@@ -10071,7 +10582,7 @@ function createHub(app) {
     return h('header', { class: 'hub-head' }, home,
       h('div', { class: 'hub-id' }, emblem(team, 46), h('div', {}, h('h1', {}, team.name), h('p', {}, s.finished ? '시즌 종료' : `${app.dateLabel(s.date())} · ${s.data.day + 1}번째 경기`))),
       h('p', { class: 'hub-record' }, h('b', {}, recordText(row)), row.g > 0 && h('span', {}, `${row.rank}위`)),
-      h('nav', {}, records, button('리그 전체', 'btn-league', () => app.go('league'), 'small'), settings));
+      h('nav', {}, records, button('리그 전체', 'btn-league', () => app.go('league'), 'small'), button('새 시즌 · 팀 바꾸기', 'btn-change-team', () => app.go('team-select', { next: 'manager' }), 'small'), settings));
   }
 
   function welcome() {
@@ -10438,6 +10949,234 @@ __exports.wasAsked = wasAsked;
 __exports.applyDecision = applyDecision;
 });
 
+__define('core/spectator.js', function (__exports, __require) {
+"use strict";
+// 3D 고속 관전 세션(DOM 없음). 판정은 감독실 시뮬과 똑같이 Game이 하고, 여기서는 시간·카메라 값·감독 개입만 다룬다.
+const { BALANCE } = __require('core/balance.js');
+const { clamp } = __require('core/rng.js');
+const { BaseSession, playSeconds } = __require('core/arcade.js');
+const { condOf } = __require('core/condition.js');
+const { restStreak, staminaPercent } = __require('core/pitch.js');
+
+const S = BALANCE.spectator;
+const LIMIT = S.camLimit;
+const LEAD = BALANCE.swing.leadMs;
+const THROWING = ['windup', 'flight'];
+
+const SPECTATE_SPEEDS = [1, 2, 4];
+
+function streakLabel(n) { return n >= 2 ? `${n}연투` : null; }
+
+// 투수 한 명의 지금 상태. 등판 기록이 없는 경기(빠른 경기)면 연투는 늘 1이다.
+function pitcherInfo(game, key, id) {
+  const p = game.players[id];
+  const tired = game.side(key).tired[id] ?? 0;
+  const consecutive = restStreak(game.rest, id, game.day ?? 0);
+  return {
+    id, name: p.name, hand: p.hand, stuff: p.stuff, control: p.control, stamina: staminaPercent(p, (game.state.box[id]?.p.pitches ?? 0) + tired),
+    consecutive, backToBack: streakLabel(consecutive), tired,
+  };
+}
+
+function bullpenInfo(game, key) { return game.side(key).bullpen.map((id) => pitcherInfo(game, key, id)); }
+
+const camOf = (preset) => ({ preset, ...S.cams[preset], target: [...S.cams[preset].target] });
+
+class SpectatorSession extends BaseSession {
+  constructor(game, { rate = 1 } = {}) {
+    super('normal');
+    this.kind = 'spectator';
+    this.game = game;
+    this.rate = SPECTATE_SPEEDS.includes(rate) ? rate : 1;
+    this.paused = false;
+    this.windupMs = S.windupMs;
+    this.playSpeed = S.playSpeed;
+    this.maxSteps = 2000;
+    this.cam = camOf(S.camDefault);
+    this.ticker = '';
+    this.picked = null; // 내가 올린 투수. 한 이닝을 막기 전에는 AI가 바꾸지 않는다.
+    this.pinched = false; // 방금 대타를 냈으면 그 타석의 AI 대타를 막는다.
+    game.start();
+    this.startTurn();
+  }
+
+  get userKey() { return this.game.state.userKey; }
+  get arrival() { return this.pitch ? this.pitch.flightMs * S.flightSlow : 0; }
+  park() { return this.game.park(); }
+  canSwing() { return false; }
+
+  duration() {
+    switch (this.phase) {
+      case 'windup': return S.windupMs;
+      case 'flight': return this.arrival;
+      case 'play': return this.playMs() + S.afterPlayMs;
+      case 'result': return ['sb', 'cs', 'po'].includes(this.last?.kind) ? BALANCE.arcade.stealMs : S.resultMs;
+      default: return Infinity;
+    }
+  }
+
+  playMs() { return (playSeconds(this.last) / this.playSpeed) * 1000; }
+
+  readTicker() {
+    const line = this.game.state.log[this.game.state.log.length - 1]?.t ?? '';
+    this.ticker = line.length > S.tickerMax ? `${line.slice(0, S.tickerMax - 1)}…` : line;
+  }
+
+  refresh() {
+    this.hud = this.game.snapshot();
+    const { ab, h } = this.game.state.box[this.hud.batterId].b;
+    this.hud.today = { ab, h };
+    this.readTicker();
+  }
+
+  // 지금 타석에서 다음 공을 연다. 양 팀 모두 AI가 운영하되, 방금 내가 고른 선수는 그대로 쓴다.
+  startTurn() {
+    const { game } = this;
+    const s = game.state;
+    Object.assign(this, { pitch: null, input: null, swingAt: null });
+    if (s.final) return this.end('gameover');
+    const fielding = game.fieldingKey() === this.userKey;
+    const mine = fielding ? this.picked === game.pitcher().id && s.box[this.picked].p.outs < 3 : this.pinched;
+    game.openPA(!mine);
+    this.pinched = false;
+    const pre = game.preEvent(!mine);
+    if (pre) return this.show(pre);
+    this.refresh();
+    this.pitch = game.beginPitch();
+    this.input = game.aiDecision();
+    if (this.input) this.swingAt = Math.max(0, this.arrival - LEAD + (this.input.bunt ? -200 : clamp(this.input.timingMs, -140, 90)));
+    return this.go('windup');
+  }
+
+  advance() {
+    switch (this.phase) {
+      case 'windup': return this.go('flight');
+      case 'flight': return this.resolve();
+      case 'play':
+      case 'result': return this.settle();
+      default: return undefined;
+    }
+  }
+
+  // 타구가 멈춘 뒤에야 자막으로 결과를 알린다.
+  during() {
+    if (this.phase === 'play' && this.t >= this.playMs()) this.readTicker();
+  }
+
+  resolve() {
+    const { pitch } = this;
+    const ev = this.game.resolvePitch(this.input, {});
+    ev.pitch = pitch;
+    this.show(ev);
+  }
+
+  show(ev) {
+    super.show(ev);
+    if (this.phase === 'result') this.readTicker();
+  }
+
+  settle() {
+    const ev = this.last;
+    if (ev?.pa) this.emit('pa', ev);
+    return this.game.state.final ? this.end('gameover') : this.startTurn();
+  }
+
+  end(reason) {
+    this.over = true;
+    this.phase = 'done';
+    this.refresh();
+    this.emit('done', reason);
+  }
+
+  // ── 감독 개입 ──
+  get live() { return !this.over && !this.game.state.final; }
+  canPitcherChange() { return this.live && this.game.fieldingKey() === this.userKey; }
+  canPinchHit() { return this.live && this.game.battingKey() === this.userKey && this.game.side(this.userKey).bench.length > 0; }
+  pitcherOptions() { return bullpenInfo(this.game, this.userKey); }
+
+  bench() {
+    return this.game.side(this.userKey).bench.map((id) => {
+      const p = this.game.players[id];
+      return { id, name: p.name, pos: p.pos, contact: p.contact, power: p.power, speed: p.speed, cond: condOf(p) };
+    });
+  }
+
+  // 던지려던 공을 거두고 같은 타석을 다시 연다. 이미 결과가 나온 장면이면 끝까지 보여 준 뒤 다음 공부터 바뀐다.
+  restartPitch() {
+    if (!THROWING.includes(this.phase)) return;
+    this.game.pitch = null;
+    this.startTurn();
+  }
+
+  changePitcher(id) {
+    if (!this.canPitcherChange()) return { ok: false, reason: '우리 팀이 수비할 때만 투수를 바꿀 수 있습니다' };
+    const r = this.game.changePitcher(this.userKey, id);
+    if (!r.ok) return r;
+    this.picked = id;
+    this.restartPitch();
+    this.emit('change', { pitcher: id });
+    return { ok: true, kind: '투수 교체', id, name: this.game.players[id].name };
+  }
+
+  pinchHit(id) {
+    if (!this.canPinchHit()) return { ok: false, reason: '우리 팀이 공격할 때만 대타를 낼 수 있습니다' };
+    const side = this.game.side(this.userKey);
+    if (!side.bench.includes(id)) return { ok: false, reason: '벤치에 없는 선수입니다' };
+    const r = this.game.substitute(this.userKey, side.next, id);
+    if (!r.ok) return r;
+    this.pinched = true;
+    this.restartPitch();
+    this.emit('change', { batter: id });
+    return { ok: true, kind: '대타', id, name: this.game.players[id].name };
+  }
+
+  // ── 속도·카메라 ──
+  setSpeed(n) {
+    const ok = SPECTATE_SPEEDS.includes(n);
+    if (ok) this.rate = n;
+    return { ok, rate: this.rate };
+  }
+
+  setPaused(on) {
+    this.paused = Boolean(on);
+    return this.paused;
+  }
+
+  setCamPreset(name) {
+    if (!Object.hasOwn(S.cams, name)) return false;
+    this.cam = camOf(name);
+    return true;
+  }
+
+  setCam({ yaw = this.cam.yaw, pitch = this.cam.pitch, dist = this.cam.dist } = {}) {
+    if (![yaw, pitch, dist].every(Number.isFinite)) return false;
+    Object.assign(this.cam, { preset: 'free', yaw, pitch: clamp(pitch, LIMIT.minPitch, LIMIT.maxPitch), dist: clamp(dist, LIMIT.minDist, LIMIT.maxDist) });
+    return true;
+  }
+
+  orbit(dx, dy) { return this.setCam({ yaw: this.cam.yaw - dx * LIMIT.rotPerPx, pitch: this.cam.pitch + dy * LIMIT.tiltPerPx }); }
+  zoomBy(factor) { return factor > 0 && this.setCam({ dist: this.cam.dist * factor }); }
+
+  // 검증용 요약
+  state() {
+    const { game, cam } = this;
+    const s = game.state;
+    const who = (p) => ({ id: p.id, name: p.name, cond: condOf(p) });
+    return {
+      phase: this.phase, rate: this.rate, paused: this.paused, over: this.over, inning: s.inning, half: s.half, outs: s.outs, balls: s.balls, strikes: s.strikes,
+      score: { away: s.score.away, home: s.score.home }, ticker: this.ticker, cam: { preset: cam.preset, yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist },
+      canPitcher: this.canPitcherChange(), canPinch: this.canPinchHit(), pitcher: who(game.pitcher()), batter: who(game.batter()),
+    };
+  }
+}
+
+__exports.SPECTATE_SPEEDS = SPECTATE_SPEEDS;
+__exports.streakLabel = streakLabel;
+__exports.pitcherInfo = pitcherInfo;
+__exports.bullpenInfo = bullpenInfo;
+__exports.SpectatorSession = SpectatorSession;
+});
+
 __define('ui/charts.js', function (__exports, __require) {
 "use strict";
 // 타구 스프레이 차트와 미니 수비 레이더(인라인 SVG, 외부 자원 없음)
@@ -10566,9 +11305,10 @@ __define('ui/teamSelect.js', function (__exports, __require) {
 const { BALANCE } = __require('core/balance.js');
 const { DIFFICULTIES } = __require('core/arcade.js');
 const { POS_NAME, overall } = __require('core/roster.js');
+const { nicknameOf } = __require('core/traits.js');
 const { keyPlayers } = __require('data/rosters.js');
 const { TEAM_IDS } = __require('data/teams.js');
-const { button, fill, h } = __require('ui/dom.js');
+const { button, dialog, fill, h } = __require('ui/dom.js');
 const { emblem } = __require('ui/emblem.js');
 
 const LABEL = { 'arcade-batting': '아케이드 타격', 'arcade-pitching': '아케이드 투구', derby: '홈런 더비', manager: '새 시즌' };
@@ -10591,8 +11331,11 @@ function createTeamSelect(app) {
   let next = 'arcade-batting';
   let picked = null;
 
+  // 새로 시작할 팀을 고르는 화면이라 진행 중 시즌이 아니라 지금 로스터(exhibition)를 보여 준다.
+  const teams = () => app.exhibition.teams;
+
   function card(team) {
-    const stars = keyPlayers(app.context.rosters, team.id);
+    const stars = keyPlayers(app.exhibition.rosters, team.id);
     const p = team.park;
     return h('button', {
       type: 'button', class: 'team-card', testid: `team-card-${team.id}`, 'aria-pressed': String(team.id === picked),
@@ -10600,7 +11343,7 @@ function createTeamSelect(app) {
       onclick: () => {
         picked = team.id;
         app.setTeam(team.id);
-        app.stage?.setTeams(team, app.opponentOf(team.id));
+        app.stage?.setTeams(team, app.opponentOf(team.id, teams()));
         root.querySelectorAll('.team-card').forEach((c) => c.setAttribute('aria-pressed', String(c === root.querySelector(`[data-testid="team-card-${team.id}"]`))));
         paintBar();
         app.sound.play('click');
@@ -10609,29 +11352,40 @@ function createTeamSelect(app) {
     h('span', { class: 'team-top' }, emblem(team, 54), h('span', { class: 'team-name' }, h('small', {}, team.city), h('b', {}, team.short)), h('em', {}, team.style)),
     h('span', { class: 'team-desc' }, team.desc),
     h('span', { class: 'team-park' }, [p.name, h('br'), `좌 ${p.lf} · 중 ${p.cf} · 우 ${p.rf}m`]),
-    h('span', { class: 'team-stars' }, stars.map((s) => h('span', {}, h('span', {}, `${POS_NAME[s.pos]} ${s.name}`, h('small', { class: 'nick' }, app.nick(s))), h('i', {}, String(overall(s)))))));
+    h('span', { class: 'team-stars' }, stars.map((s) => h('span', {}, h('span', {}, `${POS_NAME[s.pos]} ${s.name}`, h('small', { class: 'nick' }, nicknameOf(s))), h('i', {}, String(overall(s)))))));
   }
 
   const bar = h('div', { class: 'pick-bar' });
   function paintBar() {
-    const team = app.team(picked);
+    const team = teams()[picked];
     fill(bar,
       h('div', { class: 'pick-now' }, emblem(team, 40), h('div', {}, h('small', {}, LABEL[next]), h('b', {}, team.name))),
       next !== 'manager' && segmented(DIFFICULTIES.map((d) => [d, BALANCE.arcade.difficulty[d].name]), app.settings.difficulty, (d) => app.set('difficulty', d), 'difficulty'),
-      button(next === 'manager' ? '이 팀으로 시즌 시작' : '경기 시작', 'btn-start', () => app.startMode(next, picked), 'primary big'));
+      button(next === 'manager' ? '이 팀으로 시즌 시작' : '경기 시작', 'btn-start', start, 'primary big'));
+  }
+
+  function start() {
+    const go = () => app.startMode(next, picked);
+    if (next !== 'manager' || !app.season || app.season.finished) go();
+    else {
+      dialog(root, '새 시즌을 시작할까요?', h('p', {}, '지금 진행 중인 시즌을 접고 새 시즌을 시작할까요?'), [
+        { label: '새 시즌 시작', testid: 'dlg-ok', primary: true, run: go }, { label: '취소', testid: 'dlg-cancel' },
+      ]);
+    }
   }
 
   return {
     root,
     enter(o) {
       next = LABEL[o.next] ? o.next : 'arcade-batting';
+      const back = ['hub', 'settings'].includes(app.router.previous) ? app.router.previous : 'home';
       picked = app.settings.teamId;
       app.stage?.detach();
       app.setStage(false);
       paintBar();
       fill(root,
-        h('header', { class: 'page-head' }, button('← 메인', 'btn-back', () => app.go('home'), 'ghost'), h('h1', {}, '내 팀 고르기'), h('p', {}, '카드를 누르면 내 팀이 됩니다. 숫자는 종합 능력치입니다.')),
-        h('div', { class: 'team-grid' }, TEAM_IDS.map((id) => card(app.team(id)))), bar);
+        h('header', { class: 'page-head' }, button(back === 'home' ? '← 메인' : '← 뒤로', 'btn-back', () => app.go(back), 'ghost'), h('h1', {}, '내 팀 고르기'), h('p', {}, '카드를 누르면 내 팀이 됩니다. 숫자는 종합 능력치입니다.')),
+        h('div', { class: 'team-grid' }, TEAM_IDS.map((id) => card(teams()[id]))), bar);
     },
   };
 }
@@ -10652,10 +11406,17 @@ const { applyDecision, decisionOptions, decisiveSpot, wasAsked } = __require('co
 const { button, fill, h, toast } = __require('ui/dom.js');
 const { diamond, dots, lineScore } = __require('ui/hud.js');
 const { fieldRadar, sprayChart, sprayTable } = __require('ui/charts.js');
-const { fanList, traitChips } = __require('ui/fans.js');
+const { pitcherInfo } = __require('core/spectator.js');
+const { condTag, fanList, traitChips } = __require('ui/fans.js');
 const { segmented } = __require('ui/teamSelect.js');
 
 const TABS = [['cast', '중계'], ['lineup', '라인업'], ['orders', '작전·교체'], ['spray', '스프레이']];
+
+// 불펜 줄 오른쪽: 스태미나와 연투 표시
+function staminaTag(stamina, backToBack) {
+  return h('span', { class: 'pen-side' }, backToBack && h('em', { class: 'b2b' }, backToBack),
+    h('span', { class: `pen-gauge${stamina < 45 ? ' low' : ''}`, role: 'img', 'aria-label': `스태미나 ${stamina}%` }, h('i', { style: { width: `${stamina}%` } })), h('small', {}, `${stamina}%`));
+}
 
 function createManager(app) {
   const root = h('main', { class: 'page manager' });
@@ -10785,7 +11546,7 @@ function createManager(app) {
         const now = batting && side.next === i;
         return h('li', { class: `${now ? 'now' : ''}${pick?.kind === 'slot' && pick.value === i ? ' sel' : ''}` },
           h('button', { type: 'button', class: 'slot', testid: `lineup-slot-${i}`, onclick: () => click('slot', i) },
-            h('i', {}, String(i + 1)), h('b', {}, p.name, traitChips(p)),
+            h('i', {}, String(i + 1)), h('b', {}, p.name, condTag(p, `lineup-cond-${i}`), traitChips(p)),
             h('small', { class: 'slot-line', title: app.nick(p) }, g.state.started && b?.pa ? `${b.ab}타수 ${b.h}안타${b.hr ? ` ${b.hr}홈런` : ''}` : s?.ab ? `${rate3(battingRates(s).avg)} · ${s.hr}홈런` : `컨 ${p.contact} 파 ${p.power} 주 ${p.speed}`, ` · ${app.nick(p)}`)),
           h('button', { type: 'button', class: `pos${pick?.kind === 'pos' && pick.value === i ? ' sel' : ''}${pen > 5 ? ' bad' : ''}`, testid: `lineup-pos-${i}`, title: pen ? `수비 -${pen}` : POS_NAME[l.pos], onclick: () => click('pos', i) }, l.pos));
       })));
@@ -10801,14 +11562,15 @@ function createManager(app) {
     const used = line(pitcher)?.pitches ?? 0;
     const limit = Math.round(pitchLimit(pitcher));
     const pens = pre ? app.context.rosters.teams[side.teamId].sp : side.bullpen;
+    const now = pitcherInfo(g, key, pitcher.id);
     const atBat = !pre && g.battingKey() === key && !g.state.final;
     return h('section', { class: 'panel subs', data: { tab: 'orders' } },
       h('h2', {}, '마운드'),
-      h('div', { class: 'mound' }, h('b', {}, pitcher.name, traitChips(pitcher)), h('span', {}, `${used}구 / 한계 ${limit}`), h('div', { class: 'bar', role: 'img', 'aria-label': `피로 ${Math.round((used / limit) * 100)}%` }, h('i', { style: { width: `${Math.min(100, (used / limit) * 100)}%` }, class: used > limit * 0.9 ? 'hot' : '' })), h('small', { class: 'nick' }, app.nick(pitcher))),
+      h('div', { class: 'mound' }, h('b', {}, pitcher.name, ' ', condTag(pitcher, 'mound-cond'), traitChips(pitcher)), h('span', {}, `스태미나 ${now.stamina}% · ${used}구 / 한계 ${limit}`), h('div', { class: 'bar', role: 'img', 'aria-label': `피로 ${Math.round((used / limit) * 100)}%` }, h('i', { style: { width: `${Math.min(100, (used / limit) * 100)}%` }, class: used > limit * 0.9 ? 'hot' : '' })), h('small', { class: 'nick' }, app.nick(pitcher))),
       h('h3', {}, pre ? '선발 투수 고르기' : '불펜'),
       h('ul', { class: 'picks' }, pens.map((id) => {
         const p = g.players[id];
-        const tired = side.tired[id] ?? 0;
+        const { stamina, backToBack } = pitcherInfo(g, key, id);
         const s = app.season.statsOf(id).p;
         return h('li', {}, h('button', {
           type: 'button', class: `pick${id === side.pitcher ? ' sel' : ''}`, testid: `pen-${id}`,
@@ -10817,7 +11579,7 @@ function createManager(app) {
             if (r.ok && pre) app.season.data.setup.starter = id;
             after(r);
           },
-        }, h('b', {}, p.name, traitChips(p)), h('small', {}, `${p.hand === 'L' ? '좌' : '우'} · 구위 ${p.stuff} 제구 ${p.control}${s?.outs ? ` · ERA ${pitchingRates(s).era.toFixed(2)}` : ''}`), tired ? h('em', { class: 'tired' }, `피로 ${tired}`) : null));
+        }, h('b', {}, p.name, condTag(p, `pen-cond-${id}`), traitChips(p)), h('small', {}, `${p.hand === 'L' ? '좌' : '우'} · 구위 ${p.stuff} 제구 ${p.control}${s?.outs ? ` · ERA ${pitchingRates(s).era.toFixed(2)}` : ''}`), staminaTag(stamina, backToBack)));
       })),
       h('h3', {}, '벤치'),
       h('ul', { class: 'picks' }, side.bench.map((id) => {
@@ -10829,7 +11591,7 @@ function createManager(app) {
             if (pick) toast(atBat ? '타순에서 자리를 누르거나 “대타”를 누르세요' : '타순에서 바꿀 자리를 누르세요');
             paint();
           },
-        }, h('b', {}, p.name, traitChips(p)), h('small', {}, `${p.pos} · 종합 ${overall(p)} · 컨 ${p.contact} 파 ${p.power} 주 ${p.speed}`)),
+        }, h('b', {}, p.name, condTag(p, `bench-cond-${id}`), traitChips(p)), h('small', {}, `${p.pos} · 종합 ${overall(p)} · 컨 ${p.contact} 파 ${p.power} 주 ${p.speed}`)),
         atBat && button('대타', `pinch-${id}`, () => after(g.substitute(key, side.next, id)), 'small'));
       })));
   }
@@ -11086,17 +11848,36 @@ function createMyPlayerView(app) {
       data.kind === 'pitcher' && h('p', { class: 'dim' }, `구속 ${Math.round(player.speed)}km/h · ${Object.keys(player.pitches).map((t) => BALANCE.pitchTypes[t].name).join(' · ')}`));
   }
 
-  function seasonLine(c) {
-    const l = c.line();
-    const cells = c.pitcher
+  // 시즌·통산 기록 칸
+  function statCells(c, l) {
+    return c.pitcher
       ? [['ERA', l.outs ? l.era.toFixed(2) : '-'], ['승', l.w], ['패', l.l], ['세이브', l.sv], ['홀드', l.hld], ['탈삼진', l.k], ['이닝', ipText(l.outs) || '0']]
       : [['타율', l.ab ? rate3(l.avg) : '-'], ['홈런', l.hr], ['타점', l.rbi], ['안타', l.h], ['도루', l.sb], ['OPS', l.pa ? rate3(l.ops) : '-']];
-    return h('div', { class: 'my-line', testid: 'my-season-line' }, h('dl', {}, cells.map(([n, v]) => h('div', {}, h('dt', {}, n), h('dd', {}, String(v))))),
+  }
+
+  const statGrid = (cells) => h('dl', {}, cells.map(([n, v]) => h('div', {}, h('dt', {}, n), h('dd', {}, String(v)))));
+
+  function seasonLine(c) {
+    const l = c.line();
+    return h('div', { class: 'my-line', testid: 'my-season-line' }, statGrid(statCells(c, l)),
       h('p', { class: 'dim' }, c.pitcher ? `${l.g}경기 등판 (선발 ${l.gs})` : `${l.g}경기 ${l.pa}타석`, l.qualified && ` · 규정${c.pitcher ? '이닝' : '타석'} 충족`));
   }
 
+  // 마친 시즌의 통산 기록과 지난 시즌 목록
+  function totalsPanel(c) {
+    const cl = c.careerLine();
+    return h('section', { class: 'panel', testid: 'my-career-totals' },
+      h('div', { class: 'panel-head' }, h('h2', {}, '통산 기록'), h('small', {}, `${cl.seasons}시즌`)),
+      h('div', { class: 'my-line' }, statGrid(statCells(c, c.pitcher ? cl.p : cl.b))),
+      h('ul', { class: 'my-history', testid: 'my-history' }, c.data.history.length
+        ? [...c.data.history].reverse().map((x) => h('li', {}, h('p', {}, h('b', {}, `${x.year}년차 · ${x.age}세`), ` · ${x.title}`), x.awards.length > 0 && awardChips(x.awards)))
+        : h('li', { class: 'dim' }, '시즌을 마치면 이곳에 한 줄씩 쌓입니다.')));
+  }
+
+  const seasonsOf = (c) => c.data.careerTotals.seasons;
+
   function nextText(c) {
-    if (c.season.finished) return '시즌 종료';
+    if (c.season.finished) return `시즌 종료 · 통산 ${seasonsOf(c)}시즌`;
     const r = c.ready();
     if (!r) return `누르면 다음 ${c.pitcher ? '등판' : '타석'}까지 자동으로 진행합니다 · ${app.dateLabel(c.season.date())} 경기부터`;
     return `다음 ${c.pitcher ? '등판' : '타석'} 준비됨 · ${app.dateLabel(r.date)} ${r.home ? 'vs' : '@'} ${r.oppShort} · ${r.inning}회${r.half === 'top' ? '초' : '말'} ${r.outs}사 ${basesText(r.bases)} · ${r.score.us}:${r.score.them}`;
@@ -11149,7 +11930,7 @@ function createMyPlayerView(app) {
       !finished && h('div', { class: 'my-buttons' },
         button(c.pitcher ? '등판하기' : '경기 치기', 'btn-my-play', start, 'primary big'),
         button('1주 빠르게', 'btn-my-sim-week', () => simDays(M.weekDays)),
-        button('시즌 끝까지', 'btn-my-sim-season', () => dialog(root, '시즌 끝까지 진행할까요?', h('p', {}, '남은 경기를 모두 자동으로 치르고, 끝나면 명예의 전당에 오릅니다.'), [
+        button('시즌 끝까지', 'btn-my-sim-season', () => dialog(root, '시즌 끝까지 진행할까요?', h('p', {}, '남은 경기를 모두 자동으로 치릅니다. 끝나면 다음 시즌을 이어 가거나 은퇴할 수 있습니다.'), [
           { label: '진행', testid: 'dlg-ok', primary: true, run: () => simDays(c.season.days) }, { label: '취소', testid: 'dlg-cancel' },
         ]))),
       button('기록실에서 순위 보기', 'btn-my-records', () => app.go('records', { source: 'career', mode }), 'small'));
@@ -11176,10 +11957,19 @@ function createMyPlayerView(app) {
   function finale(c) {
     if (!c.season.finished) return null;
     const list = awardsOfPlayer(c.season.data.awards, c.data.slotId);
+    const awards = list.length ? awardChips(list, 'my-awards') : h('p', { class: 'dim', testid: 'my-awards' }, '이번 시즌 개인 수상은 없었습니다');
+    const act = (r) => { if (!r.ok) toast(r.reason); };
+    if (!c.data.retired) {
+      return h('section', { class: 'panel my-hof', testid: 'my-hof-banner' },
+        h('div', {}, h('h2', {}, '시즌 종료!'), h('p', {}, `${c.data.year}년차 마무리 · 통산 ${seasonsOf(c)}시즌`), awards),
+        h('div', { class: 'row' }, button('다음 시즌 계속하기', 'btn-my-next-season', () => act(app.nextMySeason(mode)), 'primary'),
+          button('은퇴 및 명예의 전당 등재', 'btn-my-retire', () => dialog(root, '은퇴 및 명예의 전당 등재', h('p', {}, `${c.data.name}의 통산 ${seasonsOf(c)}시즌 기록으로 명예의 전당에 오릅니다. 은퇴하면 이 선수로 다시 뛸 수 없습니다.`), [
+            { label: '은퇴 및 등재', testid: 'dlg-ok', primary: true, run: () => act(app.retireMy(mode)) }, { label: '취소', testid: 'dlg-cancel' },
+          ]))));
+    }
     return h('section', { class: 'panel my-hof', testid: 'my-hof-banner' },
-      h('div', {}, h('h2', {}, '🎖 명예의 전당 등록!'), h('p', {}, '나만의 구단에서 내 팀에 영입할 수 있습니다'),
-        list.length ? awardChips(list, 'my-awards') : h('p', { class: 'dim', testid: 'my-awards' }, '이번 시즌 개인 수상은 없었습니다')),
-      h('div', { class: 'row' }, button('명예의 전당 보기', 'btn-my-hall', () => app.go('hall'), 'primary'), button('새 선수 시작', 'btn-my-new-career', () => dialog(root, '새 선수를 시작할까요?', h('p', {}, `${c.data.name}의 시즌 기록은 지워지고, 명예의 전당에는 그대로 남습니다.`), [
+      h('div', {}, h('h2', {}, '🎖 명예의 전당 등록!'), h('p', {}, `통산 ${seasonsOf(c)}시즌을 마치고 은퇴했습니다. 나만의 구단에서 내 팀에 영입할 수 있습니다`), awards),
+      h('div', { class: 'row' }, button('명예의 전당 보기', 'btn-my-hall', () => app.go('hall'), 'primary'), button('새 선수 시작', 'btn-my-new-career', () => dialog(root, '새 선수를 시작할까요?', h('p', {}, `${c.data.name}의 기록은 지워지고, 명예의 전당에는 그대로 남습니다.`), [
         { label: '새 선수 만들기', testid: 'dlg-ok', primary: true, run: () => {
           app.resetCareer(mode);
           form = freshForm(mode);
@@ -11194,9 +11984,9 @@ function createMyPlayerView(app) {
     const top = root.scrollTop;
     if (!c && form?.kind !== mode) form = freshForm(mode);
     fill(root,
-      h('header', { class: 'page-head' }, button('← 메인', 'btn-my-back', () => app.go('home'), 'ghost'), h('h1', { testid: 'my-title' }, `나만의 ${KIND[mode]}`),
-        h('p', {}, c ? '경기를 시작하면 내 타석(등판)마다 자동으로 이어서 치고, 경기가 끝나면 요약을 보여 줍니다' : '한 시즌을 마치면 명예의 전당에 오르고, 나만의 구단으로 데려올 수 있습니다')),
-      c ? h('div', { class: 'my-grid', inert: Boolean(run), 'aria-busy': String(Boolean(run)) }, finale(c), h('div', { class: 'my-col' }, actionCard(c), h('section', { class: 'panel' }, h('h2', {}, '이번 시즌'), seasonLine(c))), h('div', { class: 'my-col' }, playerCard(c), !c.season.finished && trainingCard(c))) : createForm());
+      h('header', { class: 'page-head' }, button('← 메인', 'btn-my-back', () => app.go('home'), 'ghost'), h('h1', { testid: 'my-title' }, `나만의 ${KIND[mode]}`), c && h('b', { class: 'my-year', testid: 'my-year' }, `${c.data.year}년차 · ${c.data.age}세`),
+        h('p', {}, c ? '경기를 시작하면 내 타석(등판)마다 자동으로 이어서 치고, 경기가 끝나면 요약을 보여 줍니다' : '여러 시즌을 뛰고 은퇴하면 명예의 전당에 오르고, 나만의 구단으로 데려올 수 있습니다')),
+      c ? h('div', { class: 'my-grid', inert: Boolean(run), 'aria-busy': String(Boolean(run)) }, finale(c), h('div', { class: 'my-col' }, actionCard(c), h('section', { class: 'panel' }, h('h2', {}, '이번 시즌'), seasonLine(c))), h('div', { class: 'my-col' }, playerCard(c), !c.season.finished && trainingCard(c), totalsPanel(c))) : createForm());
     root.scrollTop = top;
     if (focused) root.querySelector(`[data-testid="${focused}"]`)?.focus({ preventScroll: true });
   }
@@ -11258,7 +12048,7 @@ __exports.createQuick = createQuick;
 __define('ui/records.js', function (__exports, __require) {
 "use strict";
 // 기록실: 팀 순위 · 타자/투수 타이틀 · MVP와 골든글러브 경쟁. 경기를 치를 때마다 바로 바뀐다.
-const { BAT_BOARDS, PIT_BOARDS, awardBadge, awardsOfPlayer, recordsBoard } = __require('core/awards.js');
+const { BAT_BOARDS, PIT_BOARDS, awardBadge, awardsOfPlayer, boardHasScope, fullBoard, recordsBoard } = __require('core/awards.js');
 const { rate3 } = __require('core/stats.js');
 const { BALANCE } = __require('core/balance.js');
 const { button, fill, h } = __require('ui/dom.js');
@@ -11274,6 +12064,30 @@ function createRecords(app) {
   let tab = TABS[0];
   let source = 'auto';
   let kind = null;
+
+  // 한 부문의 1등부터 꼴등까지
+  function openBoard(season, id) {
+    const { teams } = season.ctx;
+    const title = h('h2', { testid: 'board-modal-title' });
+    const list = h('ol', { class: 'full-board', testid: 'board-list', tabindex: '0' });
+    const scopes = boardHasScope(id) ? [[true, 'board-scope-qualified', '규정만'], [false, 'board-scope-all', '전체 보기']].map(([on, testid, label]) => ({ on, el: button(label, testid, () => show(on), 'small') })) : [];
+    const close = button('닫기', 'board-close', () => box.remove(), 'small', { data: { back: 'close' } });
+    const box = h('div', { class: 'dialog-back', testid: 'board-modal', onclick: (e) => { if (e.target === box) box.remove(); } },
+      h('div', { class: 'dialog board-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': '전체 순위' },
+        h('div', { class: 'panel-head' }, title, close), scopes.length > 0 && h('div', { class: 'board-scope', role: 'group', 'aria-label': '규정 기준' }, scopes.map((s) => s.el)), list));
+    function show(qualified) {
+      const { board, qualified: on, rows } = fullBoard(season, id, { qualified });
+      title.textContent = `${board.name} 전체 순위 · ${on ? (board.group === 'batting' ? '규정 타석' : '규정 이닝') : '전체 선수'}`;
+      scopes.forEach((s) => s.el.setAttribute('aria-pressed', String(s.on === on)));
+      fill(list, rows.length ? rows.map((r) => h('li', { class: r.mine ? 'mine' : '', testid: `board-row-${r.rank}`, data: { playerId: r.id } },
+        h('i', {}, String(r.rank)), h('span', { class: 'who' }, emblem(teams[r.teamId], 20), h('b', {}, r.name), h('small', {}, `(${r.teamShort})`)), h('strong', {}, r.valueText), h('small', { class: 'detail' }, r.detail)))
+        : h('li', { class: 'dim none' }, '아직 기록이 없습니다'));
+      list.scrollTop = 0;
+    }
+    show(true);
+    root.append(box);
+    close.focus({ preventScroll: true });
+  }
 
   function paint() {
     const found = app.recordsSeason(source, kind);
@@ -11298,7 +12112,7 @@ function createRecords(app) {
         [r.g, r.w, r.d, r.l].map((v) => h('td', {}, String(v))), h('td', {}, h('b', {}, rate3(r.pct))), h('td', {}, r.gb ? r.gb.toFixed(1) : '-'), h('td', {}, r.streak), h('td', {}, r.last10))))));
 
     const boards = (list, values) => h('div', { class: 'boards' }, list.map(({ id, name, king }) => h('section', { class: 'panel board-card', testid: `board-${id}` },
-      h('h2', {}, name, h('small', {}, king)),
+      h('header', {}, h('h2', {}, name, h('small', {}, king)), button('전체 순위 →', `board-open-${id}`, () => openBoard(season, id), 'small', { 'aria-label': `${name} 전체 순위 보기` })),
       values[id].length ? h('ol', {}, values[id].map((r, i) => h('li', { class: `${i ? '' : 'first'}${mine(r) ? ' mine' : ''}`, testid: `top-${id}-${i + 1}`, data: { playerId: r.id } },
         h('i', {}, String(i + 1)), h('span', { class: 'who' }, who(r)), h('strong', {}, r.valueText)))) : none())));
 
@@ -11358,7 +12172,7 @@ __exports.createRecords = createRecords;
 __define('ui/router.js', function (__exports, __require) {
 "use strict";
 // 화면 전환. 화면 = { root, enter(options), leave?() }
-const SCREENS = ['home', 'quick', 'my-player', 'records', 'hall', 'postseason', 'hub', 'team-select', 'arcade-batting', 'arcade-pitching', 'derby', 'manager', 'league', 'settings'];
+const SCREENS = ['home', 'quick', 'my-player', 'records', 'hall', 'postseason', 'hub', 'team-select', 'arcade-batting', 'arcade-pitching', 'derby', 'spectator', 'manager', 'league', 'settings'];
 // 다른 이름으로 불러도 여는 화면(title은 v0.2까지의 첫 화면 이름)
 const ALIAS = { title: ['home'], 'my-batter': ['my-player', { mode: 'batter' }], 'my-pitcher': ['my-player', { mode: 'pitcher' }] };
 
@@ -11413,7 +12227,8 @@ class Router {
     if (!next) return false;
     const merged = { ...options, ...extra };
     // 세션을 들고 여는 화면(아케이드 직접 플레이 등)은 일시적 기록 — 옵션은 비우고 표시만 남긴다.
-    const transient = Boolean(merged.session);
+    // 관전도 오늘 경기에 묶인 화면이라, 끝낸 뒤 뒤로가기로 다음 경기가 열리지 않게 남기지 않는다.
+    const transient = Boolean(merged.session) || name === 'spectator';
     const state = transient ? { vpbScreen: name, opts: {}, transient: true } : { vpbScreen: name, opts: plainOpts(merged) };
     const same = this.name === name;
     const leavingTransient = Boolean(this.entry && this.entry.transient);
@@ -11442,8 +12257,8 @@ class Router {
   onPopState(e) {
     const st = e && e.state;
     const name = st && typeof st.vpbScreen === 'string' && this.screens[st.vpbScreen] ? st.vpbScreen : null;
-    // 1) 확인 다이얼로그가 열려 있으면 뒤로가기 = 취소: 닫고 현재 화면에 머문다(기록을 다시 채운다).
-    const cancel = this.current?.root?.querySelector?.('.dialog-back [data-testid="dlg-cancel"]');
+    // 1) 확인 창이나 닫기 버튼이 있는 창이 열려 있으면 뒤로가기 = 취소·닫기: 닫고 현재 화면에 머문다(기록을 다시 채운다).
+    const cancel = this.current?.root?.querySelector?.('.dialog-back [data-testid="dlg-cancel"], .dialog-back [data-back="close"]');
     if (cancel) {
       cancel.click();
       this.record(this.entry ?? { vpbScreen: this.name, opts: {} }, false);
@@ -11476,11 +12291,15 @@ const { TIME_NAME } = __require('ui/playView.js');
 const { segmented } = __require('ui/teamSelect.js');
 
 const HELP = [
-  ['타격', '마우스로 조준, 클릭 또는 스페이스로 스윙, B로 번트. 방향키로도 조준합니다. 휴대폰은 화면을 문질러 조준하고 스윙 버튼을 누릅니다.'],
+  ['타격', '마우스로 조준, 클릭 또는 스페이스로 스윙, B로 번트. 방향키로도 조준합니다. 휴대폰은 왼쪽 아래 조준 패드(또는 화면)를 문질러 조준하고 스윙 버튼을 누릅니다. 조준점은 손가락보다 조금 위에 뜹니다.'],
   ['투구', '기본은 구종을 고르고 스트라이크존(또는 3D 존)에서 던질 곳을 누르면 바로 던집니다. 점선 원은 그 투수의 제구·피로에 따른 예상 제구 범위입니다. 설정에서 “타이밍 미터”를 켜면 미터를 초록 구간에서 멈추는 방식으로 던집니다.'],
+  ['관전', '화면을 끌면 카메라가 돌고, 휠이나 두 손가락으로 당기고 밉니다. 우리 팀이 수비할 때는 투수 교체, 공격할 때는 대타로 끼어들 수 있습니다.'],
   ['타이밍', '일찍 치면 당겨지고 늦으면 밀립니다. 공 아래를 치면 뜨고, 위를 치면 깔립니다.'],
   ['더비', '홈런이 아니면 모두 아웃입니다. 스트라이크를 지켜봐도 아웃, 볼을 고르면 무효입니다.'],
 ];
+
+const NOW = ' · 진행 중인 시즌에도 바로 적용';
+const ORIENTATIONS = [['auto', '자동'], ['landscape', '가로'], ['portrait', '세로']];
 
 function createSettings(app) {
   const root = h('main', { class: 'page' });
@@ -11489,7 +12308,7 @@ function createSettings(app) {
   function rosterPanel(repaint) {
     const n = app.custom?.players.length ?? 0;
     return h('section', { class: 'panel' }, h('h2', {}, '로스터 JSON 불러오기 (선택)'),
-      h('p', { class: 'dim' }, '직접 만든 로스터 파일로 선수 이름·능력치·특성을 바꿉니다. 파일은 이 브라우저 안에서만 읽습니다. 아케이드·더비에는 바로, 시즌에는 새 시즌부터 적용됩니다. 능력치를 크게 바꾸면 리그 기록이 평소 범위를 벗어날 수 있습니다.'),
+      h('p', { class: 'dim' }, '직접 만든 로스터 파일로 선수 이름·능력치·특성을 바꿉니다. 파일은 이 브라우저 안에서만 읽습니다. 아케이드·더비·진행 중인 시즌에도 바로 적용됩니다. 새 시즌부터 적용되길 원하면 새 시즌을 시작하세요. 능력치를 크게 바꾸면 리그 기록이 평소 범위를 벗어날 수 있습니다.'),
       h('p', { class: 'roster-state', testid: 'roster-state' }, n ? `불러온 로스터 사용 중 (${n}명)` : '기본 가상 로스터 사용 중'),
       h('div', { class: 'file-row' }, filePick('로스터 JSON 불러오기', 'roster-file', 'roster', (text) => {
         const r = app.setCustomRoster(text);
@@ -11497,13 +12316,13 @@ function createSettings(app) {
           dialog(root, '불러올 수 없습니다', h('ul', { class: 'bullets' }, r.errors.map((e) => h('li', {}, e))), [{ label: '확인', testid: 'btn-roster-ok', primary: true }]);
           return;
         }
-        toast(`선수 ${r.applied}명을 바꿨습니다${r.skipped.length ? ` · ${r.skipped.length}명은 맞는 자리가 없어 건너뜀` : ''}`);
+        toast(`선수 ${r.applied}명을 바꿨습니다${r.skipped.length ? ` · ${r.skipped.length}명은 맞는 자리가 없어 건너뜀` : ''}${r.seasonUpdated ? NOW : ''}`);
         repaint();
       }), n > 0 && button('기본 로스터로 되돌리기', 'btn-roster-clear', () => {
-        app.setCustomRoster(null);
-        toast('기본 로스터로 되돌렸습니다');
+        const r = app.setCustomRoster(null);
+        toast(`기본 로스터로 되돌렸습니다${r.seasonUpdated ? NOW : ''}`);
         repaint();
-      })));
+      }), app.season && button('새 시즌 시작 (팀·로스터 다시 고르기)', 'btn-roster-new-season', () => app.go('team-select', { next: 'manager' }))));
   }
 
   const view = {
@@ -11518,9 +12337,11 @@ function createSettings(app) {
         h('header', { class: 'page-head' }, button('← 돌아가기', 'btn-back', () => app.go(['league', 'manager'].includes(app.router.previous) ? app.router.previous : 'hub'), 'ghost'), h('h1', {}, '설정')),
         h('section', { class: 'panel' },
           row('경기 시간대', segmented(Object.entries(TIME_NAME), app.settings.time, (v) => app.setTime(v), 'time')),
+          h('div', { class: 'set-row' }, h('span', {}, '화면 방향', h('small', { class: 'sub' }, '전체화면이나 설치된 앱에서 고정됩니다')), segmented(ORIENTATIONS, app.settings.orientation, (v) => app.setOrientation(v), 'orientation')),
           h('div', { class: 'set-row', testid: 'seg-decisionCards' }, h('span', {}, '승부처 개입 카드', h('small', { class: 'sub' }, '감독실에서 7회 이후 접전일 때 세 가지 선택을 묻습니다')), segmented([['on', '켬'], ['off', '끔']], app.settings.decisionCards ? 'on' : 'off', (v) => app.set('decisionCards', v === 'on'), 'seg-decisionCards')),
           row('아케이드 난이도', segmented(DIFFICULTIES.map((d) => [d, BALANCE.arcade.difficulty[d].name]), app.settings.difficulty, (v) => app.set('difficulty', v), 'difficulty')),
           h('div', { class: 'set-row', testid: 'seg-pitchTiming' }, h('span', {}, '투구 조작', h('small', { class: 'sub' }, '위치만: 구종 고르고 존을 누르면 바로 투구 · 타이밍 미터: 미터를 초록 구간에서 멈춤')), segmented([['quick', '위치만'], ['timing', '타이밍 미터']], app.settings.pitchTiming ? 'timing' : 'quick', (v) => app.set('pitchTiming', v === 'timing'), 'pitchTiming')),
+          h('div', { class: 'set-row' }, h('span', {}, '진행 속도', h('small', { class: 'sub' }, '직접 타격·투구·더비에서 공과 화면이 움직이는 빠르기')), segmented([['1', '보통 1×'], ['1.5', '빠르게 1.5×'], ['2', '아주 빠르게 2×']], String(app.settings.progressSpeed), (v) => app.set('progressSpeed', Number(v)), 'progress-speed')),
           row('소리', segmented([['on', '켬'], ['off', '끔']], app.settings.sound ? 'on' : 'off', (v) => {
             app.set('sound', v === 'on');
             app.sound.unlock();
@@ -11542,6 +12363,225 @@ function createSettings(app) {
 __exports.createSettings = createSettings;
 });
 
+__define('ui/spectator.js', function (__exports, __require) {
+"use strict";
+// 3D 고속 관전: 양 팀 AI가 치르는 내 팀 경기를 보면서 카메라를 돌리고, 투수 교체·대타만 끼어든다.
+const { BALANCE } = __require('core/balance.js');
+const { SPECTATE_SPEEDS, SpectatorSession, pitcherInfo } = __require('core/spectator.js');
+const { button, h, toast } = __require('ui/dom.js');
+const { condTag, traitChips } = __require('ui/fans.js');
+const { PlayView } = __require('ui/playView.js');
+
+const S = BALANCE.spectator;
+const NOT_CAMERA = 'button, .dialog-back, .spec-controls, .play-top';
+const RESULT = { w: '승리!', l: '패배', d: '무승부' };
+
+function createSpectator(app) {
+  const root = h('main', { class: 'play spectator' });
+  const ticker = h('p', { class: 'spec-ticker', testid: 'spec-ticker', 'aria-live': 'polite' });
+  const speeds = SPECTATE_SPEEDS.map((n) => button(`${n}×`, `spec-speed-${n}`, () => {
+    view.session.setSpeed(n);
+    paint();
+  }, 'small', { 'aria-label': `${n}배속` }));
+  const cams = Object.entries(S.cams).map(([id, c]) => button(c.name, `cam-${id}`, () => {
+    view.session.setCamPreset(id);
+    paint();
+  }, 'small', { data: { cam: id } }));
+  const reset = button('초기화', 'cam-reset', () => {
+    view.session.setCamPreset(S.camDefault);
+    paint();
+  }, 'small', { 'aria-label': '카메라 초기화' });
+  const penBtn = button('투수 교체', 'btn-spec-pitcher', () => openPen(), 'small primary');
+  const pinchBtn = button('대타', 'btn-spec-pinch', () => openBench(), 'small primary');
+  const pauseBtn = button('일시정지', 'btn-spec-pause', () => {
+    view.session.setPaused(!view.session.paused);
+    paint();
+  }, 'small');
+  const view = new PlayView(app, root, { controls: h('div', { class: 'spec-controls' }, ticker,
+    h('div', { class: 'spec-row' },
+      h('div', { class: 'spec-group', role: 'group', 'aria-label': '배속' }, speeds),
+      h('div', { class: 'spec-group', role: 'group', 'aria-label': '감독 개입' }, penBtn, pinchBtn),
+      h('div', { class: 'spec-group spec-cams', role: 'group', 'aria-label': '카메라' }, cams, reset))) });
+  view.exitBtn.before(pauseBtn);
+
+  // 나가면 남은 이닝은 코치가 마무리하고 오늘 결과를 반영한다.
+  view.onExit = () => app.finishUserGame();
+  view.duelRows = (p, b, text) => {
+    const { hud, game } = view.session;
+    const { stamina } = pitcherInfo(game, hud.fieldingKey, p.id);
+    return [
+      h('p', { testid: 'spec-duel' }, h('small', {}, '투수'), h('b', { testid: 'spec-pitcher-name' }, p.name), condTag(p, 'spec-cond-pitcher'), h('span', { class: 'spec-stamina', testid: 'spec-pitcher-cond' }, `스태미나 ${stamina}%`), traitChips(p),
+        h('span', { class: 'info-season', testid: 'info-pitcher-season' }, text.pitcher)),
+      h('p', {}, h('small', {}, `${hud.order}번 타자`), h('b', { testid: 'spec-batter-name' }, b.name), condTag(b, 'spec-cond-batter'), traitChips(b), h('span', { class: 'info-season', testid: 'info-batter-season' }, text.batter)),
+    ];
+  };
+
+  function paint() {
+    const s = view.session;
+    if (!s) return;
+    if (ticker.textContent !== s.ticker) ticker.textContent = s.ticker;
+    speeds.forEach((el, i) => el.setAttribute('aria-pressed', String(s.rate === SPECTATE_SPEEDS[i])));
+    cams.forEach((el) => el.setAttribute('aria-pressed', String(s.cam.preset === el.dataset.cam)));
+    // 선수 창이 잠깐 멈춘 것은 사용자가 누른 일시정지가 아니다.
+    const held = panel ? panel.wasPaused : s.paused;
+    pauseBtn.textContent = held ? '계속' : '일시정지';
+    pauseBtn.setAttribute('aria-pressed', String(held));
+    penBtn.disabled = !s.canPitcherChange();
+    pinchBtn.disabled = !s.canPinchHit();
+  }
+
+  // ── 감독 개입 창: 열려 있는 동안 경기를 멈추고, 원래 멈춰 있었으면 닫아도 그대로 둔다 ──
+  let panel = null; // { box, wasPaused }
+
+  function closePanel() {
+    if (!panel) return;
+    const { box, wasPaused } = panel;
+    panel = null;
+    box.remove();
+    view.session?.setPaused(wasPaused);
+    paint();
+  }
+
+  function openPanel(testid, title, body, closeId) {
+    closePanel();
+    const s = view.session;
+    const box = h('div', { class: 'dialog-back', testid }, h('div', { class: 'dialog spec-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+      h('div', { class: 'panel-head' }, h('h2', {}, title), button('닫기', closeId, closePanel, 'small', { data: { back: 'close' } })), body));
+    panel = { box, wasPaused: s.paused };
+    s.setPaused(true);
+    root.append(box);
+    box.querySelector('.pick, .btn')?.focus({ preventScroll: true });
+  }
+
+  function apply(r) {
+    if (!r.ok) {
+      toast(r.reason);
+      return;
+    }
+    toast(`${r.kind}: ${r.name}`);
+    app.save();
+    closePanel();
+  }
+
+  const gauge = (value, testid) => h('span', { class: `pen-gauge${value < 45 ? ' low' : ''}`, testid, role: 'progressbar', 'aria-label': '스태미나', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(value) }, h('i', { style: { width: `${value}%` } }));
+
+  function openPen() {
+    const s = view.session;
+    if (!s?.canPitcherChange()) return;
+    const { players } = s.game;
+    const now = pitcherInfo(s.game, s.userKey, s.game.pitcher().id);
+    openPanel('spec-pitcher-panel', '투수 교체', [
+      h('p', { class: 'spec-now' }, h('small', {}, '지금 마운드'), h('b', {}, now.name), condTag(players[now.id]), `스태미나 ${now.stamina}%`),
+      h('ul', { class: 'picks' }, s.pitcherOptions().map((x) => h('li', {}, h('button', { type: 'button', class: 'pick', testid: `spec-pen-${x.id}`, onclick: () => apply(s.changePitcher(x.id)) },
+        h('b', {}, x.name, condTag(players[x.id]), x.backToBack && h('em', { class: 'b2b', testid: `spec-pen-b2b-${x.id}` }, x.backToBack)),
+        h('small', {}, `${x.hand === 'L' ? '좌' : '우'}투 · 구위 ${x.stuff} · 제구 ${x.control}`),
+        h('span', { class: 'pen-side' }, gauge(x.stamina, `spec-pen-stamina-${x.id}`), h('small', {}, `${x.stamina}%`)))))),
+      !s.pitcherOptions().length && h('p', { class: 'dim' }, '남은 불펜 투수가 없습니다.'),
+    ], 'spec-pitcher-close');
+  }
+
+  function openBench() {
+    const s = view.session;
+    if (!s?.canPinchHit()) return;
+    openPanel('spec-bench-panel', '대타', [
+      h('p', { class: 'spec-now' }, h('small', {}, '지금 타석'), h('b', {}, s.game.batter().name), condTag(s.game.batter())),
+      h('ul', { class: 'picks' }, s.bench().map((x) => h('li', {}, h('button', { type: 'button', class: 'pick', testid: `spec-bench-${x.id}`, onclick: () => apply(s.pinchHit(x.id)) },
+        h('b', {}, x.name, condTag(s.game.players[x.id])), h('small', {}, `${x.pos} · 컨택 ${x.contact} · 파워 ${x.power} · 주력 ${x.speed}`))))),
+    ], 'spec-bench-close');
+  }
+
+  function showFinal() {
+    closePanel();
+    root.querySelector('.dialog-back')?.remove();
+    const { game, userKey } = view.session;
+    const { score } = game.state;
+    const [me, op] = [score[userKey], score[userKey === 'home' ? 'away' : 'home']];
+    root.append(h('div', { class: 'dialog-back', testid: 'spec-final' }, h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': '경기 종료' },
+      h('h2', {}, RESULT[me > op ? 'w' : me < op ? 'l' : 'd']),
+      h('div', { class: 'dialog-body' }, h('p', { class: 'spec-score', testid: 'spec-final-score' }, `${game.team('away').short} ${score.away} : ${score.home} ${game.team('home').short}`), h('p', { class: 'dim' }, `${game.state.inning}회 경기 종료`)),
+      h('div', { class: 'dialog-actions' }, button('결과 반영하고 시즌 허브로', 'btn-spec-finish', () => app.finishUserGame(), 'primary'), button('기록실 보기', 'btn-spec-finish-records', () => app.finishUserGame('records'))))));
+    root.querySelector('[data-testid="btn-spec-finish"]').focus({ preventScroll: true });
+  }
+
+  // ── 카메라 조작: 한 손가락(마우스)은 회전, 두 손가락은 확대와 회전, 휠은 확대 ──
+  const touches = new Map();
+  const spread = () => {
+    const [a, b] = [...touches.values()];
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+  root.addEventListener('pointerdown', (e) => {
+    if (!view.session || e.target.closest?.(NOT_CAMERA) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    root.setPointerCapture(e.pointerId);
+  });
+  root.addEventListener('pointermove', (e) => {
+    const s = view.session;
+    const old = touches.get(e.pointerId);
+    if (!s || !old) return;
+    const now = { x: e.clientX, y: e.clientY };
+    if (touches.size === 2) {
+      const a = spread();
+      touches.set(e.pointerId, now);
+      const b = spread();
+      if (a.d > 0 && b.d > 0) s.zoomBy(a.d / b.d);
+      s.orbit(b.x - a.x, b.y - a.y);
+    } else {
+      touches.set(e.pointerId, now);
+      if (touches.size === 1) s.orbit(now.x - old.x, now.y - old.y);
+    }
+    paint();
+  });
+  const drop = (e) => touches.delete(e.pointerId);
+  root.addEventListener('pointerup', drop);
+  root.addEventListener('pointercancel', drop);
+  root.addEventListener('wheel', (e) => {
+    if (!view.session || e.target.closest?.(NOT_CAMERA)) return;
+    e.preventDefault();
+    view.session.zoomBy(Math.exp(e.deltaY * S.camLimit.zoomPer));
+    paint();
+  }, { passive: false });
+
+  return {
+    root,
+    view,
+    sync: paint,
+    enter() {
+      root.querySelector('.dialog-back')?.remove();
+      panel = null;
+      const game = app.season?.finished ? null : app.ensureGame();
+      if (!game) {
+        toast('진행할 경기가 없습니다');
+        app.go('hub');
+        return;
+      }
+      const session = new SpectatorSession(game, { rate: 1 });
+      view.attach(session);
+      session.on((type) => {
+        if (type === 'change') view.paint();
+        if (type === 'done') showFinal();
+        paint();
+      });
+      paint();
+      if (session.over) showFinal(); // 감독실에서 이미 끝낸 경기면 결과만 보여 준다
+    },
+    frame() {
+      view.frame();
+      const s = view.session;
+      if (s && ticker.textContent !== s.ticker) ticker.textContent = s.ticker;
+    },
+    leave() {
+      touches.clear();
+      panel = null;
+      root.querySelector('.dialog-back')?.remove();
+      if (view.session) app.save();
+      view.release();
+    },
+  };
+}
+
+__exports.createSpectator = createSpectator;
+});
+
 __define('main.js', function (__exports, __require) {
 "use strict";
 const { BALANCE } = __require('core/balance.js');
@@ -11556,13 +12596,14 @@ const { dateText } = __require('core/league.js');
 const { SAVE_SCHEMA_VERSION, migrateSettings } = __require('core/migrate.js');
 const { buildBackup, parseBackup } = __require('core/backup.js');
 const { applyCustomRoster, parseCustomRoster } = __require('core/customRoster.js');
+const { COND_INFO, COND_TIERS, condOf } = __require('core/condition.js');
 const { nicknameOf } = __require('core/traits.js');
 const { fanReactions } = __require('core/fanReaction.js');
 const { loadItem, removeItem, saveItem } = __require('core/storage.js');
 const { canUpgrade, upgradeFacility } = __require('core/club.js');
 const { setTraining, trainingTargets } = __require('core/training.js');
 const { TEAM_IDS, TEAM_MAP } = __require('data/teams.js');
-const { recordsBoard } = __require('core/awards.js');
+const { fullBoard, recordsBoard } = __require('core/awards.js');
 const { addToHall, cleanHall, recruitHof, syncRecruited } = __require('core/hallOfFame.js');
 const { MyCareer } = __require('core/myCareer.js');
 const { createPostseason, psNext, psOpenUserGame, psPlayGame, psRecordUserGame, psSimSeries, psSimToEnd, psUserTurn } = __require('core/postseason.js');
@@ -11580,20 +12621,22 @@ const { createHub } = __require('ui/hub.js');
 const { createTeamSelect } = __require('ui/teamSelect.js');
 const { createArcadeBatting } = __require('ui/arcadeBatting.js');
 const { createArcadePitching } = __require('ui/arcadePitching.js');
+const { createSpectator } = __require('ui/spectator.js');
 const { createDerby } = __require('ui/derby.js');
 const { createManager } = __require('ui/manager.js');
 const { createLeague } = __require('ui/league.js');
 const { createSettings } = __require('ui/settings.js');
 const { dialog, fill, h, toast } = __require('ui/dom.js');
 
-const VERSION = '0.4.1';
+const VERSION = '0.5.0';
 const EXHIBITION_SEED = 1; // 시즌이 없을 때 아케이드·더비에 쓰는 로스터
 const TIMES = ['day', 'sunset', 'night'];
-const DEFAULTS = { time: 'day', difficulty: 'normal', sound: true, volume: 0.6, teamId: 'beacons', assist: true, decisionCards: true, pitchTiming: false, directScope: 'pa' };
+const DEFAULTS = { time: 'day', difficulty: 'normal', sound: true, volume: 0.6, teamId: 'beacons', assist: true, decisionCards: true, pitchTiming: false, directScope: 'pa', orientation: 'auto', progressSpeed: 1.5 };
 const NO_RECORD = { homers: 0, points: 0, longest: 0 };
 const LEAD_KEYS = ['hr', 'avg', 'sb', 'era', 'so', 'sv'];
 const ARCADE_SCREEN = { batting: 'arcade-batting', pitching: 'arcade-pitching', derby: 'derby' };
 const KEYS = ['settings', 'derby', 'save:auto', 'save:1', 'save:2', 'save:3', 'customRoster', 'save:rescue', 'myCareer:batter', 'myCareer:pitcher', 'hallOfFame'];
+const ORIENTATIONS = ['auto', 'landscape', 'portrait'];
 const KINDS = ['batter', 'pitcher'];
 // 시즌 상황에 따라 내용이 바뀌는 화면
 const LIVE_SCREENS = ['home', 'my-player', 'records', 'hall', 'postseason', 'hub'];
@@ -11627,16 +12670,21 @@ class App {
     }
 
     this.router = new Router(this.screenHost);
-    const make = { home: createHome, quick: createQuick, 'my-player': createMyPlayerView, records: createRecords, hall: createHall, postseason: createPostseasonView, hub: createHub, 'team-select': createTeamSelect, 'arcade-batting': createArcadeBatting, 'arcade-pitching': createArcadePitching, derby: createDerby, manager: createManager, league: createLeague, settings: createSettings };
+    const make = { home: createHome, quick: createQuick, 'my-player': createMyPlayerView, records: createRecords, hall: createHall, postseason: createPostseasonView, hub: createHub, 'team-select': createTeamSelect, 'arcade-batting': createArcadeBatting, 'arcade-pitching': createArcadePitching, derby: createDerby, spectator: createSpectator, manager: createManager, league: createLeague, settings: createSettings };
     for (const name of SCREENS) this.router.register(name, make[name](this));
     // 뒤로가기(안드로이드 Back·브라우저 Back): 직접 플레이 중이면 앱을 닫지 않고 안전하게 돌려보낸다.
     this.router.onBack = (from, to) => this.onBackButton(from, to);
+    if (this.settings.orientation !== 'auto') this.applyOrientation(false);
     this.go('home');
   }
 
   // 뒤로가기가 화면 이동만으로는 안 되는 경우를 앱이 먼저 처리한다.
   // 나만의 선수 직접 플레이(arcade-batting/pitching) → 결과를 남기고 my-player 대시보드로.
   onBackButton(from, to) {
+    if (from === 'spectator') {
+      this.finishUserGame(); // 나가기와 똑같이 결과를 반영한다
+      return true;
+    }
     if (!['arcade-batting', 'arcade-pitching'].includes(from)) return false;
     this.router.current?.root?.querySelector('.dialog-back')?.remove();
     if (this.directKind) { this.endMyDirect('exit'); return true; }
@@ -11700,8 +12748,9 @@ class App {
     return this.seed;
   }
 
-  opponentOf(id) {
-    return this.team(TEAM_IDS[(TEAM_IDS.indexOf(id) + 3) % TEAM_IDS.length]);
+  opponentOf(id, teams = this.context.teams) {
+    const other = TEAM_IDS[(TEAM_IDS.indexOf(id) + 3) % TEAM_IDS.length];
+    return teams[other] ?? TEAM_MAP[other];
   }
 
   set(key, value) {
@@ -11718,6 +12767,27 @@ class App {
     this.stage?.setTime(name);
     this.router?.current?.view?.paintTime?.(); // 우측 상단 "시간" 버튼 글자도 함께 갱신
     return true;
+  }
+
+  setOrientation(v) {
+    if (!ORIENTATIONS.includes(v)) return false;
+    this.set('orientation', v);
+    this.applyOrientation(true);
+    return true;
+  }
+
+  // 화면 방향 고정은 전체화면·설치 앱에서만 되는 브라우저가 많다. 거절되면 안내만 한다.
+  applyOrientation(announce) {
+    const o = this.settings.orientation;
+    const fail = () => { if (announce && o !== 'auto') toast('이 브라우저에서는 방향 고정이 안 돼요 · 전체화면이나 설치된 앱에서 고정됩니다'); };
+    try {
+      const lock = window.screen?.orientation;
+      if (!lock?.lock) fail();
+      else if (o === 'auto') lock.unlock();
+      else lock.lock(o)?.catch?.(fail);
+    } catch {
+      fail();
+    }
   }
 
   // 3D가 필요 없는 화면에서는 그리기를 멈춘다.
@@ -11744,8 +12814,7 @@ class App {
 
   // ── 모드 시작 ──
   pickMode(to) {
-    if (to === 'manager' && this.season && !this.season.finished) this.go('hub');
-    else this.go('team-select', { next: to });
+    this.go('team-select', { next: to });
   }
 
   startMode(next, teamId) {
@@ -11813,6 +12882,11 @@ class App {
     this.syncHall();
     this.save();
     return this.season;
+  }
+
+  // 이 경기가 속한 시즌(구단 또는 나만의 선수). 빠른 경기면 null
+  seasonFor(game) {
+    return [this.season, ...KINDS.map((k) => this.careers[k]?.season)].find((s) => s && s.game === game) ?? null;
   }
 
   ensureGame() {
@@ -11964,6 +13038,22 @@ class App {
   simMySeason(kind) { return this.withCareer(kind, (c) => c.simSeason()); }
   trainMy(kind, attr) { return this.withCareer(kind, (c) => c.train(attr)); }
 
+  nextMySeason(kind) {
+    return this.withCareer(kind, (c) => {
+      const r = c.nextSeason();
+      if (r.ok) toast(`${r.name}, ${r.year}년차 시즌을 시작합니다`);
+      return r;
+    });
+  }
+
+  retireMy(kind) {
+    return this.withCareer(kind, (c) => {
+      const r = c.retire();
+      if (r.ok) toast(`${r.name}, 명예의 전당에 올랐습니다`);
+      return r;
+    });
+  }
+
   // 내 타석(한 타석)이나 내 등판(반 이닝)을 아케이드로 직접 한다.
   // v0.4.1: 내 차례가 아니면 내 차례까지 자동으로 넘긴 뒤, 경기 끝까지 내 차례마다 이어서 친다(scope: 'career').
   playMy(kind) {
@@ -11998,7 +13088,8 @@ class App {
     const actions = [];
     if (!c.season.finished) actions.push({ label: '다음 경기', testid: 'btn-my-next-game', primary: true, run: () => { const r = this.playMy(kind); if (r?.ok === false) toast(r.reason); } });
     actions.push({ label: '대시보드로', testid: 'btn-my-summary-close', primary: Boolean(c.season.finished), run: () => this.go('my-player', { mode: kind }) });
-    if (c.season.finished) actions.push({ label: '명예의 전당 보기', testid: 'btn-my-summary-hall', run: () => this.go('hall') });
+    // 시즌이 끝나면 대시보드에서 다음 시즌과 은퇴를 고른다(명예의 전당은 은퇴한 뒤에만 오른다).
+    if (c.data.retired) actions.push({ label: '명예의 전당 보기', testid: 'btn-my-summary-hall', run: () => this.go('hall') });
     dialog(root, sum.title, body, actions);
   }
 
@@ -12124,7 +13215,7 @@ class App {
     return saved.every(Boolean);
   }
 
-  // 로스터 JSON 적용(null이면 기본 로스터). 이미 시작한 시즌은 시작할 때의 선수단을 유지한다.
+  // 로스터 JSON 적용(null이면 기본 로스터). 진행 중인 시즌도 기록은 그대로 두고 구단·선수만 바로 바꾼다.
   setCustomRoster(input) {
     if (input === null) {
       this.custom = null;
@@ -12137,11 +13228,32 @@ class App {
       if (!applied) return { ok: false, errors: ['맞는 선수를 하나도 찾지 못했습니다. id나 teamId·name을 확인하세요'] };
       this.custom = r.roster;
       const saved = saveItem('customRoster', r.roster);
-      this.exhibition = createContext(EXHIBITION_SEED, this.custom);
-      return { ok: true, applied, skipped, saved };
+      return { ok: true, applied, skipped, saved, seasonUpdated: this.rebuildRosters() };
     }
-    this.exhibition = createContext(EXHIBITION_SEED);
-    return { ok: true, applied: 0, skipped: [], saved: true };
+    return { ok: true, applied: 0, skipped: [], saved: true, seasonUpdated: this.rebuildRosters() };
+  }
+
+  // 지금 로스터로 전시 경기와 진행 중인 구단 시즌의 선수단을 다시 만든다. 시즌을 바꿨으면 true
+  rebuildRosters() {
+    this.exhibition = createContext(EXHIBITION_SEED, this.custom);
+    this.nickCache = null;
+    const live = this.season && this.session?.game === this.season.game; // 보고 있던 경기는 옛 선수단에 묶여 있다
+    if (this.season) {
+      const data = this.season.toJSON();
+      if (this.custom) data.custom = this.custom;
+      else delete data.custom;
+      this.season = new Season(data);
+      this.save();
+    }
+    if (live) {
+      this.direct = null;
+      this.go('hub');
+    } else this.repaint();
+    if (this.stage && !this.session) {
+      const mine = this.team(this.season?.data.userTeam ?? this.settings.teamId);
+      this.stage.setTeams(mine, this.opponentOf(mine.id));
+    }
+    return Boolean(this.season);
   }
 
   resetAll() {
@@ -12172,10 +13284,20 @@ class App {
   }
 
   // ── 매 프레임 ──
+  // 경기 시간 배율: 관전은 배속 버튼, 직접 플레이는 설정의 진행 속도. 전환 안내는 읽을 수 있게 늘 1배로 둔다.
+  get pace() {
+    const s = this.session;
+    if (s?.kind === 'spectator') return s.rate;
+    return s?.phase === 'transition' ? 1 : this.settings.progressSpeed;
+  }
+
+  // 마지막 프레임 뒤에 흐른 경기 시간(ms). 스윙·릴리스 판정을 누른 순간에 맞춘다.
+  sinceFrame() { return (performance.now() - this.lastFrame) * this.pace; }
+
   frame(now) {
     const dt = Math.min(0.1, Math.max(0, (now - this.lastFrame) / 1000));
     this.lastFrame = now;
-    if (this.session && !this.session.paused) this.session.tick(dt * 1000);
+    if (this.session && !this.session.paused) this.session.tick(dt * 1000 * this.pace);
     this.router.current?.frame?.(dt);
     this.stage?.frame(dt);
   }
@@ -12240,6 +13362,8 @@ function debugApi(app) {
     return plain({
       exists: true, kind: data.kind, name: data.name, teamId: data.teamId, slotId: data.slotId, style: data.style, pos: data.pos, role: data.role, day: season.data.day,
       finished: season.finished, inducted: data.inducted, line: c.line(), lastResult: data.lastResult, ready: Boolean(c.ready()), next: c.ready(), training: c.training(),
+      year: data.year, age: data.age, retired: data.retired, seasons: data.careerTotals.seasons, settled: data.settledYear >= data.year, career: c.careerLine(),
+      history: data.history.map(({ year, age, title, awards }) => ({ year, age, title, awards })),
     });
   };
   const psState = () => {
@@ -12255,6 +13379,28 @@ function debugApi(app) {
     return found ? plain(recordsBoard(found.season, { source: found.source })) : null;
   };
   const target = (z) => (typeof z === 'number' ? cellToAim(z) : z ? { x: Number(z.x) || 0, z: Number(z.z) || 0 } : undefined);
+
+  // 관전 화면에서만 동작하는 도우미
+  const spec = (fn) => {
+    const s = session();
+    return s?.kind === 'spectator' ? plain(fn(s)) : { ok: false, reason: '관전 화면이 아닙니다' };
+  };
+  const refreshSpec = () => { if (app.router.name === 'spectator') app.router.current.sync(); };
+  const act = (fn) => {
+    const r = spec(fn);
+    refreshSpec();
+    return r;
+  };
+  const allPlayers = (teamId) => {
+    const { rosters, players } = app.context;
+    return Object.entries(rosters.teams).filter(([id]) => !teamId || id === teamId)
+      .flatMap(([id, t]) => [...new Set([...t.hitters, ...t.sp, ...t.rp])].map((pid) => ({ teamId: id, player: players[pid] })));
+  };
+  const condRow = ({ teamId, player }) => {
+    const { yearForm, dayCond, arrow, points } = condOf(player);
+    return { id: player.id, teamId, yearForm, dayCond, arrow, points };
+  };
+  const infoText = (id) => app.router.current?.root.querySelector(`[data-testid="${id}"]`)?.textContent ?? null;
 
   return {
     version: VERSION,
@@ -12273,6 +13419,7 @@ function debugApi(app) {
         batter: st && !st.final ? g.batter().name : null, pitcher: st && !st.final ? g.pitcher().name : null, final: st?.final ?? null,
         line: st?.line ?? null, logTail: st?.log.slice(-5).map((l) => l.t) ?? [],
         lastEvent: app.lastEvent instanceof Game ? null : plainEvent(app.lastEvent), derby: s?.kind === 'derby' ? s.score() : null, records: app.records,
+        orientation: app.settings.orientation, progressSpeed: app.settings.progressSpeed, info: { pitcherSeason: infoText('info-pitcher-season'), batterSeason: infoText('info-batter-season') },
         decisionCard: app.router.name === 'manager' ? app.router.current.card() : null,
         fanReactions: g ? fanReactions(st, g.rosters, g.teams) : [], spray: st?.spray ?? [],
         season: app.season ? { day: app.season.data.day, date: app.season.date(), finished: app.season.finished } : null,
@@ -12306,6 +13453,14 @@ function debugApi(app) {
         app.router.current?.frame?.(0);
         return session()?.phase ?? null;
       },
+      aim() {
+        const a = session()?.aim;
+        return a ? { x: a.x, z: a.z } : null;
+      },
+      // 나만의 투수 강판
+      pullPitcher: () => (session()?.pullPitcher ? plain(session().pullPitcher()) : { ok: false, reason: '투구 중이 아닙니다' }),
+      // 존 좌표를 지금 카메라의 화면 좌표(CSS 픽셀)로 옮긴다. 3D가 없으면 null
+      project: (x, z) => (app.stage ? app.stage.project(x, z) : null),
       // 추가 도우미: 자동 검증 때 실시간 진행을 멈춘다.
       pause(on = true) {
         if (session()) session().paused = on;
@@ -12323,6 +13478,57 @@ function debugApi(app) {
         if (!s?.game) return null;
         const g = s.game;
         return { control: g.pitcher().control, fatigue: g.fatigue(), sigma: commandSd(g.pitcher(), g.fatigue(), type ?? 'fastball'), timing: Boolean(app.settings.pitchTiming) };
+      },
+    },
+    // 3D 고속 관전. tick(ms)은 배속과 상관없는 경기 시간이다.
+    spectator: {
+      start() {
+        app.go('spectator');
+        return app.router.name === 'spectator' ? { ok: true, screen: 'spectator' } : { ok: false, reason: '진행할 경기가 없습니다' };
+      },
+      state() {
+        const s = session()?.kind === 'spectator' ? session() : null;
+        return s ? plain({ ...s.state(), screen: app.router.name, active: true }) : { screen: app.router.name, active: false };
+      },
+      setSpeed: (n) => act((s) => s.setSpeed(n)),
+      pause: (on = true) => act((s) => s.setPaused(on)),
+      tick(ms = 16) {
+        const r = spec((s) => {
+          s.tick(ms);
+          return s.phase;
+        });
+        app.router.current?.frame?.(0);
+        return r;
+      },
+      cam: (preset) => act((s) => s.setCamPreset(preset)),
+      setCam: (o) => act((s) => s.setCam(o)),
+      orbit: (dx, dy) => act((s) => s.orbit(dx, dy)),
+      zoom: (f) => act((s) => s.zoomBy(f)),
+      pitcherOptions: () => spec((s) => s.pitcherOptions()),
+      changePitcher: (id) => act((s) => s.changePitcher(id)),
+      bench: () => spec((s) => s.bench()),
+      pinch: (id) => act((s) => s.pinchHit(id)),
+      canPinch: () => session()?.kind === 'spectator' && session().canPinchHit(),
+      canPitcher: () => session()?.kind === 'spectator' && session().canPitcherChange(),
+      finish() {
+        if (session()?.kind !== 'spectator') return { ok: false, reason: '관전 화면이 아닙니다' };
+        app.finishUserGame();
+        return { ok: true, screen: app.router.name };
+      },
+    },
+    condition: {
+      of(id) {
+        const row = allPlayers().find((x) => x.player.id === id);
+        return row ? plain({ ...condRow(row), name: row.player.name, condition: COND_INFO[row.player.dayCond ?? 0].name }) : null;
+      },
+      list: (teamId) => plain(allPlayers(teamId).map(condRow)),
+      counts() {
+        const rows = allPlayers().map(condRow);
+        const forms = rows.map((r) => r.yearForm);
+        return {
+          players: rows.length, yearForm: { mean: forms.reduce((a, b) => a + b, 0) / rows.length, min: Math.min(...forms), max: Math.max(...forms) },
+          dayCond: Object.fromEntries([...COND_TIERS].reverse().map((t) => [COND_INFO[t].arrow, rows.filter((r) => r.dayCond === t).length])),
+        };
       },
     },
     manager: {
@@ -12360,6 +13566,10 @@ function debugApi(app) {
     },
     records: {
       board,
+      full(boardId, o = {}) {
+        const { season } = app.recordsSeason(o.source ?? 'auto', o.kind) ?? {};
+        return season ? plain(fullBoard(season, boardId, o)) : null;
+      },
       open: (source = 'auto', tab, kind) => app.go('records', { source, tab, kind }),
     },
     recordsBoard: board,
@@ -12376,6 +13586,8 @@ function debugApi(app) {
         return plain(attr === undefined ? app.trainMy(kindOf(), kind) : app.trainMy(kindOf(kind), attr));
       },
       reset: (kind) => app.resetCareer(kindOf(kind)),
+      nextSeason: (kind) => plain(app.nextMySeason(kindOf(kind))),
+      retire: (kind) => plain(app.retireMy(kindOf(kind))),
     },
     postseason: {
       state: psState,
@@ -12499,10 +13711,10 @@ __require('main.js');
   <button type="button" id="pwa-update-dismiss" aria-label="알림 닫기" style="appearance:none;border:0;background:transparent;color:#221600;font:700 15px/1 inherit;padding:8px 8px;cursor:pointer;">✕</button>
 </div>
 <script>
-/* PWA boot (v0.4.1) — 게임 스크립트와 독립적으로 동작 */
+/* PWA boot (v0.5.0) — 게임 스크립트와 독립적으로 동작 */
 (function () {
   'use strict';
-  var PAGE_VERSION = '0.4.1';
+  var PAGE_VERSION = '0.5.0';
   var toast = document.getElementById('pwa-update-toast');
   var applyBtn = document.getElementById('pwa-update-apply');
   var dismissBtn = document.getElementById('pwa-update-dismiss');
