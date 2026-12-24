@@ -1,21 +1,44 @@
 {
   "name": "가상 프로야구",
   "short_name": "가상야구",
-  "description": "100% 가상 한국 프로야구 10구단 — 나만의 타자·투수와 명예의 전당, 나만의 구단(시즌 운영·가을야구), 기록실, 3D 아케이드 미니게임 (오프라인 지원)",
+  "description": "100% 가상 한국 프로야구 10구단 — 나만의 타자·투수와 명예의 전당(연속 타석 자동 진행), 나만의 구단(시즌 운영·가을야구), 기록실, 3D 아케이드 미니게임 (오프라인 지원)",
   "lang": "ko",
   "dir": "ltr",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "landscape",
   "background_color": "#0b1a12",
   "theme_color": "#0f2318",
-  "categories": ["games", "sports"],
+  "categories": [
+    "games",
+    "sports"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
