@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- PWA (가상 프로야구 배포 빌드) -->
 <meta name="theme-color" content="#0f2318">
-<meta name="app-version" content="0.7.0">
+<meta name="app-version" content="0.7.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -192,11 +192,13 @@ small { font-size: 12.5px; color: var(--dim); }
 .hr-banner b { font-size: clamp(30px, 5vw, 58px); font-weight: 900; line-height: 1.15; color: #ffe27a; text-shadow: 0 3px 0 rgba(0, 0, 0, .45); }
 .hr-banner span { display: block; margin-top: -2px; font-weight: 800; color: #fff; }
 .hr-banner.outside { background: linear-gradient(90deg, transparent, rgba(63, 27, 122, .94) 14%, rgba(63, 27, 122, .94) 86%, transparent); }
-.incident-banner { top: 50%; width: min(92vw, 460px); padding: 10px 18px; border-left: 5px solid #ff8a5c; border-radius: 8px; background: rgba(8, 18, 14, .93); text-align: left; animation: transition-in .16s ease-out; }
+.incident-banner { top: 50%; width: min(92vw, 460px); padding: 10px 18px; border-left: 5px solid #ff8a5c; border-radius: 8px; background: rgba(8, 18, 14, .93); text-align: left; animation: incident-in .16s ease-out; }
 .incident-banner b { font-size: 18px; color: #ffb08a; }
 .incident-banner p { font-size: 15px; line-height: 1.4; }
 .incident-banner small { display: block; color: #dfe8e1; }
 .incident-banner em { font-style: normal; font-weight: 800; color: #ffe27a; }
+/* 배너는 세로 가운데 정렬이 아니라서 transition-in을 쓰면 나타나는 순간 화면 위로 잘린다 */
+@keyframes incident-in { from { opacity: 0; transform: translateX(-50%) scale(.96); } }
 @keyframes hr-in { from { opacity: 0; transform: translateX(-50%) scaleX(.6); } }
 .play-transition { position: absolute; left: 50%; top: 31%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; max-width: min(92vw, 520px); padding: 14px 26px; border: 2px solid var(--amber); border-radius: 12px; background: rgba(8, 18, 14, .9); box-shadow: 0 10px 34px rgba(0, 0, 0, .45); text-align: center; pointer-events: none; animation: transition-in .16s ease-out; }
 .play-transition small { padding: 2px 11px; border-radius: 999px; background: var(--amber); color: #221600; font-size: 13px; font-weight: 900; }
@@ -1089,6 +1091,157 @@ li.fo-row { padding: 4px 0; border-bottom: 1px solid var(--line); }
   .fo-tabs .chip-btn { flex: none; min-height: 44px; padding: 2px 13px; font-size: 14px; white-space: nowrap; }
 }
 
+/* 76-player-profile.css */
+/* 선수 프로필 모달과 진입 버튼. 색은 화면 토큰을 따르므로 밝은 화면·어두운 화면 모두에서 열린다. */
+
+/* 이름을 누르면 프로필이 열린다: 글자색·크기는 그대로 두고 점선 밑줄로만 알린다 */
+.pp-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.pp-link u { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.pp-link:hover u { text-decoration-style: solid; }
+.pp-who { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 44px; }
+.pp-who .fo-name { flex: 1; }
+th > .pp-who { width: 100%; }
+.sq-who { display: flex; align-items: center; gap: 12px; align-self: stretch; min-width: 0; min-height: 42px; margin-block: -5px; } /* 줄 높이 43px을 그대로 채운다 */
+.sq-row { grid-template-columns: 70px minmax(214px, 1.3fr) 52px 52px 108px 76px minmax(120px, 1fr); }
+.sq-row.pit { grid-template-columns: 44px minmax(214px, 1.3fr) 52px 52px 108px 98px 76px minmax(120px, 1fr); }
+[data-testid="fo-retirees"] { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+[data-testid="fo-retirees"] .pp-link { min-height: 44px; min-width: 44px; }
+.fo-news .btn { margin-top: 6px; }
+
+/* 금빛 병역 면제. 프로필·선수 명단·병역 현황·대표팀 명단이 함께 쓴다 */
+.fo-badge.exempt, .badge-gold { border: 1px solid #d99a0b; background: linear-gradient(135deg, #ffe27a, #f5b622); color: #4a2a00; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); font-weight: 800; }
+.fo-badge.exempt { line-height: 1.45; }
+.fo-badge.retired { background: #d5d9de; color: #3f4954; }
+.mil-exempted { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+
+/* ── 모달 ── */
+.dialog.player-profile { display: flex; flex-direction: column; width: min(780px, 100%); max-height: 100%; padding: 0; overflow: hidden; border-top-color: var(--team); }
+.pp-head { flex: none; display: grid; grid-template: "face id ovr shut" auto "face tags tags tags" 1fr / 112px minmax(0, 1fr) auto 44px; gap: 6px 18px; padding: 18px 18px 14px; background: linear-gradient(100deg, color-mix(in srgb, var(--team) 24%, var(--panel)), var(--panel) 62%); }
+.pp-portrait { grid-area: face; }
+.pp-portrait .portrait { width: 100%; height: auto; border-radius: 12px; }
+.pp-id { grid-area: id; display: grid; align-content: start; gap: 2px; min-width: 0; }
+.player-profile .pp-id h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0; font-size: 28px; font-weight: 900; line-height: 1.2; letter-spacing: -.02em; }
+.pp-id h2 small { font: 700 18px var(--num); color: var(--dim); }
+.pp-line { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.pp-line b { font-weight: 800; }
+.pp-team, .pp-cond { font-size: 14.5px; }
+.player-profile .cond { font-weight: 900; }
+.player-profile :is(.cond-up2, .cond-up) { color: var(--green); }
+.player-profile .cond-flat { color: var(--dim); }
+.player-profile :is(.cond-down, .cond-down2) { color: var(--red); }
+.pp-overall { grid-area: ovr; display: grid; justify-items: center; align-content: start; min-width: 72px; line-height: 1.15; }
+.pp-overall b { font: 900 46px/1 var(--num); font-variant-numeric: tabular-nums; }
+.pp-overall b.range { font-size: 28px; line-height: 1.5; }
+.pp-overall em { margin-top: 3px; padding: 1px 10px; border-radius: 5px; background: var(--g); color: var(--gt); font-size: 13px; font-style: normal; font-weight: 800; white-space: nowrap; }
+.btn.pp-close { grid-area: shut; width: 44px; min-width: 44px; height: 44px; padding: 0; font-size: 18px; }
+.pp-tags { grid-area: tags; display: grid; align-content: start; gap: 6px; min-width: 0; }
+.pp-tags:empty { display: none; }
+.pp-traits { display: flex; gap: 5px; min-width: 0; overflow: hidden; }
+.pp-traits .trait { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pp-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.pp-badges .fo-badge { font-size: 12.5px; }
+
+.player-profile .g-S { --g: #f2b01e; --gt: #3a2200; }
+.player-profile .g-A { --g: #1f8f4e; --gt: #fff; }
+.player-profile .g-B { --g: #2f72cf; --gt: #fff; }
+.player-profile .g-C { --g: #8a97a6; --gt: #10161d; }
+.player-profile .g-D { --g: #566270; --gt: #fff; }
+
+.pp-tabs { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); background: var(--panel-2); }
+.pp-tab { min-height: 46px; padding: 4px 6px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--dim); font-weight: 800; white-space: nowrap; }
+.pp-tab[aria-selected="true"] { border-color: var(--amber); background: var(--panel); color: var(--chalk); }
+.pp-tab:focus-visible, .pp-body:focus-visible { outline-offset: -3px; }
+/* 탭을 옮겨도 창 크기가 흔들리지 않게 높이를 고정하고 안에서만 민다 */
+.pp-body { flex: 0 1 380px; min-height: 0; padding: 14px 18px 20px; overflow: hidden auto; overscroll-behavior: contain; }
+.pp-head + .pp-body { flex-basis: auto; border-top: 1px solid var(--line); }
+.pp-body h3 { margin: 16px 0 6px; font-size: 14px; font-weight: 800; color: var(--dim); }
+.pp-body > h3:first-child, .pp-military h3 { margin-top: 0; }
+.pp-note { margin-bottom: 10px; font-size: 13.5px; color: var(--dim); }
+.pp-cells + .pp-note { margin: 6px 0 0; }
+
+.pp-bars { display: grid; gap: 9px; }
+.pp-bar { display: grid; grid-template-columns: 78px 54px 24px minmax(0, 1fr); align-items: center; gap: 0 10px; }
+.pp-bar > b { font: 800 19px/1.2 var(--num); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.pp-bar > em { border-radius: 4px; background: var(--g); color: var(--gt); font-size: 13px; font-style: normal; font-weight: 900; line-height: 22px; text-align: center; }
+.pp-track { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--dim) 20%, transparent); overflow: hidden; }
+.pp-track i { display: block; height: 100%; border-radius: 6px; background: var(--g); }
+.pp-bars.sub { grid-template-columns: 1fr 1fr; gap: 9px 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.pp-bars.sub .pp-bar { grid-template-columns: 48px 44px 22px minmax(0, 1fr); }
+.pp-bars.sub .pp-bar > b { font-size: 15px; }
+.pp-bars.sub .pp-track { height: 8px; }
+.pp-speed { display: flex; align-items: baseline; gap: 6px; margin-top: 12px; }
+.pp-speed span { min-width: 82px; }
+.pp-speed b { font: 900 24px/1.1 var(--num); font-variant-numeric: tabular-nums; }
+
+.pp-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; font-variant-numeric: tabular-nums; }
+.pp-cells div { display: grid; justify-items: center; flex: 1; padding: 5px 4px; background: var(--panel); box-shadow: 1px 1px 0 var(--line); }
+.pp-cells dt { font-size: 12.5px; color: var(--dim); }
+.pp-cells dd { font-size: 16px; font-weight: 700; }
+.pp-cells .main dd { font-weight: 900; font-size: 18px; }
+.pp-years li, .pp-events li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.pp-years li > span:not(.line) { min-width: 74px; font-size: 14px; }
+.pp-years .moved { color: var(--amber); font-weight: 700; } /* 지금과 다른 팀에서 뛴 해 */
+.pp-years .line { font-weight: 700; }
+.player-profile .award-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.pp-deal { display: grid; gap: 0; }
+.pp-deal > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.pp-deal dt { color: var(--dim); }
+.pp-deal dd { font-weight: 800; font-variant-numeric: tabular-nums; }
+.pp-deal small { margin-left: 8px; font-weight: 500; }
+.pp-military { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.pp-military h3 { flex-basis: 100%; margin: 0; }
+.pp-mil-label { font-size: 17px; font-weight: 900; }
+.pp-military.golden { border: 2px solid #e0a010; background: color-mix(in srgb, #ffd34d 20%, var(--panel)); }
+.pp-mil-label.badge-gold { padding: 4px 16px; border-radius: 8px; font-size: 20px; }
+
+.pp-retired { margin: 0 0 14px; padding: 12px 16px; border-radius: 10px; background: var(--panel-2); }
+.pp-retired q { display: block; margin-top: 4px; font-size: 18px; font-weight: 800; quotes: none; }
+.pp-sum { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) {
+  .player-profile-back { padding: 8px 8px var(--badge-room); }
+  .pp-head { grid-template: "face id shut" 44px "face id ovr" 1fr "tags tags tags" auto / 84px minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px; }
+  .btn.pp-close { justify-self: end; }
+  .player-profile .pp-id h2 { font-size: 23px; }
+  .pp-overall { min-width: 62px; }
+  .pp-overall small { display: none; }
+  .pp-overall b { font-size: 34px; }
+  .pp-overall b.range { font-size: 21px; }
+  .pp-overall em { font-size: 12px; padding-inline: 8px; }
+  .pp-body { padding: 12px 12px 18px; }
+  .pp-tab { font-size: 14px; letter-spacing: -.02em; }
+  .pp-bar { grid-template-columns: 66px 52px 24px minmax(0, 1fr); gap: 0 8px; }
+  .pp-bars.sub { gap: 8px 12px; }
+  .pp-bars.sub .pp-bar { grid-template-columns: 42px 40px 20px minmax(0, 1fr); gap: 0 5px; }
+
+  /* 손가락으로 누르는 화면에서는 이름 버튼도 44px. 줄 높이는 위아래 여백을 빌려 그대로 둔다 */
+  .who .pp-link, .intl-squad .pp-link, .award-gg .pp-link, .award-mvp .pp-link, .award-titles .pp-link, .hall-main .pp-link { min-width: 44px; min-height: 44px; }
+  .sq-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .sq-row.pit { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .sq-who { align-self: center; gap: 8px; min-height: 44px; margin-block: -6px; }
+}
+/* 눕힌 휴대폰: 머리는 한 줄, 나머지는 모두 본문에 준다 */
+@media (orientation: landscape) and (max-height: 450px) {
+  .player-profile-back { padding: 4px 8px; }
+  .dialog.player-profile { max-height: calc(100dvh - 8px); border-top-width: 3px; }
+  .pp-head { grid-template: "face id tags ovr shut" auto / 60px auto minmax(0, 1fr) auto 44px; align-items: center; gap: 0 12px; padding: 6px 10px; }
+  .pp-id { grid-template-columns: auto auto; align-items: baseline; justify-content: start; gap: 0 12px; }
+  .player-profile .pp-id h2 { font-size: 20px; white-space: nowrap; }
+  .pp-line, .pp-team, .pp-cond { font-size: 13px; white-space: nowrap; }
+  .pp-tags { gap: 3px; }
+  .pp-badges { flex-wrap: nowrap; overflow: hidden; }
+  .pp-badges .fo-badge { flex: none; font-size: 11.5px; }
+  .pp-overall { grid-template-columns: auto auto; align-items: center; gap: 0 6px; min-width: 0; }
+  .pp-overall small { display: none; }
+  .pp-overall b { font-size: 30px; }
+  .pp-overall b.range { font-size: 20px; }
+  .pp-overall em { margin: 0; }
+  .pp-tab { min-height: 44px; }
+  .pp-body { flex-basis: 290px; padding: 10px 12px 14px; }
+  .pp-bars { grid-template-columns: 1fr 1fr; gap: 9px 22px; }
+}
+
 /* 90-mobile.css */
 @media (max-width: 1180px) {
   .team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1231,8 +1384,15 @@ li.fo-row { padding: 4px 0; border-bottom: 1px solid var(--line); }
   .hr-banner { top: 58px; left: 62%; padding-inline: 26px; }
   .hr-banner b { font-size: 28px; }
   .hr-banner span { font-size: 13px; }
-  .incident-banner { top: 168px; left: 64%; width: 430px; padding: 6px 14px; }
-  .incident-banner p { font-size: 13.5px; }
+  /* 신경전 배너: 점수판 오른쪽과 투구 패널·나가기 버튼 왼쪽 사이의 빈 하늘에만 띄운다 */
+  .incident-banner { --at: 266px; --w: min(400px, 100vw - 524px); top: 6px; left: calc(var(--at) + var(--w) / 2); width: var(--w); padding: 5px 12px; }
+  .incident-banner:not([hidden]) { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 8px; }
+  [data-screen="spectator"] .incident-banner { --at: 312px; --w: min(400px, 100vw - 534px); } /* 관전은 선수 카드가 더 넓다 */
+  .incident-banner b { font-size: 13.5px; }
+  .incident-banner em { grid-area: 1 / 2; font-size: 12px; }
+  .incident-banner p { grid-column: 1 / -1; font-size: 12px; }
+  .incident-banner small { grid-column: 1 / -1; font-size: 11.5px; }
+  .hr-banner:has(+ .incident-banner:not([hidden])) { top: 150px; } /* 홈런 뒤 신경전이면 두 배너가 겹치지 않게 */
   /* 투구 패널은 오른쪽에 붙여 가운데 존을 비워 둔다 */
   .pitch-panel { left: auto; width: 238px; grid-template: "types types" auto "meter meter" auto "pad go" 1fr "pad note" auto / 104px minmax(0, 1fr); gap: 5px 6px; }
   .pitch-types { grid-template-columns: 1fr 1fr; }
@@ -1240,6 +1400,17 @@ li.fo-row { padding: 4px 0; border-bottom: 1px solid var(--line); }
   .zone-pad { width: 104px; height: 116px; }
   .release { padding-inline: 6px; }
   .pitch-panel[data-mode] .hint { position: static; grid-area: note; height: 54px; }
+}
+@media (orientation: landscape) and (min-width: 861px) and (max-width: 940px) and (max-height: 520px) {
+  .incident-banner { --at: 328px; --w: min(400px, 100vw - 586px); }
+  [data-screen="spectator"] .incident-banner { --at: 364px; --w: min(400px, 100vw - 614px); }
+}
+/* 폭이 더 좁은 눕힌 휴대폰은 점수판 옆이 모자라 선수 카드 오른쪽에 둔다 */
+@media (orientation: landscape) and (max-width: 739px) and (max-height: 520px) {
+  .incident-banner { --at: 222px; --w: min(310px, 100vw - 474px); top: 80px; }
+  [data-screen="arcade-batting"] .incident-banner { --w: min(310px, 100vw - 320px); }
+  [data-screen="spectator"] .incident-banner { --at: 312px; --w: min(310px, 100vw - 320px); }
+  .hr-banner:has(+ .incident-banner:not([hidden])) { top: 58px; }
 }
 @media (max-height: 830px) and (min-width: 861px) {
   .lineup .tip { font-size: 12px; margin-bottom: 4px; white-space: nowrap; }
@@ -6007,6 +6178,15 @@ const LINES = {
   },
 };
 
+// 다음 날 스포츠 신문의 가십 한 줄. 별도 난수라 경기 결과와 기존 문구는 그대로다.
+const GOSSIP = {
+  warning: ['경기 뒤 상대 더그아웃에 커피 스무 잔 돌렸다', '"눈싸움은 특기가 아니다" 측근이 전한 속마음', '버스에서 내내 조용히 음악만… 노래는 발라드', '경고 한 장에 저녁 메뉴까지 바꿨다', '상대 선수와 같은 미용실 단골로 밝혀져'],
+  brawl: ['벤치클리어링 뒤 상대 주장과 국밥집서 목격', '몰려나온 틈에 모자 바꿔 써… 아직 못 찾아', '화해의 악수만 세 번, 사진은 전부 눈 감아', '숙소 복도서 사과 연습하는 소리 들렸다', '"뛰어나온 거리로 치면 오늘 내가 1등" 농담 화제'],
+};
+function gossipLine(kind, name, ...seed) {
+  return `📰 [단독] ${name}, ${new Rng(mixSeed('v071:gossip', ...seed)).pick(GOSSIP[kind])}`;
+}
+
 const fillText = (text, a, b) => text
   .replace('{a와}', josa(a, '과', '와')).replace('{a가}', josa(a, '이', '가')).replace('{a의}', `${a}의`).replace('{b가}', josa(b, '이', '가'));
 
@@ -6082,12 +6262,14 @@ function logIncident(data, game) {
   shift(data, x.opponent, up);
   if (data.world && [x.teamId, x.opponent].includes(data.userTeam)) {
     addNews(data, 'incident', `😤 ${INCIDENT_NAME[x.kind]} · ${x.text}${x.eject ? ` (${x.eject.name} 퇴장)` : ''}`, x.quote);
+    addNews(data, 'incident', gossipLine(x.kind, x.name, game.state.seed, data.year, data.day, x.playerId));
   }
   return row;
 }
 
 __exports.INCIDENT_NAME = INCIDENT_NAME;
 __exports.isIncident = isIncident;
+__exports.gossipLine = gossipLine;
 __exports.forceIncident = forceIncident;
 __exports.forcedIncident = forcedIncident;
 __exports.incidentChance = incidentChance;
@@ -7662,7 +7844,8 @@ function recruitHof(season, list, hallId) {
   const slotId = pickSlot(season.ctx.rosters, data.userTeam, e, data.recruits.map((r) => r.slotId));
   if (!slotId) return fail(`${e.kind === 'pitcher' ? '투수' : POS_NAME[e.pos]} 자리가 이미 명예의 전당 선수로 찼습니다`);
   // 자리를 내준 선수의 기록은 따로 보관하고, 새 선수는 0부터 시작한다.
-  const replaced = { name: season.ctx.players[slotId].name, stats: data.stats[slotId] ?? null };
+  const replaced = { name: season.ctx.players[slotId].name, stats: data.stats[slotId] ?? null, ...(data.playerHistory?.[slotId] ? { history: data.playerHistory[slotId] } : {}) };
+  if (replaced.history) delete data.playerHistory[slotId]; // 앞 주인의 통산이 새 선수 것으로 보이지 않게
   for (const k of ['stats', 'rest', 'growth']) delete data[k][slotId];
   const duty = BALANCE.myPlayer.styles[e.style]?.duty;
   data.recruits.push({
@@ -9196,7 +9379,8 @@ __define('core/offseason.js', function (__exports, __require) {
 // 스토브리그: 시즌 마감 → FA·외국인·드래프트 → 나이·은퇴·계약 정리 → 다음 시즌.
 const { BALANCE } = __require('core/balance.js');
 const { Rng, clamp, mixSeed } = __require('core/rng.js');
-const { batterLine, pitcherLine } = __require('core/awards.js');
+const { awardsOfPlayer, batterLine, pitcherLine, teamIdOf } = __require('core/awards.js');
+const { BAT_KEYS, PIT_KEYS, addLine, emptyLine } = __require('core/stats.js');
 const { capInfo, chargeTax, paySalaries } = __require('core/frontOffice.js');
 const { autoEnlist, discharge, markTargets } = __require('core/military.js');
 const { closePostings, makePostings, overseasLine, runInternational } = __require('core/international.js');
@@ -9286,6 +9470,48 @@ function developLeague(world, me, year) {
 
 const farewell = ['후배들 보면 아직도 공이 잡고 싶어요', '이 유니폼을 입고 뛴 날들이 전부 행복했습니다', '이제는 관중석에서 가장 크게 응원하겠습니다'];
 
+// ── 통산 기록 ──
+const HISTORY_SEASONS = 10;
+
+// 이번 시즌을 뛴 팀. FA·트레이드로 팀이 바뀌기 전에 적어 둔다.
+function seasonTeams(data, world) {
+  return Object.fromEntries(Object.keys(data.stats).filter((id) => world.players[id]).map((id) => [id, teamIdOf(world.players[id]) ?? null]));
+}
+
+// 한 시즌을 선수별 통산에 접은 새 목록을 돌려준다(원본은 그대로). 같은 해는 두 번 접지 않는다.
+// entry: { year, stats, ids?, teamIdOf(id), awardsOf(id) → 이름[], intlOf(id) → { year, result, award } | null }
+function foldSeason(history, { year, stats, ids = [], teamIdOf: teamOf = () => null, awardsOf = () => [], intlOf = () => null }) {
+  const out = { ...(history ?? {}) };
+  for (const id of new Set([...Object.keys(stats), ...ids])) {
+    const line = stats[id] ?? {};
+    const names = awardsOf(id) ?? [];
+    const cup = intlOf(id);
+    const played = Boolean(line.b?.g || line.p?.g);
+    const old = Object.hasOwn(out, id) ? out[id] : null;
+    if ((!played && !names.length && !cup) || old?.last >= year) continue;
+    const seasons = old?.seasons ?? [];
+    out[id] = {
+      b: addLine({ ...emptyLine(BAT_KEYS), ...old?.b }, line.b ?? {}, BAT_KEYS), p: addLine({ ...emptyLine(PIT_KEYS), ...old?.p }, line.p ?? {}, PIT_KEYS),
+      count: (old?.count ?? seasons.length) + (played ? 1 : 0), last: year,
+      seasons: played ? [...seasons, { year, teamId: teamOf(id) ?? null, ...(line.b?.g ? { b: { ...line.b } } : {}), ...(line.p?.g ? { p: { ...line.p } } : {}) }].slice(-HISTORY_SEASONS) : seasons,
+      awards: names.length ? [...(old?.awards ?? []), { year, names: [...names] }] : old?.awards ?? [],
+      intl: cup ? [...(old?.intl ?? []), { year: cup.year, result: cup.result, award: cup.award ?? null }] : old?.intl ?? [],
+    };
+  }
+  return out;
+}
+
+function foldYear(data, world) {
+  const cup = data.international;
+  const squad = new Map((cup?.squad ?? []).map((p) => [p.id, p]));
+  return foldSeason(data.playerHistory, {
+    year: data.year, stats: data.stats, ids: [...squad.keys()],
+    teamIdOf: (id) => data.offseason?.teams?.[id] ?? (world.players[id] && teamIdOf(world.players[id])) ?? data.overseas.findLast((x) => x.playerId === id)?.teamId ?? null,
+    awardsOf: (id) => awardsOfPlayer(data.awards, id),
+    intlOf: (id) => (squad.has(id) ? { year: cup.year, result: cup.result, award: squad.get(id).award } : null),
+  });
+}
+
 // ── 스토브리그 시작 ──
 function startOffseason(season) {
   if (!season?.data.world) return fail('구단 시즌에서만 할 수 있습니다');
@@ -9294,7 +9520,7 @@ function startOffseason(season) {
   const { data, world, me, who } = openDeal(season);
   const order = reverseOrder(season);
   const rng = new Rng(mixSeed(data.seed, 'v06:fill', data.year));
-  Object.assign(data, { phase: 'offseason', injuries: {}, current: null, scoutPool: [], retirees: [], offseason: { startedYear: data.year, salaryPaid: paySalaries(data, capInfo(season).payroll) } });
+  Object.assign(data, { phase: 'offseason', injuries: {}, current: null, scoutPool: [], retirees: [], offseason: { startedYear: data.year, salaryPaid: paySalaries(data, capInfo(season).payroll), teams: seasonTeams(data, world) } });
   addNews(data, 'season', `🔥 ${data.year}시즌 종료 — 스토브리그가 열렸습니다`);
   if (data.club.budget < 0) addNews(data, 'cap', `💸 연봉 정산 뒤 예산 적자 ${formatWon(-data.club.budget)} — 이적료나 다음 시즌 수입으로 메워야 합니다`);
 
@@ -9365,6 +9591,7 @@ function nextSeason(season) {
   const { data, world, me, who: now } = openDeal(season);
   const { year } = data;
   const row = historyRow(season);
+  const playerHistory = foldYear(data, world); // 은퇴·이적으로 선수가 지워지기 전에 접는다
   const order = reverseOrder(season);
   const rng = new Rng(mixSeed(data.seed, 'v06:refill', year));
   if (data.draft && !data.draft.done) runDraft(data, world, season.ctx.teams, { all: true });
@@ -9432,7 +9659,7 @@ function nextSeason(season) {
   const next = year + 1;
   world.year = next;
   Object.assign(data, {
-    year: next, seed: mixSeed(data.seed, 'v06:year', next), day: 0, results: {}, stats: {}, rest: {}, growth: {}, setup: { lineup: null, starter: null }, current: null, postseason: null, awards: null,
+    playerHistory, year: next, seed: mixSeed(data.seed, 'v06:year', next), day: 0, results: {}, stats: {}, rest: {}, growth: {}, setup: { lineup: null, starter: null }, current: null, postseason: null, awards: null,
     training: { ...data.training, gauge: 0 }, trainingLog: [], injuries: {}, scoutPool: [], draft: null, retirees: [], offseason: null, phase: 'season', farmLog: [], incentiveLog: [], dp: 0,
     history: [...data.history, row].slice(-G.historyMax), recruits: data.recruits.filter((r) => who(r.slotId)?.teamId === me),
   });
@@ -9447,8 +9674,169 @@ __exports.retireChance = retireChance;
 __exports.willRetire = willRetire;
 __exports.agePlayer = agePlayer;
 __exports.developLeague = developLeague;
+__exports.HISTORY_SEASONS = HISTORY_SEASONS;
+__exports.foldSeason = foldSeason;
 __exports.startOffseason = startOffseason;
 __exports.nextSeason = nextSeason;
+});
+
+__define('core/playerProfile.js', function (__exports, __require) {
+"use strict";
+// 선수 프로필 모델. 등급·병역 라벨·연도별 기록 문구는 여기서만 만들고, 화면은 받은 값을 그리기만 한다.
+const { BALANCE } = __require('core/balance.js');
+const { clamp } = __require('core/rng.js');
+const { awardsOfPlayer, batterLine, pitcherLine } = __require('core/awards.js');
+const { DUTY_NAME, defaultMilitary, isServing } = __require('core/duty.js');
+const { INCENTIVES } = __require('core/frontOffice.js');
+const { INTL_RESULT } = __require('core/international.js');
+const { daysLeft } = __require('core/farm.js');
+const { BAT_KEYS, PIT_KEYS, addLine, battingRates, emptyLine, pitchingRates, rate3 } = __require('core/stats.js');
+const { POS_NAME, overall } = __require('core/roster.js');
+const { TRAITS, traitsOf } = __require('core/traits.js');
+const { isFarm } = __require('core/world.js');
+
+const GRADES = [['S', 80], ['A', 70], ['B', 60], ['C', 50]];
+const BAT_ATTRS = [['contact', '컨택트'], ['power', '파워'], ['eye', '선구안'], ['speed', '주력'], ['glove', '수비']];
+const BAT_EXTRA = [['range', '레인지'], ['arm', '송구']];
+const PIT_ATTRS = [['stuff', '구위'], ['control', '제구'], ['stamina', '스태미나']];
+const ROLE_NAME = { SP: '선발', RP: '불펜' };
+const HAND = { R: '우', L: '좌', S: '양' };
+const SEASON_ROWS = 6;
+const DEFAULT_QUOTE = '함께해 주신 모든 분께 고맙습니다';
+
+const own = (o, k) => (o && typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : null);
+const byYear = (a, b) => b.year - a.year;
+
+function gradeOf(v) { return GRADES.find(([, min]) => v >= min)?.[0] ?? 'D'; }
+
+const pctOf = (v) => Math.round(clamp(((v - 20) / 70) * 100, 4, 100));
+const rated = (key, label, value) => ({ key, label, value, grade: gradeOf(value), pct: pctOf(value) });
+const pitchesOf = (pitches) => Object.entries(pitches ?? {}).filter(([k]) => BALANCE.pitchTypes[k])
+  .map(([key, value]) => ({ key, name: BALANCE.pitchTypes[key].name, value, grade: gradeOf(value), pct: pctOf(value) })).sort((a, b) => b.value - a.value);
+
+function militaryOf(p) {
+  // 병역 칸 자체가 없는 시즌(나만의 선수)은 처음 만든 선수와 같은 기준으로 본다.
+  const m = p.military === undefined ? defaultMilitary(p) : p.military;
+  const row = (status, label, detail = '', more = {}) => ({ status, kind: m?.kind ?? null, year: m?.year ?? m?.until ?? null, label, detail, golden: false, ...more });
+  switch (m?.status) {
+    case 'exempt': return row('exempt', '병역 면제', `${m.year ? `${m.year} ` : ''}국제대회 메달`, { golden: true });
+    case 'serving': return row('serving', m.kind === 'sangmu' ? '상무 복무 중' : '현역 복무 중', `${m.until}시즌 복귀`);
+    case 'done': return row('done', DUTY_NAME[m.kind] ? `군필 · ${DUTY_NAME[m.kind]}` : '군필');
+    case 'pending': return row('pending', '입대 대상', '다음 스토브리그에 상무·현역을 정합니다');
+    default: return p.foreign ? row('none', '해당 없음', '외국인 선수') : row('none', '아직 어림', '병역 의무 연령 전');
+  }
+}
+
+// 연도별 한 줄. 불펜은 승수보다 세이브·홀드가 그 해를 더 잘 말해 준다.
+function yearLine({ b, p }) {
+  if (p?.g) {
+    const relief = [p.sv && `${p.sv}세이브`, p.hld && `${p.hld}홀드`].filter(Boolean);
+    return [`ERA ${pitchingRates(p).era.toFixed(2)}`, ...(relief.length > 0 && p.gs === 0 ? relief : [`${p.w}승`]), `${p.k}K`].join(' · ');
+  }
+  return b?.g ? `타율 ${rate3(battingRates(b).avg)} · ${b.hr}홈런 · ${b.rbi}타점` : '기록 없음';
+}
+
+const historyOf = (data, id) => own(data.playerHistory, id);
+
+const fullLine = (line, keys) => addLine(emptyLine(keys), line ?? {}, keys);
+function careerOf(h) {
+  if (!h?.seasons?.length) return null;
+  return { seasons: h.count ?? h.seasons.length, b: fullLine(h.b, BAT_KEYS), p: fullLine(h.p, PIT_KEYS) };
+}
+
+function awardRows(data, id) {
+  const now = awardsOfPlayer(data.awards, id);
+  const past = historyOf(data, id)?.awards ?? [];
+  return [...(now.length ? [{ year: data.year, names: now }] : []), ...past.filter((x) => !now.length || x.year !== data.year)].sort(byYear);
+}
+
+function intlRows(data, id) {
+  const cup = data.international;
+  const me = cup?.squad.find((x) => x.id === id);
+  const past = (historyOf(data, id)?.intl ?? []).filter((x) => !me || x.year !== cup.year); // 지난 스토브리그의 대회는 누적에도 이미 있다
+  return [...(me ? [{ year: cup.year, result: cup.result, award: me.award ?? null }] : []), ...past]
+    .map((x) => ({ year: x.year, resultText: INTL_RESULT[x.result] ?? '출전', award: x.award ?? null })).sort(byYear);
+}
+
+function overseasRows(data, id) {
+  const out = new Map();
+  for (const x of data.overseas ?? []) if (x.playerId === id) out.set(x.year, { year: x.year, league: x.league });
+  for (const x of data.postings ?? []) if (x.id === id && x.status === 'accepted') out.set(x.year, { year: x.year, league: x.league });
+  return [...out.values()].sort(byYear);
+}
+
+// 스카우트 추정치만 공개된 선수(외국인 명단·드래프트 대기). 정확한 능력치를 보여 주면 스카우트가 의미를 잃는다.
+function scoutingOf(data, p) {
+  if (p.report && data.scoutPool?.includes(p.id)) return { grade: p.report.grade, range: [...p.report.range], note: p.report.note };
+  if (p.scout && data.draft?.available.includes(p.id)) return { grade: p.scout.grade, range: [...p.scout.estimate], note: '신인 스카우트 추정' };
+  return null;
+}
+
+function profileOf(season, ref) {
+  const id = ref && typeof ref === 'object' ? ref.id : ref;
+  const { data, ctx } = season ?? {};
+  // 명단에는 월드가 먼저지만, 성장·컨디션까지 붙은 지금 값은 ctx에 있다.
+  const p = own(ctx?.players, id) ?? own(data?.world?.players, id);
+  if (!p) return null;
+  const { world } = data;
+  const team = own(ctx.teams, p.teamId);
+  const pitcher = Boolean(p.role);
+  const value = overall(p);
+  const stats = own(data.stats, id);
+  const slot = pitcher ? p.armSlot ?? 'over' : null;
+  const attrs = (list) => list.map(([k, label]) => rated(k, label, p[k]));
+  const h = historyOf(data, id);
+  const left = daysLeft(data, id);
+  const roleName = ROLE_NAME[p.role] ?? POS_NAME[p.pos];
+  return {
+    id, name: p.name, number: p.number ?? null, age: p.age,
+    teamId: team ? p.teamId : null, teamName: team?.name ?? '무소속', teamShort: team?.short ?? '무소속', faFrom: own(ctx.teams, p.faFrom)?.short ?? null,
+    pos: p.pos, posName: POS_NAME[p.pos], role: p.role ?? null, roleName, isPitcher: pitcher,
+    throws: p.throws, bats: p.bats, handLabel: `${HAND[p.throws] ?? '우'}투${HAND[p.bats] ?? '우'}타`,
+    armSlot: slot, armSlotName: slot && BALANCE.armSlot[slot].name,
+    overall: value, potential: p.potential ?? null, grade: gradeOf(value), scouting: scoutingOf(data, p),
+    cond: p.dayCond ?? 0, form: p.yearForm ?? 0,
+    traits: traitsOf(p).map((t) => ({ name: TRAITS[t].name, desc: TRAITS[t].note })),
+    salary: p.salary ?? null, years: p.years ?? null, demand: team ? null : p.demand ?? null, incentiveName: INCENTIVES[p.incentive ?? 'none']?.name ?? '없음', signed: p.signed ?? null, serviceYears: p.serviceYears ?? null,
+    rookie: Boolean(p.rookie), foreign: Boolean(p.foreign), retiring: (data.retirees ?? []).some((r) => r.id === id), injured: left > 0, daysLeft: left,
+    unit: !team || isServing(p) ? null : world && isFarm(world, p) ? 'farm' : 'first', mine: Boolean(world && team && p.teamId === data.userTeam), tracked: Boolean(world),
+    attrs: attrs(pitcher ? PIT_ATTRS : BAT_ATTRS), extra: pitcher ? [] : attrs(BAT_EXTRA),
+    pitches: pitcher ? pitchesOf(p.pitches) : [], speed: pitcher ? p.speed : null,
+    seasonLine: stats ? { ...(stats.b ? { b: { ...stats.b } } : {}), ...(stats.p ? { p: { ...stats.p } } : {}) } : null,
+    career: careerOf(h),
+    seasons: (h?.seasons ?? []).map((x) => ({ year: x.year, teamId: x.teamId ?? null, teamShort: own(ctx.teams, x.teamId)?.short ?? '무소속', role: x.p?.g ? '투수' : '타자', line: yearLine(x) })).sort(byYear).slice(0, SEASON_ROWS),
+    awards: awardRows(data, id), intl: intlRows(data, id), overseas: overseasRows(data, id), military: militaryOf(p),
+  };
+}
+
+// 스토브리그 은퇴자의 헌정 모델. 인터뷰는 이미 나온 은퇴 소식을 다시 쓴다.
+function retireeOf(season, id) {
+  const { data, ctx } = season ?? {};
+  const r = data?.retirees?.find((x) => x.id === id);
+  if (!r) return null;
+  const news = data.news.findLast((n) => n.kind === 'retire' && n.year === data.year && n.text.startsWith(`👋 ${r.name}(`));
+  const p = own(ctx.players, id) ?? r;
+  return {
+    id, name: r.name, age: r.age, teamId: r.teamId, teamName: ctx.teams[r.teamId].name, roleName: ROLE_NAME[p.role] ?? POS_NAME[r.pos], serviceYears: r.serviceYears, line: r.line,
+    quote: news?.quote ?? `"${DEFAULT_QUOTE}" — ${r.name}`, awards: awardRows(data, id), career: careerOf(historyOf(data, id)),
+  };
+}
+
+// 명예의 전당 항목(나만의 선수) 요약
+function hallProfileOf(e, teams) {
+  const pitcher = e.kind === 'pitcher';
+  const team = own(teams, e.teamId);
+  return {
+    id: e.hallId, name: e.name, teamId: team ? e.teamId : null, teamName: e.teamName ?? team?.name ?? '무소속', isPitcher: pitcher, roleName: pitcher ? ROLE_NAME[e.role] ?? '선발' : POS_NAME[e.pos],
+    styleName: BALANCE.myPlayer.styles[e.style]?.name ?? '자유형', years: e.years, line: e.title || (pitcher ? pitcherLine(e.line) : batterLine(e.line)),
+    attrs: (pitcher ? PIT_ATTRS : BAT_ATTRS).map(([k, label]) => rated(k, label, e.attrs[k])), awards: [...e.awards],
+  };
+}
+
+__exports.gradeOf = gradeOf;
+__exports.profileOf = profileOf;
+__exports.retireeOf = retireeOf;
+__exports.hallProfileOf = hallProfileOf;
 });
 
 __define('core/portrait.js', function (__exports, __require) {
@@ -9475,7 +9863,7 @@ function portraitFeatures(id, player = {}) {
   return {
     skin: rng.pick(SKINS), hair: rng.pick(HAIRS), hairColor: rng.pick(HAIR_COLORS), cap: rng.pick(CAPS), glasses: rng.chance(0.2), beard: rng.chance(0.24), brows: rng.pick(BROWS),
     number: 1 + rng.int(99), nose: rng.int(NOSES.length), ears: rng.int(EARS.length), font: rng.int(FONTS.length), width: 9.4 + rng.int(4) * 0.5, eyeGap: 3.9 + rng.int(3) * 0.35,
-    teamId: player?.teamId ?? null,
+    teamId: player?.teamId ?? null, age: Number.isFinite(player?.age) ? player.age : null,
   };
 }
 
@@ -9528,6 +9916,20 @@ function mood(tier, f) {
   return `<g data-part="mood">${line(brow(l, 1) + brow(r, -1), f.hairColor, f.brows === 'thick' ? 1.7 : 1.1)}${eyes}${mouth}${extra}</g>`;
 }
 
+// 노장의 얼굴: 33세부터 눈가·입가 주름, 36세부터 관자놀이(와 수염)에 새치. 작은 그림에서는 뭉개져서 큰 초상화에만 그린다.
+const AGE = { wrinkle: 33, gray: 36, minSize: 64 };
+const BEARD = 'M16 27.5q1.5 7.5 8 7.5t8-7.5q-1.5 1.2-3.2 1-4.8-1.2-9.6 0-1.7.2-3.2-1z';
+function ageMarks(f, size) {
+  if (!(f.age >= AGE.wrinkle) || size < AGE.minSize) return '';
+  const l = (24 - f.eyeGap - 2.1).toFixed(2);
+  const r = (24 + f.eyeGap + 2.1).toFixed(2);
+  const folds = path(`M20.4 27.4q-1.5 1.3-1.5 3.2M27.6 27.4q1.5 1.3 1.5 3.2M${l} 22.4l-1.5-.8M${l} 23.5l-1.6.3M${r} 22.4l1.5-.8M${r} 23.5l1.6.3`, 'none', ' stroke="#6f3f24" stroke-width=".7" stroke-linecap="round" opacity=".7"');
+  if (f.age < AGE.gray) return `<g data-part="age">${folds}</g>`;
+  const x = f.width - 0.5;
+  const temple = (s) => `M${(24 + s * x).toFixed(2)} 18.4q${(s * 0.5).toFixed(2)} 1.8 ${(s * 0.2).toFixed(2)} 4M${(24 + s * (x - 1)).toFixed(2)} 18.2l${(s * 0.3).toFixed(2)} 2.6`;
+  return `<g data-part="age">${folds}${line(temple(-1) + temple(1), '#d9dde0', 0.9)}${f.beard ? path(BEARD, '#d9dde0', ' opacity=".5"') : ''}</g>`;
+}
+
 const attr = (v) => String(v).replace(/[&"<>]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // team: 구단 색을 바꿔 쓸 때(로스터 JSON) 넘긴다. dayCond가 있으면 그 값이 우선이다.
@@ -9542,12 +9944,13 @@ function portraitSvg(player, { cond = 0, size = 32, team } = {}) {
     path('M4 48c.5-8 6-11.5 13.5-12.5h13C38 36.5 43.5 40 44 48z', color),
     path('M20 29h8v7.5l-4 4-4-4z', f.skin),
     line('M17.5 36l6.5 6 6.5-6', accent, 1.6),
-    `<text x="35.5" y="46.3" font-size="6.5" font-weight="800" font-family="${FONTS[f.font]}" text-anchor="middle" fill="${accent}">${f.number}</text>`,
+    `<text x="35.5" y="46.3" font-size="6.5" font-weight="800" font-family="${FONTS[f.font]}" text-anchor="middle" fill="${accent}">${size >= AGE.minSize && Number.isInteger(player.number) ? player.number : f.number}</text>`,
     `<ellipse cx="${(24 - side).toFixed(1)}" cy="24" rx="1.7" ry="${ear}" fill="${f.skin}"/><ellipse cx="${(24 + side).toFixed(1)}" cy="24" rx="1.7" ry="${ear}" fill="${f.skin}"/>`,
     `<ellipse cx="24" cy="23" rx="${f.width}" ry="11.8" fill="${f.skin}"/>`,
-    f.beard ? path('M16 27.5q1.5 7.5 8 7.5t8-7.5q-1.5 1.2-3.2 1-4.8-1.2-9.6 0-1.7.2-3.2-1z', f.hairColor, ' opacity=".5"') : '',
+    f.beard ? path(BEARD, f.hairColor, ' opacity=".5"') : '',
     headwear(f, color, accent),
     line(NOSES[f.nose], '#8a5636', 0.9),
+    ageMarks(f, size),
     mood(tier, f),
     f.glasses ? `<path d="M${(24 - f.eyeGap - 2.7).toFixed(2)} 21h5.4v4h-5.4zM${(24 + f.eyeGap - 2.7).toFixed(2)} 21h5.4v4h-5.4z" fill="#fff" fill-opacity=".25" stroke="#30343a" stroke-width=".9"/>` : '',
   ].join('');
@@ -13404,6 +13807,241 @@ function createDerby(app) {
 __exports.createDerby = createDerby;
 });
 
+__define('ui/playerProfile.js', function (__exports, __require) {
+"use strict";
+// 선수 프로필 모달. 값과 라벨은 core/playerProfile.js가 만들고, 여기서는 그리기와 열고 닫기만 한다.
+const { hallProfileOf, profileOf, retireeOf } = __require('core/playerProfile.js');
+const { awardBadge } = __require('core/awards.js');
+const { formatWon } = __require('core/club.js');
+const { battingRates, ipText, pitchingRates, rate3 } = __require('core/stats.js');
+const { button, fill, h } = __require('ui/dom.js');
+const { condTag } = __require('ui/fans.js');
+const { portrait } = __require('ui/portrait.js');
+
+const TABS = [['ability', '능력치'], ['stats', '기록'], ['contract', '계약·병역'], ['history', '이력']];
+// 스카우트 추정만 공개된 선수는 수치 대신 등급 구간만 보여 준다
+const BAND = { S: ['80+', 92], A: ['70대', 78], B: ['60대', 64], C: ['50대', 50], D: ['~49', 28] };
+const signed = (v) => `${v > 0 ? '+' : ''}${v}`;
+const man = (v) => `${v.toLocaleString('en-US')}만 원`;
+
+// 누르면 프로필이 열리는 이름(또는 초상화+이름) 버튼
+function profileLink(app, id, testid, opts, ...kids) {
+  return h('button', { type: 'button', class: `pp-link ${opts.class ?? ''}`, testid, title: '선수 프로필 보기', onclick: (e) => {
+    e.stopPropagation();
+    if (opts.open) opts.open();
+    else app.profile.open(id, opts);
+  } }, kids);
+}
+
+// 병역 면제는 어느 화면에서나 같은 금빛 배지로 보인다
+function exemptBadge(testid) { return h('em', { class: 'fo-badge exempt', testid }, '병역 면제'); }
+
+const chips = (names) => names.map((n) => h('em', { class: 'award' }, awardBadge(n)));
+const none = (text) => h('p', { class: 'dim' }, text);
+const cells = (rows) => h('dl', { class: 'pp-cells' }, rows.map(([k, v, main]) => h('div', { class: main ? 'main' : '' }, h('dt', {}, k), h('dd', {}, String(v)))));
+
+function batCells(b) {
+  const r = battingRates(b);
+  return cells([['타율', rate3(r.avg), true], ['출루', rate3(r.obp), true], ['장타', rate3(r.slg), true], ['OPS', rate3(r.ops), true], ['경기', b.g], ['타석', b.pa], ['타수', b.ab], ['안타', b.h], ['2루타', b.d2], ['3루타', b.d3],
+    ['홈런', b.hr], ['득점', b.r], ['타점', b.rbi], ['볼넷', b.bb], ['삼진', b.k], ['도루', b.sb]]);
+}
+
+function pitCells(p) {
+  const r = pitchingRates(p);
+  const era = p.outs || !p.er ? r.era.toFixed(2) : '∞';
+  return cells([['ERA', era, true], ['WHIP', p.outs || !(p.h + p.bb) ? r.whip.toFixed(2) : '∞', true], ['이닝', ipText(p.outs) || '0', true], ['경기', p.g], ['선발', p.gs], ['승', p.w], ['패', p.l], ['세이브', p.sv], ['홀드', p.hld ?? 0], ['탈삼진', p.k], ['볼넷', p.bb], ['피홈런', p.hr]]);
+}
+
+function lineCells(m, line) {
+  const own = m.isPitcher ? line?.p : line?.b;
+  return own?.g ? (m.isPitcher ? pitCells : batCells)(own) : null;
+}
+
+function bar(testid, x, scouting) {
+  const [text, pct] = scouting ? BAND[x.grade] : [String(x.value), x.pct];
+  return h('li', { class: `pp-bar g-${x.grade}`, testid }, h('span', {}, x.label ?? x.name), h('b', {}, text), h('em', {}, x.grade), h('i', { class: 'pp-track', 'aria-hidden': 'true' }, h('i', { style: { width: `${pct}%` } })));
+}
+
+const VIEW = {
+  ability(m) {
+    const s = m.scouting;
+    return [
+      s && h('p', { class: 'pp-note' }, `스카우트 추정입니다. 정확한 수치는 계약하거나 지명한 뒤에 알 수 있습니다. (${s.note})`),
+      h('ul', { class: 'pp-bars' }, m.attrs.map((x) => bar(`pp-bar-${x.key}`, x, s))),
+      m.extra.length > 0 && h('ul', { class: 'pp-bars sub' }, m.extra.map((x) => bar(`pp-bar-${x.key}`, x, s))),
+      m.speed !== null && h('p', { class: 'pp-speed', testid: 'pp-speed' }, h('span', {}, '구속'), h('b', {}, s ? `${Math.floor(m.speed / 5) * 5}~${Math.floor(m.speed / 5) * 5 + 5}` : m.speed.toFixed(1)), ' km/h'),
+      m.pitches.length > 0 && [h('h3', {}, '보유 구종'), h('ul', { class: 'pp-bars' }, m.pitches.map((x) => bar(`pp-pitch-${x.key}`, x, s)))],
+    ];
+  },
+  stats(m) {
+    const c = m.career;
+    return [
+      h('h3', {}, '올 시즌'),
+      h('div', { testid: 'pp-season-line' }, lineCells(m, m.seasonLine) ?? none('아직 이번 시즌 기록이 없습니다')),
+      h('h3', {}, '통산', c && h('small', {}, ` 지난 시즌까지 ${c.seasons}시즌`)),
+      c ? h('div', { testid: 'pp-career-line' }, lineCells(m, c) ?? none('통산 기록이 없습니다'), m.serviceYears > c.seasons && h('p', { class: 'pp-note' }, '기록을 쌓기 시작한 시즌부터의 합계입니다. 그전 시즌은 남아 있지 않습니다.'))
+        : h('p', { class: 'dim', testid: 'pp-career-note' }, m.tracked ? '통산 기록은 이번 시즌이 끝난 뒤부터 쌓입니다' : '통산 기록은 나만의 구단 시즌에서만 쌓입니다'),
+      m.seasons.length > 0 && [h('h3', {}, '연도별'), h('ul', { class: 'pp-years' }, m.seasons.map((x) => h('li', { testid: `pp-season-row-${x.year}` }, h('b', {}, String(x.year)), h('span', { class: x.teamId === m.teamId ? '' : 'moved' }, x.teamShort), h('span', { class: 'line' }, x.line))))],
+    ];
+  },
+  contract(m) {
+    const pay = m.demand?.salary ?? m.salary;
+    const years = m.demand?.years ?? m.years;
+    const M = m.military;
+    const row = (label, testid, ...body) => h('div', {}, h('dt', {}, label), h('dd', { testid }, body));
+    return [
+      h('dl', { class: 'pp-deal' },
+        row('소속', null, m.teamName, !m.teamId && m.faFrom && h('small', {}, `전 소속 ${m.faFrom}`), m.unit === 'farm' && h('small', {}, '2군')),
+        row(m.demand ? '요구 연봉' : '연봉', 'pp-salary', pay === null ? '—' : [formatWon(pay), pay >= 10000 && h('small', {}, man(pay))]),
+        row(m.demand ? '요구 기간' : '계약', 'pp-years', years === null ? '—' : `${years}년`, m.signed && h('small', {}, `${m.signed}년 재계약`)),
+        row('성과 옵션', 'pp-incentive', m.incentiveName),
+        row('서비스 연수', 'pp-service', m.serviceYears === null ? '—' : `${m.serviceYears}시즌`)),
+      h('section', { class: `pp-military${M.golden ? ' golden' : ''}`, testid: 'pp-military' }, h('h3', {}, '병역'),
+        h('b', { class: `pp-mil-label${M.golden ? ' badge-gold' : ''}`, testid: 'pp-military-badge' }, M.label), M.detail && h('span', {}, M.detail)),
+    ];
+  },
+  history(m) {
+    return [
+      m.retiring && h('p', { class: 'pp-retired', testid: 'pp-retired' }, '이번 시즌을 끝으로 유니폼을 벗습니다.'),
+      h('h3', {}, '수상·타이틀'),
+      h('div', { testid: 'pp-awards' }, m.awards.length ? h('ul', { class: 'pp-events' }, m.awards.map((x) => h('li', {}, h('b', {}, String(x.year)), h('span', { class: 'award-chips' }, chips(x.names))))) : none('아직 수상이 없습니다')),
+      h('h3', {}, '국제대회'),
+      h('div', { testid: 'pp-intl' }, m.intl.length ? h('ul', { class: 'pp-events' }, m.intl.map((x) => h('li', {}, h('b', {}, String(x.year)), h('span', {}, `대표팀 · ${x.resultText}`), x.award && h('em', { class: 'award' }, `🏅 ${x.award}`)))) : none('대표팀 출전이 없습니다')),
+      m.overseas.length > 0 && [h('h3', {}, '해외 진출'), h('ul', { class: 'pp-events', testid: 'pp-overseas' }, m.overseas.map((x) => h('li', {}, h('b', {}, String(x.year)), h('span', {}, x.league))))],
+    ];
+  },
+};
+
+function badgeRow(m) {
+  const tag = (on, cls, text, testid) => on && h('em', { class: `fo-badge ${cls}`, testid }, text);
+  const list = [
+    m.military.golden && exemptBadge('pp-badge-exempt'), tag(m.foreign, 'foreign', '외국인'), tag(m.rookie, 'rookie', '루키'), tag(m.injured, 'hurt', `부상 D-${m.daysLeft}`),
+    tag(m.military.status === 'pending', 'duty', '입대 대상'), tag(m.military.status === 'serving', 'duty', m.military.label), tag(m.retiring, '', '은퇴 예정'), tag(m.unit === 'farm', '', '2군'),
+  ].filter(Boolean);
+  return list.length > 0 && h('p', { class: 'pp-badges', testid: 'pp-badges' }, list);
+}
+
+function createPlayerProfile(app) {
+  let box = null;
+  let from = null; // 닫으면 돌아갈 요소
+  let fromId = null; // 그 사이 화면이 다시 그려졌을 때 찾을 testid
+
+  const isOpen = () => Boolean(box?.isConnected);
+
+  function close() {
+    window.removeEventListener('keydown', onKey, true);
+    if (!box) return;
+    const host = box.parentElement;
+    box.remove();
+    box = null;
+    const back = from?.isConnected ? from : fromId && host?.querySelector(`[data-testid="${CSS.escape(fromId)}"]`);
+    from = null;
+    back?.focus?.({ preventScroll: true });
+  }
+
+  // 창이 열린 동안 Escape는 닫기, Tab은 창 안에서만 돈다. 뒤에 있는 화면의 단축키로 새지 않게 먼저 받는다.
+  function onKey(e) {
+    if (!isOpen()) {
+      close();
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      close();
+    } else if (e.key === 'Tab') {
+      const list = [...box.querySelectorAll('button, .pp-body')];
+      const at = list.indexOf(document.activeElement);
+      const next = e.shiftKey ? at - 1 : at + 1;
+      if (at >= 0 && next >= 0 && next < list.length) return;
+      e.preventDefault();
+      list[e.shiftKey ? list.length - 1 : 0].focus();
+    }
+  }
+
+  // 모달 틀. 선수 프로필·은퇴 헌정·명예의 전당 요약이 함께 쓴다.
+  function mount(name, label, team, head, rest) {
+    if (isOpen()) close();
+    const active = document.activeElement;
+    from = active && active !== document.body ? active : null;
+    fromId = from?.dataset?.testid ?? null;
+    const shut = button('✕', 'pp-close', close, 'pp-close', { data: { back: 'close' }, 'aria-label': '프로필 닫기' });
+    box = h('div', { class: 'dialog-back player-profile-back', testid: 'player-profile', onclick: (e) => { if (e.target === box) close(); } },
+      h('div', { class: 'dialog player-profile', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${name} ${label}`, style: { '--team': team?.color ?? '#6b7684' } },
+        h('header', { class: 'pp-head' }, head, shut), rest));
+    app.router.current.root.append(box);
+    window.addEventListener('keydown', onKey, true);
+    shut.focus({ preventScroll: true });
+    return true;
+  }
+
+  const face = (p) => h('div', { class: 'pp-portrait', testid: 'pp-portrait' }, portrait(app, p, { size: 112 }));
+  const bodyBox = (...kids) => h('div', { class: 'pp-body', testid: 'pp-body', tabindex: '0' }, kids);
+
+  // opts.season: 구단 시즌이 아닌 시즌(나만의 선수 기록실)에서 열 때 넘긴다
+  function open(ref, { season = app.season, tab = 'ability' } = {}) {
+    const m = profileOf(season, ref);
+    if (!m) return false;
+    const teams = season.ctx.teams;
+    const p = season.ctx.players[m.id] ?? season.data.world.players[m.id];
+    const s = m.scouting;
+    const head = [
+      face(p),
+      h('div', { class: 'pp-id' },
+        h('h2', {}, h('span', { testid: 'pp-name' }, m.name), m.number !== null && h('small', { testid: 'pp-number' }, `#${m.number}`)),
+        h('p', { class: 'pp-line' }, h('b', { testid: 'pp-role' }, m.roleName), h('span', { testid: 'pp-hand' }, m.handLabel), m.armSlotName && h('span', { testid: 'pp-armslot' }, m.armSlotName)),
+        h('p', { class: 'pp-team', testid: 'pp-team' }, `${m.teamName} · ${m.age}세`),
+        h('p', { class: 'pp-cond', testid: 'pp-cond' }, condTag({ dayCond: m.cond }), ` 폼 ${signed(m.form)}`)),
+      h('div', { class: `pp-overall g-${m.grade}`, testid: 'pp-overall' }, h('small', {}, s ? '종합 추정' : '종합'), h('b', { class: s ? 'range' : '' }, s ? `${s.range[0]}~${s.range[1]}` : String(m.overall)), h('em', {}, s ? `스카우트 ${s.grade}` : `${m.grade}등급`)),
+      h('div', { class: 'pp-tags' }, m.traits.length > 0 && h('p', { class: 'pp-traits', testid: 'pp-traits' }, m.traits.map((t) => h('em', { class: 'trait', title: `${t.name}: ${t.desc}` }, t.name))), badgeRow(m)),
+    ];
+    const body = bodyBox();
+    const tabs = TABS.map(([id, name]) => h('button', { type: 'button', role: 'tab', class: 'pp-tab', testid: `pp-tab-${id}`, onclick: () => show(id) }, name));
+    function show(id) {
+      TABS.forEach(([x], i) => tabs[i].setAttribute('aria-selected', String(x === id)));
+      fill(body, VIEW[id](m));
+      body.dataset.tab = id;
+      body.scrollTop = 0;
+    }
+    show(Object.hasOwn(VIEW, tab) ? tab : 'ability');
+    return mount(m.name, '프로필', m.teamId && teams[m.teamId], head, [h('div', { class: 'pp-tabs', role: 'tablist', testid: 'pp-tabs', 'aria-label': '프로필 메뉴' }, tabs), body]);
+  }
+
+  const retiredBadge = () => h('em', { class: 'fo-badge retired', testid: 'pp-badge-retired' }, '은퇴');
+  const summaryHead = (p, name, role, team) => [face(p), h('div', { class: 'pp-id' }, h('h2', {}, h('span', { testid: 'pp-name' }, name)), h('p', { class: 'pp-line' }, h('b', { testid: 'pp-role' }, role)), h('p', { class: 'pp-team', testid: 'pp-team' }, team), h('p', { class: 'pp-badges', testid: 'pp-badges' }, retiredBadge()))];
+
+  // 은퇴 헌정
+  function openRetiree(id) {
+    const season = app.season;
+    const m = retireeOf(season, id);
+    if (!m) return false;
+    const p = season.ctx.players[id] ?? { id, teamId: m.teamId, age: m.age };
+    return mount(m.name, '은퇴 헌정', season.ctx.teams[m.teamId], summaryHead({ ...p, teamId: m.teamId, age: m.age }, m.name, m.roleName, `${m.teamName} · ${m.age}세`), bodyBox(
+      h('blockquote', { class: 'pp-retired', testid: 'pp-retired' }, h('p', {}, `${m.serviceYears}시즌을 뛰고 유니폼을 벗습니다.`), h('q', {}, m.quote)),
+      h('h3', {}, '마지막 시즌'), h('p', { class: 'pp-sum', testid: 'pp-season-line' }, m.line),
+      m.awards.length > 0 && [h('h3', {}, '수상·타이틀'), h('ul', { class: 'pp-events', testid: 'pp-awards' }, m.awards.map((x) => h('li', {}, h('b', {}, String(x.year)), h('span', { class: 'award-chips' }, chips(x.names)))))]));
+  }
+
+  // 명예의 전당 항목. 지금 우리 팀에서 뛰고 있으면 그 선수의 프로필을 연다.
+  function openHall(entry) {
+    const slot = app.season?.data.recruits.find((r) => r.hallId === entry.hallId && r.name === entry.name)?.slotId;
+    if (slot && open(slot)) return true;
+    const { teams } = app.exhibition;
+    const m = hallProfileOf(entry, teams);
+    return mount(m.name, '명예의 전당', m.teamId && teams[m.teamId], summaryHead({ id: m.id, teamId: m.teamId }, m.name, m.roleName, `${m.teamName} · ${m.styleName}`), bodyBox(
+      h('h3', {}, '통산', h('small', {}, ` ${m.years}시즌`)), h('p', { class: 'pp-sum', testid: 'pp-career-line' }, m.line),
+      h('h3', {}, '수상·타이틀'), h('div', { class: 'award-chips', testid: 'pp-awards' }, m.awards.length ? chips(m.awards) : none('수상이 없습니다')),
+      h('h3', {}, '은퇴할 때 능력치'), h('ul', { class: 'pp-bars' }, m.attrs.map((x) => bar(`pp-bar-${x.key}`, x)))));
+  }
+
+  return { open, openRetiree, openHall, close, isOpen };
+}
+
+__exports.profileLink = profileLink;
+__exports.exemptBadge = exemptBadge;
+__exports.createPlayerProfile = createPlayerProfile;
+});
+
 __define('ui/frontOffice.js', function (__exports, __require) {
 "use strict";
 // 단장실: 선수단 연봉·성과 옵션, 2군, FA, 트레이드, 외국인 스카우트, 신인 드래프트, 소식을 탭으로 나눈다.
@@ -13422,6 +14060,7 @@ const { button, dialog, fill, h, toast } = __require('ui/dom.js');
 const { condTag } = __require('ui/fans.js');
 const { emblem } = __require('ui/emblem.js');
 const { portrait } = __require('ui/portrait.js');
+const { exemptBadge, profileLink } = __require('ui/playerProfile.js');
 
 const G = BALANCE.management;
 const TABS = [['roster', '선수단'], ['farm', '2군'], ['fa', 'FA'], ['trade', '트레이드'], ['foreign', '외국인'], ['draft', '드래프트'], ['military', '병역'], ['intl', '국제·해외'], ['news', '소식'], ['squad', '선수 명단']];
@@ -13460,6 +14099,9 @@ function createFrontOffice(app) {
   const season = () => app.season;
   // 외인·신인·FA는 아직 소속이 없어 회색 유니폼을 입는다.
   const face = (p) => portrait(app, season().ctx.players[p.id] ?? p);
+  // 누르면 프로필이 열리는 이름 칸. pic이면 초상화까지 감싼다.
+  const who = (p, kind, { pic = false, more = [], sub = detail(p) } = {}) => profileLink(app, p.id, `${kind}-profile-${p.id}`, { source: kind, class: 'pp-who' },
+    pic && face(p), h('span', { class: 'fo-name' }, h('b', {}, h('u', {}, p.name), badges(p)), h('small', {}, sub), more));
   // 거래 한 건. 안 되면 이유를, 되면 결과 한 줄을 알린다.
   function run(fn, done) {
     const r = app.deal(fn);
@@ -13494,7 +14136,7 @@ function createFrontOffice(app) {
         h('table', { class: 'table fo-contracts', testid: 'fo-contracts' },
           h('thead', {}, h('tr', {}, ['선수', '종합', '연봉', '계약', '성과 옵션'].map((t) => h('th', { scope: 'col' }, t)))),
           h('tbody', {}, first.map((p) => h('tr', {},
-            h('th', { scope: 'row' }, nameCell(p)), h('td', {}, String(p.overall)), h('td', {}, money(p.salary)), h('td', {}, `${p.years}년`),
+            h('th', { scope: 'row' }, who(p, 'contract')), h('td', {}, String(p.overall)), h('td', {}, money(p.salary)), h('td', {}, `${p.years}년`),
             h('td', {}, h('select', { class: 'fo-select', testid: `fo-incentive-${p.id}`, 'aria-label': `${p.name} 성과 옵션`, onchange: (e) => run((x) => setIncentive(x, p.id, e.target.value), (r) => `${r.name} · 옵션 ${r.typeName}`) },
               incentivesFor(players[p.id]).map((k) => h('option', { value: k, selected: k === (s.data.world.players[p.id].incentive ?? 'none') }, INCENTIVES[k].name))))))))),
       h('div', { class: 'fo-side' },
@@ -13520,12 +14162,12 @@ function createFrontOffice(app) {
     const log = s.data.farmLog.slice(-LOG_ROWS).reverse();
     return h('div', { class: 'fo-two' },
       h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', {}, '2군'), h('small', {}, `${farm.length}명 · 캡에 들어가지 않습니다`)),
-        h('ul', { class: 'fo-list', testid: 'fo-farm-list' }, farm.map((p) => h('li', { class: 'fo-row' }, nameCell(p), h('span', { class: `fo-grade g-${p.grade[0]}` }, h('small', {}, '잠재력'), h('b', {}, `${p.grade} ${p.potential}`)), rating(p.overall),
+        h('ul', { class: 'fo-list', testid: 'fo-farm-list' }, farm.map((p) => h('li', { class: 'fo-row' }, who(p, 'farm'), h('span', { class: `fo-grade g-${p.grade[0]}` }, h('small', {}, '잠재력'), h('b', {}, `${p.grade} ${p.potential}`)), rating(p.overall),
           button('콜업', `btn-callup-${p.id}`, () => askUp(p), 'small', { disabled: p.injured })))),
         h('h3', {}, '성장 기록'),
         h('ul', { class: 'hub-log', testid: 'fo-farm-log' }, log.length ? log.map((l) => h('li', {}, l.text)) : h('li', {}, '경기일이 지나면 유망주가 자랍니다. 어리고 잠재력이 높을수록 빠릅니다.'))),
       h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', {}, '1군'), h('small', {}, `${first.length}명`)),
-        h('ul', { class: 'fo-list', testid: 'fo-first-list' }, first.map((p) => h('li', { class: 'fo-row' }, nameCell(p), rating(p.overall), button('말소', `btn-senddown-${p.id}`, () => askDown(p), 'small'))))));
+        h('ul', { class: 'fo-list', testid: 'fo-first-list' }, first.map((p) => h('li', { class: 'fo-row' }, who(p, 'first'), rating(p.overall), button('말소', `btn-senddown-${p.id}`, () => askDown(p), 'small'))))));
   }
 
   // ── FA ──
@@ -13536,7 +14178,7 @@ function createFrontOffice(app) {
     const list = faList(s);
     return h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', {}, 'FA 시장'), h('small', {}, `${list.length}명 · 캡 여유 ${formatWon(Math.max(0, capInfo(s).room))}`)),
       list.length ? h('ul', { class: 'fo-cards', testid: 'fo-fa-list' }, list.map((p) => h('li', { class: 'fo-card', testid: `fo-fa-card-${p.id}` },
-        h('div', { class: 'fo-card-head' }, face(p), nameCell(p), rating(p.overall)),
+        h('div', { class: 'fo-card-head' }, who(p, 'fa', { pic: true }), rating(p.overall)),
         h('p', {}, p.lastLine), h('p', { class: 'dim' }, `${p.faFrom ? `전 소속 ${app.team(p.faFrom).short} · ` : ''}요구 ${deals(p.demand)}`),
         button('계약', `btn-sign-fa-${p.id}`, () => choose(`${p.name}와 계약`, `${deals(p.demand)}. 대신 내보낼 선수를 고르세요.`, sameKind(s, p), ROOM, '계약', (downId) => run((x) => signFA(x, p.id, { downId }))), 'small primary'))))
         : h('div', { testid: 'fo-fa-list' }, blank('지금은 시장에 나온 선수가 없습니다. 오프시즌에 FA 시장이 열립니다')));
@@ -13599,7 +14241,7 @@ function createFrontOffice(app) {
     const list = scoutList(s);
     return h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', {}, '외국인 스카우트'), h('small', { testid: 'fo-foreign-slots' }, `보유 ${n.total}/${F.slots}명 · 투수 ${n.pitchers}/${F.maxPitchers} · 타자 ${n.batters}/${F.maxBatters}`)),
       list.length ? h('ul', { class: 'fo-cards', testid: 'fo-foreign-pool' }, list.map((p) => h('li', { class: 'fo-card' },
-        h('div', { class: 'fo-card-head' }, face(p), nameCell(p, h('small', {}, p.country)), rating(p.report.grade, '등급')),
+        h('div', { class: 'fo-card-head' }, who(p, 'foreign', { pic: true, more: h('small', {}, p.country) }), rating(p.report.grade, '등급')),
         h('p', {}, `종합 ${p.report.range[0]}~${p.report.range[1]} 추정 · ${p.report.risk}`), h('p', { class: 'dim' }, p.report.note), h('p', { class: 'dim' }, `요구 ${deals(p.demand)}`),
         button('계약', `btn-sign-foreign-${p.id}`, () => choose(`${p.name}와 계약`, `${deals(p.demand)}. 대신 내보낼 선수를 고르세요.`, sameKind(s, p), '자리가 비어 있으면 그대로, 꽉 찼으면 가장 약한 국내 선수 방출', '계약', (downId) => run((x) => signForeign(x, p.id, { downId }))), 'small primary'))))
         : h('div', { testid: 'fo-foreign-pool' }, blank('오프시즌에 새 스카우트 보고서가 올라옵니다')));
@@ -13614,16 +14256,21 @@ function createFrontOffice(app) {
       h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', { testid: 'fo-draft-status' }, d.done ? `드래프트 종료 · 우리 지명 ${mine.length}명` : `${d.round}/${d.rounds}라운드 ${d.pickInRound}순위 · ${d.myTurn ? '우리 차례' : `${app.team(d.turn).short} 차례`}`),
         !d.done && button('추천 자동 지명', 'btn-draft-auto', () => run(draftAuto, (r) => `드래프트 완료 · ${r.picks.map((p) => p.name).join('·')}`), 'small')),
       h('p', { class: 'dim tip' }, '종합과 등급은 스카우트 추정치입니다. 등급은 앞으로 자랄 잠재력을 뜻합니다.'),
-      h('ul', { class: 'fo-list', testid: 'fo-draft-pool' }, d.available.map((p) => h('li', { class: 'fo-row' }, face(p), nameCell(p), h('span', { class: `fo-grade g-${p.grade[0]}` }, h('small', {}, '등급'), h('b', {}, p.grade)), rating(`${p.estimate[0]}~${p.estimate[1]}`),
+      h('ul', { class: 'fo-list', testid: 'fo-draft-pool' }, d.available.map((p) => h('li', { class: 'fo-row' }, who(p, 'draft', { pic: true }), h('span', { class: `fo-grade g-${p.grade[0]}` }, h('small', {}, '등급'), h('b', {}, p.grade)), rating(`${p.estimate[0]}~${p.estimate[1]}`),
         button('지명', `btn-draft-pick-${p.id}`, () => run((x) => draftPick(x, p.id), (r) => `${r.name} 지명`), 'small primary', { disabled: !d.myTurn }))))),
       h('section', { class: 'panel' }, h('h2', {}, '지명 기록'), h('ul', { class: 'hub-log', testid: 'fo-draft-log' }, d.log.length ? [...d.log].reverse().map((l) => h('li', { class: l.teamId === s.data.userTeam ? 'mine' : '' }, l.text)) : h('li', {}, '아직 지명한 선수가 없습니다.'))));
   }
 
   // ── 소식 ──
   function newsTab(s) {
-    const { news, history } = s.data;
+    const { news, history, retirees, year } = s.data;
+    // 은퇴 소식 옆 인터뷰 버튼. 눕힌 휴대폰에서는 배너의 은퇴 명단이 숨으므로 여기가 입구다.
+    const farewellBtn = (n) => {
+      const r = n.kind === 'retire' && n.year === year && retirees.find((x) => n.text.startsWith(`👋 ${x.name}(`));
+      return r && button('은퇴 인터뷰', `news-retiree-${r.id}`, () => app.profile.openRetiree(r.id), 'small');
+    };
     return h('div', { class: 'fo-roster' },
-      h('section', { class: 'panel' }, h('h2', {}, '소식'), h('ul', { class: 'fo-news', testid: 'fo-news' }, news.length ? [...news].reverse().map((n) => h('li', { data: { kind: n.kind } }, h('p', {}, n.text), n.quote && h('q', {}, n.quote), h('small', {}, `${n.year}시즌`))) : h('li', { class: 'dim' }, '아직 소식이 없습니다.'))),
+      h('section', { class: 'panel' }, h('h2', {}, '소식'), h('ul', { class: 'fo-news', testid: 'fo-news' }, news.length ? [...news].reverse().map((n) => h('li', { data: { kind: n.kind } }, h('p', {}, n.text), n.quote && h('q', {}, n.quote), h('small', {}, `${n.year}시즌`), farewellBtn(n))) : h('li', { class: 'dim' }, '아직 소식이 없습니다.'))),
       h('section', { class: 'panel' }, h('h2', {}, '지난 시즌'), h('ul', { class: 'hub-log', testid: 'fo-history' }, history.length ? [...history].reverse().map((x) => h('li', {}, `${x.year} · 우승 ${x.championName} · 우리 ${x.rank}위(${x.w}승 ${x.d}무 ${x.l}패)${x.mvp ? ` · MVP ${x.mvp.name}` : ''}${x.overseas?.length ? ` · 해외 진출 ${x.overseas.join(', ')}` : ''}`)) : h('li', {}, '시즌을 넘기면 한 줄씩 남습니다.'))));
   }
 
@@ -13638,24 +14285,25 @@ function createFrontOffice(app) {
     return h('div', { class: 'fo-roster', testid: 'fo-mil-panel' },
       h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', {}, '입대 대상'), h('small', {}, `${targets.length}명`)),
         h('p', { class: 'dim tip' }, open ? '상무는 돌아올 때 조금 성장하고, 현역은 조금 무뎌질 수 있습니다. 다음 시즌에 30세가 되는 해까지 미루면 자동으로 현역 입대합니다.' : '입대는 시즌이 끝난 뒤 스토브리그에서 정합니다. 다음 시즌 27세가 되는 선수가 대상입니다.'),
-        h('ul', { class: 'fo-list', testid: 'fo-mil-targets' }, targets.length ? targets.map((p) => h('li', { class: 'fo-row mil-target', testid: `mil-target-${p.id}` }, face(p),
-          nameCell(p, h('small', { class: p.lastChance ? 'over' : '' }, p.lastChance ? '이번에 정하지 않으면 자동으로 현역 입대합니다' : `추천: ${p.recommend === 'sangmu' ? '상무' : '현역'}`)), rating(p.overall),
+        h('ul', { class: 'fo-list', testid: 'fo-mil-targets' }, targets.length ? targets.map((p) => h('li', { class: 'fo-row mil-target', testid: `mil-target-${p.id}` },
+          who(p, 'mil-target', { pic: true, more: h('small', { class: p.lastChance ? 'over' : '' }, p.lastChance ? '이번에 정하지 않으면 자동으로 현역 입대합니다' : `추천: ${p.recommend === 'sangmu' ? '상무' : '현역'}`) }), rating(p.overall),
           h('div', { class: 'mil-btns' },
             button('🪖 상무 입대', `btn-mil-sangmu-${p.id}`, () => send(p, 'sangmu', '상무'), `small${p.sangmu ? ' primary' : ''}`, { disabled: !open || !p.sangmu, title: p.reason }),
             button('🎖️ 현역 입대', `btn-mil-active-${p.id}`, () => send(p, 'active', '현역'), 'small', { disabled: !open }),
             p.reason && h('small', { class: 'dim' }, p.reason)))) : h('li', {}, blank('지금은 입대 대상이 없습니다')))),
       h('div', { class: 'fo-side' },
-        h('section', { class: 'panel' }, h('h2', {}, '복무 중'), h('ul', { class: 'fo-list', testid: 'fo-mil-serving' }, serving.length ? serving.map((p) => h('li', { class: 'fo-row', testid: `mil-row-${p.id}` }, face(p),
-          nameCell(p, h('small', {}, `${p.until}시즌 복귀`)), h('em', { class: 'fo-badge duty', testid: `mil-badge-${p.id}` }, p.badge))) : h('li', { class: 'dim' }, '복무 중인 선수가 없습니다.'))),
+        h('section', { class: 'panel' }, h('h2', {}, '복무 중'), h('ul', { class: 'fo-list', testid: 'fo-mil-serving' }, serving.length ? serving.map((p) => h('li', { class: 'fo-row', testid: `mil-row-${p.id}` },
+          who(p, 'mil-row', { pic: true, more: h('small', {}, `${p.until}시즌 복귀`) }), h('em', { class: 'fo-badge duty', testid: `mil-badge-${p.id}` }, p.badge))) : h('li', { class: 'dim' }, '복무 중인 선수가 없습니다.'))),
         h('section', { class: 'panel', testid: 'fo-mil-done' }, h('h2', {}, '병역 현황'),
           h('dl', { class: 'fo-money' }, [['군필', done.done], ['면제', done.exempt], ['아직 어림', done.yet]].map(([t, n]) => h('div', {}, h('dt', {}, t), h('dd', {}, `${n}명`)))),
-          done.exempted.length > 0 && h('p', { class: 'dim' }, `메달 면제: ${done.exempted.join(', ')}`))));
+          done.exempted.length > 0 && h('p', { class: 'mil-exempted', testid: 'mil-exempted' }, exemptBadge(), ` ${done.exempted.join(', ')}`))));
   }
 
   // ── 국제대회·해외 진출 ──
   function intlTab(s) {
     const { international: cup, postings, overseas, userTeam, year, phase } = s.data;
     const off = phase === 'offseason';
+    const inWorld = (id) => Object.hasOwn(s.data.world.players, id); // 대회 뒤 리그를 떠난 선수는 이름만 남는다
     const next = nextTournament(year + (off ? 2 : 1));
     const offers = postings.filter((x) => x.teamId === userTeam && x.status === 'pending');
     return h('div', { class: 'fo-roster', testid: 'fo-intl-panel' },
@@ -13663,11 +14311,11 @@ function createFrontOffice(app) {
         h('p', { class: cup ? `intl-result r-${cup.result}` : 'fo-blank dim', testid: 'fo-intl-result' }, cup ? [h('b', {}, cup.resultText), ` ${cup.record}`, cup.mvp && h('small', {}, `MVP ${cup.mvp.name}`)] : `다음 대회는 ${next}년입니다. 대표팀은 ${next - 1}시즌 스토브리그에서 소집합니다.`),
         cup && h('ul', { class: 'hub-log', testid: 'fo-intl-summary' }, cup.summary.map((t) => h('li', {}, t))),
         cup && h('h3', {}, `대표팀 ${cup.squad.length}명 · 우리 팀 ${cup.myCount}명`),
-        cup && h('ul', { class: 'intl-squad', testid: 'fo-intl-squad' }, cup.squad.map((p) => h('li', { class: p.teamId === userTeam ? 'mine' : '' }, h('span', { class: 'sq-pos' }, roleOf(p)), h('b', {}, p.name),
-          h('small', {}, `${app.team(p.teamId).short} · ${p.overall}`), p.award && h('em', { class: 'fo-badge rookie' }, p.award), cup.exempt.includes(p.id) && h('em', { class: 'fo-badge duty' }, '면제'))))),
+        cup && h('ul', { class: 'intl-squad', testid: 'fo-intl-squad' }, cup.squad.map((p) => h('li', { class: p.teamId === userTeam ? 'mine' : '' }, h('span', { class: 'sq-pos' }, roleOf(p)), inWorld(p.id) ? profileLink(app, p.id, `intl-profile-${p.id}`, { source: 'intl' }, h('b', {}, h('u', {}, p.name))) : h('b', {}, p.name),
+          h('small', {}, `${app.team(p.teamId).short} · ${p.overall}`), p.award && h('em', { class: 'fo-badge rookie' }, p.award), cup.exempt.includes(p.id) && exemptBadge())))),
       h('div', { class: 'fo-side' },
         h('section', { class: 'panel' }, h('h2', {}, '해외 진출 제안'),
-          offers.length ? h('ul', { class: 'fo-list' }, offers.map((x) => h('li', { class: 'fo-card', testid: `fo-posting-${x.id}` }, h('div', { class: 'fo-card-head' }, face(x), h('div', { class: 'fo-name' }, h('b', {}, x.name), h('small', {}, `${x.age}세 · ${x.league}`)), rating(x.overall)),
+          offers.length ? h('ul', { class: 'fo-list' }, offers.map((x) => h('li', { class: 'fo-card', testid: `fo-posting-${x.id}` }, h('div', { class: 'fo-card-head' }, who(x, 'posting', { pic: true, sub: `${x.age}세 · ${x.league}` }), rating(x.overall)),
             h('p', {}, '이적료 ', h('b', {}, formatWon(x.fee))),
             h('div', { class: 'post-btns' }, button('보내 준다', `btn-posting-accept-${x.id}`, () => run((y) => answerPosting(y, x.id, true)), 'small primary'), button('잔류', `btn-posting-reject-${x.id}`, () => run((y) => answerPosting(y, x.id, false)), 'small'))))) : h('p', { class: 'dim' }, off ? '들어온 제안이 없습니다.' : '스토브리그에 미국·일본 리그에서 제안이 올 수 있습니다.'),
           h('p', { class: 'dim tip' }, '보내면 이적료가 예산으로 들어오고 팬심이 조금 떨어집니다. 답하지 않고 시즌을 넘기면 잔류합니다.')),
@@ -13706,11 +14354,10 @@ function createFrontOffice(app) {
     return h('section', { class: 'panel fo-squad' },
       h('div', { class: 'panel-head' }, h('h2', {}, '선수 명단'), h('small', {}, `1군 ${count('first')}명 · 2군 ${count('farm')}명 · 연봉은 만 원`)),
       h('div', { class: 'sq-seg', role: 'group', 'aria-label': '타자·투수' }, seg('bat', '타자', batters.length), seg('pit', '투수', pitchers.length)),
-      h('div', { class: `sq-row sq-head${pit ? ' pit' : ''}`, 'aria-hidden': 'true' }, [' ', '포지션', '이름', '종합', '나이', '컨디션 · 폼', pit && '휴식', '연봉', '특성'].filter(Boolean).map((t) => h('span', {}, t))),
+      h('div', { class: `sq-row sq-head${pit ? ' pit' : ''}`, 'aria-hidden': 'true' }, ['포지션', '이름', '종합', '나이', '컨디션 · 폼', pit && '휴식', '연봉', '특성'].filter(Boolean).map((t) => h('span', {}, t))),
       h('ul', { testid: 'fo-squad-list' }, list.map((p) => h('li', { class: `sq-row${pit ? ' pit' : ''}${p.unit === 'farm' ? ' farm' : ''}`, testid: `fo-squad-row-${p.id}` },
-        face(p),
         h('span', { class: 'sq-pos' }, roleOf(p)),
-        h('b', { class: 'sq-name' }, p.name, p.military === 'pending' && h('em', { class: 'fo-badge duty', testid: `sq-military-${p.id}` }, '입대 대상'), h('em', { class: `fo-badge unit-${p.unit}` }, p.unit === 'farm' ? '2군' : '1군'), badges(p)),
+        profileLink(app, p.id, `squad-profile-${p.id}`, { source: 'squad', class: 'sq-who' }, face(p), h('b', { class: 'sq-name' }, h('u', {}, p.name), p.military === 'exempt' && exemptBadge(`sq-exempt-${p.id}`), p.military === 'pending' && h('em', { class: 'fo-badge duty', testid: `sq-military-${p.id}` }, '입대 대상'), h('em', { class: `fo-badge unit-${p.unit}` }, p.unit === 'farm' ? '2군' : '1군'), badges(p))),
         cell('sq-ovr', '종합', h('b', {}, String(p.overall))),
         h('div', { class: 'sq-meta' },
           h('span', {}, `${p.age}세`),
@@ -13728,7 +14375,7 @@ function createFrontOffice(app) {
     const gone = s.data.retirees.filter((r) => r.teamId === s.data.userTeam);
     return h('section', { class: 'panel fo-banner', testid: 'fo-offseason-banner' },
       h('div', {}, h('h2', {}, `${s.data.year}시즌 스토브리그`), h('p', {}, done ? `${s.data.year + 1}시즌을 시작할 수 있습니다. 넘기면 FA·외국인 명단이 닫힙니다.` : '신인 드래프트를 마치면 다음 시즌으로 넘어갈 수 있습니다.'),
-        gone.length > 0 && h('p', { class: 'dim', testid: 'fo-retirees' }, `은퇴: ${gone.map((r) => `${r.name}(${r.age})`).join(', ')}`),
+        gone.length > 0 && h('p', { class: 'dim', testid: 'fo-retirees' }, '은퇴: ', gone.map((r) => profileLink(app, r.id, `retiree-${r.id}`, { open: () => app.profile.openRetiree(r.id) }, h('u', {}, `${r.name}(${r.age})`)))),
         cap.tax > 0 && h('p', { class: 'over' }, `지금 넘기면 사치세 ${formatWon(cap.tax)}`)),
       button(`${s.data.year + 1}시즌 시작`, 'btn-next-season', () => {
         const r = app.nextSeason();
@@ -13806,6 +14453,7 @@ const { BALANCE } = __require('core/balance.js');
 const { POS_NAME } = __require('core/roster.js');
 const { button, dialog, fill, h, toast } = __require('ui/dom.js');
 const { emblem } = __require('ui/emblem.js');
+const { profileLink } = __require('ui/playerProfile.js');
 
 function roleName(e) {
   return e.kind === 'pitcher' ? (e.role === 'RP' ? '불펜 투수' : '선발 투수') : POS_NAME[e.pos];
@@ -13845,7 +14493,7 @@ function createHall(app) {
     return h('li', { class: 'panel hall-entry', testid: `hall-entry-${e.hallId}` },
       team && emblem(team, 54),
       h('div', { class: 'hall-main' },
-        h('h2', {}, e.name, h('small', {}, `${roleName(e)} · ${BALANCE.myPlayer.styles[e.style]?.name ?? '자유형'}`)),
+        h('h2', {}, profileLink(app, e.hallId, `hof-profile-${e.hallId}`, { open: () => app.profile.openHall(e) }, h('u', {}, e.name)), h('small', {}, `${roleName(e)} · ${BALANCE.myPlayer.styles[e.style]?.name ?? '자유형'}`)),
         h('p', { class: 'hall-line' }, `${e.years > 1 ? `통산 ${e.years}시즌 · ` : ''}${e.title}`),
         h('p', { class: 'dim' }, `${e.teamName ?? team?.name ?? ''} · ${app.dateLabel(e.seasonDate)} 시즌 마감`),
         e.awards.length > 0 && awardChips(e.awards)),
@@ -15794,6 +16442,7 @@ const { rate3 } = __require('core/stats.js');
 const { BALANCE } = __require('core/balance.js');
 const { button, fill, h } = __require('ui/dom.js');
 const { emblem } = __require('ui/emblem.js');
+const { profileLink } = __require('ui/playerProfile.js');
 
 const TAB_NAME = { standings: '팀 순위', batting: '타자', pitching: '투수', race: 'MVP · 골든글러브' };
 const { tabs: TABS } = BALANCE.records;
@@ -15805,6 +16454,9 @@ function createRecords(app) {
   let tab = TABS[0];
   let source = 'auto';
   let kind = null;
+
+  // 보고 있는 시즌(내 구단 또는 나만의 선수)의 선수 프로필을 여는 이름 버튼
+  const link = (season, id, name) => profileLink(app, id, `record-profile-${id}`, { source: 'records', season }, h('b', {}, h('u', {}, name)));
 
   // 한 부문의 1등부터 꼴등까지
   function openBoard(season, id) {
@@ -15821,7 +16473,7 @@ function createRecords(app) {
       title.textContent = `${board.name} 전체 순위 · ${on ? (board.group === 'batting' ? '규정 타석' : '규정 이닝') : '전체 선수'}`;
       scopes.forEach((s) => s.el.setAttribute('aria-pressed', String(s.on === on)));
       fill(list, rows.length ? rows.map((r) => h('li', { class: r.mine ? 'mine' : '', testid: `board-row-${r.rank}`, data: { playerId: r.id } },
-        h('i', {}, String(r.rank)), h('span', { class: 'who' }, emblem(teams[r.teamId], 20), h('b', {}, r.name), h('small', {}, `(${r.teamShort})`)), h('strong', {}, r.valueText), h('small', { class: 'detail' }, r.detail)))
+        h('i', {}, String(r.rank)), h('span', { class: 'who' }, emblem(teams[r.teamId], 20), link(season, r.id, r.name), h('small', {}, `(${r.teamShort})`)), h('strong', {}, r.valueText), h('small', { class: 'detail' }, r.detail)))
         : h('li', { class: 'dim none' }, '아직 기록이 없습니다'));
       list.scrollTop = 0;
     }
@@ -15843,7 +16495,7 @@ function createRecords(app) {
     const { teams } = season.ctx;
     const my = season.data.myPlayer?.slotId;
     const mine = (r) => r.id === my || (!my && r.teamId === season.data.userTeam);
-    const who = (r) => [emblem(teams[r.teamId], 22), h('b', {}, r.name), h('small', {}, r.teamShort)];
+    const who = (r) => [emblem(teams[r.teamId], 22), link(season, r.id, r.name), h('small', {}, r.teamShort)];
     const none = () => h('p', { class: 'dim none' }, '아직 기록이 없습니다');
 
     const standings = () => h('section', { class: 'panel scroll-x' }, h('table', { class: 'table records-table', testid: 'records-standings' },
@@ -15860,13 +16512,13 @@ function createRecords(app) {
     const race = () => {
       const a = b.awards;
       const { players } = season.ctx;
-      const name = (id) => (players[id] ? `${players[id].name} (${teams[teamIdOf(players[id])].short})` : '-');
+      const name = (id) => (players[id] ? link(season, id, `${players[id].name} (${teams[teamIdOf(players[id])].short})`) : h('b', {}, '-'));
       const titles = a ? [...new Set([...Object.values(a.batting), ...Object.values(a.pitching)])].filter(Boolean) : [];
       return h('div', { class: 'race' },
         a && h('section', { class: 'panel race-awards', testid: 'race-awards' }, h('h2', {}, '시즌 수상자'),
-          h('p', { class: 'award-mvp', testid: 'award-mvp' }, h('span', {}, '🏆 MVP'), h('b', {}, name(a.mvp))),
-          h('ul', { class: 'award-gg' }, b.goldenGlove.map((g) => h('li', { testid: `award-gg-${g.pos}` }, h('small', {}, `🥇 ${g.name}`), h('b', {}, name(a.goldenGlove[g.pos]))))),
-          h('ul', { class: 'award-titles' }, titles.map((id) => h('li', {}, h('b', {}, name(id)), awardsOfPlayer(a, id).filter((t) => t.endsWith('왕')).map((t) => h('em', { class: 'award' }, awardBadge(t))))))),
+          h('p', { class: 'award-mvp', testid: 'award-mvp' }, h('span', {}, '🏆 MVP'), name(a.mvp)),
+          h('ul', { class: 'award-gg' }, b.goldenGlove.map((g) => h('li', { testid: `award-gg-${g.pos}` }, h('small', {}, `🥇 ${g.name}`), name(a.goldenGlove[g.pos])))),
+          h('ul', { class: 'award-titles' }, titles.map((id) => h('li', {}, name(id), awardsOfPlayer(a, id).filter((t) => t.endsWith('왕')).map((t) => h('em', { class: 'award' }, awardBadge(t))))))),
         h('section', { class: 'panel', testid: 'race-mvp' }, h('h2', {}, 'MVP 레이스', h('small', {}, '타자·투수 통합 점수')),
           b.mvp.length ? h('ol', { class: 'mvp-list' }, b.mvp.map((r) => h('li', { class: `${r.rank === 1 ? 'first' : ''}${mine(r) ? ' mine' : ''}`, testid: `mvp-row-${r.rank}`, data: { playerId: r.id } },
             h('i', {}, String(r.rank)), h('div', {}, h('span', { class: 'who' }, who(r)), h('p', {}, r.line)), h('strong', {}, String(r.score), h('small', {}, '점'))))) : none()),
@@ -15999,7 +16651,8 @@ class Router {
     const st = e && e.state;
     const name = st && typeof st.vpbScreen === 'string' && this.screens[st.vpbScreen] ? st.vpbScreen : null;
     // 1) 확인 창이나 닫기 버튼이 있는 창이 열려 있으면 뒤로가기 = 취소·닫기: 닫고 현재 화면에 머문다(기록을 다시 채운다).
-    const cancel = this.current?.root?.querySelector?.('.dialog-back [data-testid="dlg-cancel"], .dialog-back [data-back="close"]');
+    //    창 위에 창이 떠 있으면(전체 순위 → 선수 프로필) 맨 위의 것부터 닫는다.
+    const cancel = [...(this.current?.root?.querySelectorAll?.('.dialog-back [data-testid="dlg-cancel"], .dialog-back [data-back="close"]') ?? [])].at(-1);
     if (cancel) {
       cancel.click();
       this.record(this.entry ?? { vpbScreen: this.name, opts: {} }, false);
@@ -16371,6 +17024,8 @@ const { enlist, militaryRecord, militaryServing, militaryTargets } = __require('
 const { portraitFeatures, portraitSvg } = __require('core/portrait.js');
 const { todoList } = __require('core/todo.js');
 const { createFrontOffice } = __require('ui/frontOffice.js');
+const { createPlayerProfile } = __require('ui/playerProfile.js');
+const { profileOf } = __require('core/playerProfile.js');
 const { createTeamSelect } = __require('ui/teamSelect.js');
 const { createArcadeBatting } = __require('ui/arcadeBatting.js');
 const { createArcadePitching } = __require('ui/arcadePitching.js');
@@ -16381,7 +17036,7 @@ const { createLeague } = __require('ui/league.js');
 const { createSettings } = __require('ui/settings.js');
 const { dialog, fill, h, toast } = __require('ui/dom.js');
 
-const VERSION = '0.7.0';
+const VERSION = '0.7.1';
 const EXHIBITION_SEED = 1; // 시즌이 없을 때 아케이드·더비에 쓰는 로스터
 const TIMES = ['day', 'sunset', 'night'];
 const DEFAULTS = { time: 'day', difficulty: 'normal', sound: true, volume: 0.6, teamId: 'beacons', assist: true, decisionCards: true, pitchTiming: false, directScope: 'pa', orientation: 'auto', progressSpeed: 1.5, chanceOnly: false, aimAssist: 'auto' };
@@ -16425,6 +17080,7 @@ class App {
     }
 
     this.router = new Router(this.screenHost);
+    this.profile = createPlayerProfile(this);
     const make = { home: createHome, quick: createQuick, 'my-player': createMyPlayerView, records: createRecords, hall: createHall, postseason: createPostseasonView, hub: createHub, 'front-office': createFrontOffice, 'team-select': createTeamSelect, 'arcade-batting': createArcadeBatting, 'arcade-pitching': createArcadePitching, derby: createDerby, spectator: createSpectator, manager: createManager, league: createLeague, settings: createSettings };
     for (const name of SCREENS) this.router.register(name, make[name](this));
     // 뒤로가기(안드로이드 Back·브라우저 Back): 직접 플레이 중이면 앱을 닫지 않고 안전하게 돌려보낸다.
@@ -16497,7 +17153,10 @@ class App {
   }
 
   dateLabel(iso) { return dateText(iso); }
-  go(name, options) { return this.router.go(name, options); }
+  go(name, options) {
+    this.profile.close();
+    return this.router.go(name, options);
+  }
 
   nextSeed() {
     if (this.seed === null) return Math.floor(Math.random() * 4294967296);
@@ -17429,6 +18088,13 @@ function debugApi(app) {
       svg: (id, cond) => facePlayer(id, cond, (p) => portraitSvg(p, { team: p.teamId ? app.team(p.teamId) : undefined })),
       features: (id, cond) => facePlayer(id, cond, (p) => ({ ...portraitFeatures(id, p), cond: p.dayCond ?? 0 })),
     },
+    // 선수 프로필 모달. model은 화면 없이 값만 돌려준다(구단 시즌이 없거나 없는 선수면 null).
+    profile: {
+      open: (id) => app.profile.open(id),
+      close: () => app.profile.close(),
+      isOpen: () => app.profile.isOpen(),
+      model: (id) => (app.season ? plain(profileOf(app.season, id)) : null),
+    },
     // 3D 연출이 실제로 일어난 횟수. 3D가 없으면 null
     fx: {
       state: () => (app.stage ? { ...app.stage.fx.counts } : null),
@@ -17676,10 +18342,10 @@ __require('main.js');
   <button type="button" id="pwa-update-dismiss" aria-label="알림 닫기" style="appearance:none;border:0;background:transparent;color:#221600;font:700 15px/1 inherit;padding:8px 8px;cursor:pointer;">✕</button>
 </div>
 <script>
-/* PWA boot (v0.7.0) — 게임 스크립트와 독립적으로 동작 */
+/* PWA boot (v0.7.1) — 게임 스크립트와 독립적으로 동작 */
 (function () {
   'use strict';
-  var PAGE_VERSION = '0.7.0';
+  var PAGE_VERSION = '0.7.1';
   var toast = document.getElementById('pwa-update-toast');
   var applyBtn = document.getElementById('pwa-update-apply');
   var dismissBtn = document.getElementById('pwa-update-dismiss');
