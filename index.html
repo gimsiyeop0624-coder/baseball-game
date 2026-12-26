@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- PWA (가상 프로야구 배포 빌드) -->
 <meta name="theme-color" content="#0f2318">
-<meta name="app-version" content="0.7.1">
+<meta name="app-version" content="0.7.2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -1104,6 +1104,10 @@ th > .pp-who { width: 100%; }
 .sq-who { display: flex; align-items: center; gap: 12px; align-self: stretch; min-width: 0; min-height: 42px; margin-block: -5px; } /* 줄 높이 43px을 그대로 채운다 */
 .sq-row { grid-template-columns: 70px minmax(214px, 1.3fr) 52px 52px 108px 76px minmax(120px, 1fr); }
 .sq-row.pit { grid-template-columns: 44px minmax(214px, 1.3fr) 52px 52px 108px 98px 76px minmax(120px, 1fr); }
+/* PC 표의 이름은 28px 이상 누를 수 있게 넓히되, 위아래 여백을 빌려 줄 높이는 그대로 둔다 */
+@media (min-width: 861px) {
+  :is(.who, .intl-squad, [data-testid="fo-overseas-list"], .award-gg, .award-mvp, .award-titles) .pp-link { display: inline-flex; align-items: center; min-width: 36px; min-height: 30px; margin-block: -4px; }
+}
 [data-testid="fo-retirees"] { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 [data-testid="fo-retirees"] .pp-link { min-height: 44px; min-width: 44px; }
 .fo-news .btn { margin-top: 6px; }
@@ -1147,10 +1151,23 @@ th > .pp-who { width: 100%; }
 .player-profile .g-C { --g: #8a97a6; --gt: #10161d; }
 .player-profile .g-D { --g: #566270; --gt: #fff; }
 
-.pp-tabs { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); background: var(--panel-2); }
+.pp-tabs { flex: none; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); border-block: 1px solid var(--line); background: var(--panel-2); }
 .pp-tab { min-height: 46px; padding: 4px 6px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--dim); font-weight: 800; white-space: nowrap; }
 .pp-tab[aria-selected="true"] { border-color: var(--amber); background: var(--panel); color: var(--chalk); }
 .pp-tab:focus-visible, .pp-body:focus-visible { outline-offset: -3px; }
+/* 한 줄 서사: 탭과 상관없이 머리 바로 아래에 늘 보인다 */
+.pp-narrative { flex: none; padding: 9px 18px 10px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--team) 9%, var(--panel)); font-size: 16px; font-weight: 700; line-height: 1.4; word-break: keep-all; text-wrap: balance; }
+/* 빠른 행동: 엄지가 닿는 아래쪽에 붙박는다 */
+.pp-actions { flex: none; display: grid; gap: 5px; padding: 10px 18px 12px; border-top: 1px solid var(--line); background: var(--panel-2); }
+.pp-act-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-act-row .btn { flex: 1 1 0; min-width: max-content; min-height: 44px; font-size: 14.5px; background: var(--panel); }
+.pp-act-row .btn:disabled { background: transparent; border-style: dashed; color: var(--dim); opacity: 1; cursor: not-allowed; }
+.pp-act-row .btn[data-kind="navigate"]:not(:disabled)::after { content: '›'; }
+.pp-act-why, .pp-act-note { font-size: 13px; line-height: 1.4; word-break: keep-all; }
+.pp-act-why { color: var(--dim); }
+.pp-act-note { font-weight: 700; }
+.pp-act-note.ok { color: var(--green); }
+.pp-act-note.bad { color: var(--red); }
 /* 탭을 옮겨도 창 크기가 흔들리지 않게 높이를 고정하고 안에서만 민다 */
 .pp-body { flex: 0 1 380px; min-height: 0; padding: 14px 18px 20px; overflow: hidden auto; overscroll-behavior: contain; }
 .pp-head + .pp-body { flex-basis: auto; border-top: 1px solid var(--line); }
@@ -1210,13 +1227,16 @@ th > .pp-who { width: 100%; }
   .pp-overall b.range { font-size: 21px; }
   .pp-overall em { font-size: 12px; padding-inline: 8px; }
   .pp-body { padding: 12px 12px 18px; }
+  .pp-narrative { padding: 7px 12px 8px; font-size: 15px; }
+  .pp-actions { padding: 8px 12px 10px; }
+  .pp-act-row:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
   .pp-tab { font-size: 14px; letter-spacing: -.02em; }
   .pp-bar { grid-template-columns: 66px 52px 24px minmax(0, 1fr); gap: 0 8px; }
   .pp-bars.sub { gap: 8px 12px; }
   .pp-bars.sub .pp-bar { grid-template-columns: 42px 40px 20px minmax(0, 1fr); gap: 0 5px; }
 
   /* 손가락으로 누르는 화면에서는 이름 버튼도 44px. 줄 높이는 위아래 여백을 빌려 그대로 둔다 */
-  .who .pp-link, .intl-squad .pp-link, .award-gg .pp-link, .award-mvp .pp-link, .award-titles .pp-link, .hall-main .pp-link { min-width: 44px; min-height: 44px; }
+  .who .pp-link, .intl-squad .pp-link, [data-testid="fo-overseas-list"] .pp-link, .award-gg .pp-link, .award-mvp .pp-link, .award-titles .pp-link, .hall-main .pp-link { min-width: 44px; min-height: 44px; }
   .sq-row { grid-template-columns: auto minmax(0, 1fr) auto; }
   .sq-row.pit { grid-template-columns: auto minmax(0, 1fr) auto; }
   .sq-who { align-self: center; gap: 8px; min-height: 44px; margin-block: -6px; }
@@ -1238,6 +1258,12 @@ th > .pp-who { width: 100%; }
   .pp-overall b.range { font-size: 20px; }
   .pp-overall em { margin: 0; }
   .pp-tab { min-height: 44px; }
+  .pp-narrative { padding: 3px 12px; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pp-actions { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 12px; padding: 4px 10px; }
+  .pp-act-row, .pp-act-row:has(> :nth-child(4)) { display: flex; flex-wrap: nowrap; }
+  .pp-act-row .btn { font-size: 13px; padding-inline: 10px; }
+  .pp-act-why, .pp-act-note { font-size: 12px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .pp-act-note ~ .pp-act-why { display: none; }
   .pp-body { flex-basis: 290px; padding: 10px 12px 14px; }
   .pp-bars { grid-template-columns: 1fr 1fr; gap: 9px 22px; }
 }
@@ -4736,6 +4762,70 @@ __exports.pickSlot = pickSlot;
 __exports.applyRecruits = applyRecruits;
 });
 
+__define('core/careerArchive.js', function (__exports, __require) {
+"use strict";
+// 리그를 떠난 선수의 통산 압축. 합계·시즌 수·수상·국제대회는 그대로 두고 연도별 줄만 '합산 한 줄'로 접는다.
+// 메모리에서는 뛰는 선수와 같은 모양(0까지 채운 합계 + seasons)이고, 저장할 때만 0과 합산 줄을 뺀다.
+const { BAT_KEYS, PIT_KEYS, emptyLine } = __require('core/stats.js');
+
+const isRecord = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+const nonZero = (line) => Object.fromEntries(Object.entries(line ?? {}).filter(([, v]) => v));
+const some = (k, v) => (Object.keys(v).length ? { [k]: v } : {});
+const mapEntries = (history, fn) => (isRecord(history) ? Object.fromEntries(Object.entries(history).map(([id, h]) => [id, fn(h)])) : history);
+
+// 떠난 선수인가. gone은 떠날 때 적어 둔 명함 { name, pos, role, age }이고, v0.7.1까지 떠난 선수는 빈 칸이다.
+const isArchived = (h) => isRecord(h?.gone);
+
+// span: { from 첫해(모르면 null), to 마지막으로 뛴 해, teamId }
+function build({ b, p, count, last, awards, intl, gone }, { from, to, teamId }) {
+  const [bat, pit] = [{ ...emptyLine(BAT_KEYS), ...b }, { ...emptyLine(PIT_KEYS), ...p }];
+  const row = { year: to, teamId, from, count, ...(bat.g ? { b: { ...bat } } : {}), ...(pit.g ? { p: { ...pit } } : {}) };
+  return { b: bat, p: pit, count, last, seasons: count ? [row] : [], awards: awards ?? [], intl: intl ?? [], gone };
+}
+
+function archive(h, p) {
+  const rows = h.seasons ?? [];
+  const count = h.count ?? rows.length;
+  const [first, end] = [rows[0], rows.at(-1)];
+  // 10시즌을 넘겨 앞줄이 이미 잘렸으면 첫해를 알 수 없다
+  const known = first && rows.reduce((n, x) => n + (x.count ?? 1), 0) === count;
+  const from = known ? (first.from === undefined ? first.year : first.from) : null;
+  const gone = p ? { name: p.name, pos: p.pos, ...(p.role ? { role: p.role } : {}), age: p.age } : {};
+  return build({ ...h, count, gone }, { from, to: end?.year ?? h.last, teamId: end?.teamId ?? null });
+}
+
+// players에 없는 선수만 접는다. 이미 접은 선수는 건드리지 않으므로 몇 번을 불러도 같다. who(id)는 떠나기 전 선수.
+function archiveDeparted(history, players, who = () => null) {
+  return isRecord(history) ? Object.fromEntries(Object.entries(unpackHistory(history)).map(([id, h]) => [id, Object.hasOwn(players, id) || isArchived(h) ? h : archive(h, who(id))])) : history;
+}
+
+// 저장용으로 줄이기 / 다시 펴기. 서로 정확히 되돌리고, 이미 그 모양이면 그대로 둔다.
+// 저장 모양: { b?, p?, count, last, awards?, intl?, gone: [이름, 역할(SP·RP 또는 포지션), 나이, 첫해, 마지막 팀, 마지막으로 뛴 해(last와 다를 때만)] }
+function packHistory(history) {
+  return mapEntries(history, (h) => {
+    if (!isArchived(h)) return h;
+    const { name = null, pos = null, role = null, age = null } = h.gone;
+    const row = h.seasons[0];
+    const gone = [name, role ?? pos, age, row?.from ?? null, row?.teamId ?? null, ...(row && row.year !== h.last ? [row.year] : [])];
+    return { ...some('b', nonZero(h.b)), ...some('p', nonZero(h.p)), count: h.count, last: h.last, ...some('awards', h.awards), ...some('intl', h.intl), gone };
+  });
+}
+
+function unpackHistory(history) {
+  return mapEntries(history, (h) => {
+    if (!Array.isArray(h?.gone)) return h;
+    const [name, spot, age, from, teamId, to = h.last] = h.gone;
+    const pitcher = spot === 'SP' || spot === 'RP';
+    return build({ ...h, gone: name ? { name, pos: pitcher ? 'P' : spot, ...(pitcher ? { role: spot } : {}), age } : {} }, { from, to, teamId });
+  });
+}
+
+__exports.isArchived = isArchived;
+__exports.archiveDeparted = archiveDeparted;
+__exports.packHistory = packHistory;
+__exports.unpackHistory = unpackHistory;
+});
+
 __define('core/league.js', function (__exports, __require) {
 "use strict";
 const { BALANCE } = __require('core/balance.js');
@@ -7496,6 +7586,7 @@ const { advanceTraining, applyGrowth, growthBases } = __require('core/training.j
 const { QuickRun, performersOf } = __require('core/quickSim.js');
 const { applyCustomRoster, applyCustomTeams } = __require('core/customRoster.js');
 const { applyRecruits } = __require('core/recruits.js');
+const { packHistory, unpackHistory } = __require('core/careerArchive.js');
 const { finalizeAwards } = __require('core/awards.js');
 const { psOpenUserGame } = __require('core/postseason.js');
 const { BAT_KEYS, FLD_KEYS, PIT_KEYS, addLine, battingRates, emptyLine, pitchingRates } = __require('core/stats.js');
@@ -7517,6 +7608,7 @@ function createContext(rosterSeed, custom = null, recruits = null, { world = nul
 class Season {
   constructor(data) {
     this.data = data;
+    if (data.playerHistory) data.playerHistory = unpackHistory(data.playerHistory); // 떠난 선수의 통산을 편다
     if (data.world && data.world.roster !== rosterSig(data.custom)) data.world = recustomWorld(data.world, data.custom, data.recruits, { firstYear: data.year === BALANCE.league.year });
     this.ctx = createContext(data.seed, data.custom, data.recruits, { world: data.world });
     this.ctx.base = growthBases(this.ctx.players, data.growth);
@@ -7549,7 +7641,8 @@ class Season {
 
   toJSON() {
     this.data.current = this.game ? this.game.toJSON() : null;
-    return JSON.parse(JSON.stringify(this.data));
+    const { playerHistory } = this.data;
+    return JSON.parse(JSON.stringify(playerHistory ? { ...this.data, playerHistory: packHistory(playerHistory) } : this.data));
   }
 
   get finished() { return this.data.day >= this.days; }
@@ -8769,6 +8862,8 @@ function aiPromote(world, teamId, who) {
 }
 
 
+__exports.closedReason = closedReason;
+__exports.tiedReason = tiedReason;
 __exports.faDemand = faDemand;
 __exports.openFa = openFa;
 __exports.lastLineOf = lastLineOf;
@@ -9379,6 +9474,7 @@ __define('core/offseason.js', function (__exports, __require) {
 // 스토브리그: 시즌 마감 → FA·외국인·드래프트 → 나이·은퇴·계약 정리 → 다음 시즌.
 const { BALANCE } = __require('core/balance.js');
 const { Rng, clamp, mixSeed } = __require('core/rng.js');
+const { archiveDeparted, unpackHistory } = __require('core/careerArchive.js');
 const { awardsOfPlayer, batterLine, pitcherLine, teamIdOf } = __require('core/awards.js');
 const { BAT_KEYS, PIT_KEYS, addLine, emptyLine } = __require('core/stats.js');
 const { capInfo, chargeTax, paySalaries } = __require('core/frontOffice.js');
@@ -9504,7 +9600,7 @@ function foldSeason(history, { year, stats, ids = [], teamIdOf: teamOf = () => n
 function foldYear(data, world) {
   const cup = data.international;
   const squad = new Map((cup?.squad ?? []).map((p) => [p.id, p]));
-  return foldSeason(data.playerHistory, {
+  return foldSeason(unpackHistory(data.playerHistory), {
     year: data.year, stats: data.stats, ids: [...squad.keys()],
     teamIdOf: (id) => data.offseason?.teams?.[id] ?? (world.players[id] && teamIdOf(world.players[id])) ?? data.overseas.findLast((x) => x.playerId === id)?.teamId ?? null,
     awardsOf: (id) => awardsOfPlayer(data.awards, id),
@@ -9659,7 +9755,7 @@ function nextSeason(season) {
   const next = year + 1;
   world.year = next;
   Object.assign(data, {
-    playerHistory, year: next, seed: mixSeed(data.seed, 'v06:year', next), day: 0, results: {}, stats: {}, rest: {}, growth: {}, setup: { lineup: null, starter: null }, current: null, postseason: null, awards: null,
+    playerHistory: archiveDeparted(playerHistory, world.players, (id) => season.ctx.players[id]), year: next, seed: mixSeed(data.seed, 'v06:year', next), day: 0, results: {}, stats: {}, rest: {}, growth: {}, setup: { lineup: null, starter: null }, current: null, postseason: null, awards: null,
     training: { ...data.training, gauge: 0 }, trainingLog: [], injuries: {}, scoutPool: [], draft: null, retirees: [], offseason: null, phase: 'season', farmLog: [], incentiveLog: [], dp: 0,
     history: [...data.history, row].slice(-G.historyMax), recruits: data.recruits.filter((r) => who(r.slotId)?.teamId === me),
   });
@@ -9680,6 +9776,321 @@ __exports.startOffseason = startOffseason;
 __exports.nextSeason = nextSeason;
 });
 
+__define('core/playerActions.js', function (__exports, __require) {
+"use strict";
+// 프로필 빠른 행동. 지금 이 선수에게 할 수 있는 단장 일을 고르고(조건·사유), 기존 코어 함수로 실행한다.
+const { formatWon } = __require('core/club.js');
+const { DUTY_NAME, isPending, isServing } = __require('core/duty.js');
+const { callUp, daysLeft, sendDown } = __require('core/farm.js');
+const { INCENTIVES, incentivesFor, setIncentive } = __require('core/frontOffice.js');
+const { closedReason, draftPick, draftState, signFA, signForeign, tiedReason, tradeOpen } = __require('core/market.js');
+const { POS_NAME, overall } = __require('core/roster.js');
+const { addNews, farmIds, firstIds, isFarm, isPitcher } = __require('core/world.js');
+
+const ROLE = { SP: '선발', RP: '불펜' };
+const won = (v) => v.toLocaleString('en-US');
+const own = (o, k) => (o && typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : null);
+
+// label: 버튼 글자, kind: mutate(선수단이 바뀜) | navigate(화면 이동)
+const ACTIONS = {
+  callup: { label: '1군 콜업', kind: 'mutate' },
+  senddown: { label: '2군 말소', kind: 'mutate' },
+  incentive: { label: '성과 옵션 변경', kind: 'mutate' },
+  'fa-offer': { label: 'FA 영입', kind: 'mutate' },
+  'foreign-sign': { label: '외국인 영입', kind: 'mutate' },
+  'draft-pick': { label: '신인 지명', kind: 'mutate' },
+  'trade-view': { label: '트레이드 보기', kind: 'navigate', to: 'front-office', opts: (id) => ({ tab: 'trade', give: id }) },
+  'military-view': { label: '병역 정하기', kind: 'navigate', to: 'front-office', opts: () => ({ tab: 'military' }) },
+};
+
+const kindOf = (ctx, ids, p) => ids.map((x) => ctx.players[x]).filter((x) => isPitcher(x) === isPitcher(p));
+const healthy = (data) => (p) => daysLeft(data, p.id) === 0;
+
+// 우리 선수를 움직일 수 없는 이유. 괜찮으면 null
+function stuckReason(data, p) {
+  if (isServing(p)) return `${DUTY_NAME[p.military.kind]} 복무 중 · ${p.military.until}시즌에 돌아옵니다`;
+  return data.retirees.some((r) => r.id === p.id) ? '은퇴를 앞둔 선수입니다' : null;
+}
+
+function mineActions(season, p) {
+  const { data, ctx } = season;
+  const { world } = data;
+  const farm = isFarm(world, p);
+  const stuck = stuckReason(data, p);
+  const left = daysLeft(data, p.id);
+  const hurt = left > 0 ? `부상 중 · ${left}일 뒤 돌아옵니다` : null;
+  const noSub = () => (kindOf(ctx, farmIds(world.teams[p.teamId]), p).some(healthy(data)) ? null : '올릴 수 있는 2군 선수가 없습니다');
+  return [
+    farm || isServing(p) ? ['callup', stuck ?? hurt] : ['senddown', stuck ?? hurt ?? noSub()],
+    ['incentive', stuck],
+    isPending(p) && ['military-view', null],
+    ['trade-view', stuck ?? (farm ? '1군 선수만 트레이드할 수 있습니다' : tradeOpen(season) ?? tiedReason(data, p))],
+  ].filter(Boolean);
+}
+
+function marketActions(season, id) {
+  const { data } = season;
+  if (data.faMarket.includes(id)) return [['fa-offer', closedReason(season)]];
+  if (data.scoutPool.includes(id)) return [['foreign-sign', closedReason(season)]];
+  if (data.draft?.available.includes(id)) return [['draft-pick', data.phase !== 'offseason' || data.draft.done ? '드래프트가 끝났습니다' : draftState(season).myTurn ? null : '우리 차례가 아닙니다']];
+  return [];
+}
+
+// [{ key, label, enabled, reason, kind }]. busy: 경기 중처럼 선수단을 통째로 못 바꾸는 이유(앱이 알려 준다)
+function actionsOf(season, id, { busy = null } = {}) {
+  const p = own(season?.data.world?.players, id);
+  if (!p) return [];
+  const list = p.teamId ? (p.teamId === season.data.userTeam ? mineActions(season, p) : []) : marketActions(season, id);
+  return list.map(([key, why]) => ({ key, label: ACTIONS[key].label, enabled: !(busy ?? why), reason: busy ?? why ?? '', kind: ACTIONS[key].kind }));
+}
+
+// 확인 창에 띄울 내용 { title, note, ok, auto?, pick?, choices }. auto가 있으면 고르지 않고 맡길 수 있고, pick은 처음 골라 둔 것
+function actionPlan(season, id, key) {
+  const { data, ctx } = season;
+  const p = ctx.players[id];
+  const team = data.world.teams[data.userTeam];
+  const row = (x) => ({ id: x.id, name: x.name, sub: `${ROLE[x.role] ?? POS_NAME[x.pos]} · ${x.age}세 · 종합 ${overall(x)} · ${won(x.salary)}만` });
+  const list = (ids, dir) => kindOf(ctx, ids, p).sort((a, b) => (overall(a) - overall(b)) * dir || (a.id < b.id ? -1 : 1));
+  const deal = p.demand && `${formatWon(p.demand.salary)} × ${p.demand.years}년`;
+  const sign = (note) => ({ title: `${p.name} 영입`, note: `요구 조건 ${deal}. 대신 내보낼 선수를 고르세요.`, ok: '영입', auto: note, choices: list(firstIds(team), 1).map(row) });
+  switch (key) {
+    case 'callup': return { title: `${p.name} 1군 콜업`, note: '2군으로 내려갈 선수를 고르세요. 자리가 비어 있으면 맡겨 두면 됩니다.', ok: '콜업', auto: '코치에게 맡기기', choices: list(firstIds(team), 1).map(row) };
+    case 'senddown': return { title: `${p.name} 2군 말소`, note: '대신 올라올 2군 선수를 고르세요.', ok: '말소', auto: '코치에게 맡기기', choices: list(farmIds(team), -1).filter(healthy(data)).map(row) };
+    case 'incentive': {
+      const now = data.world.players[id].incentive ?? 'none';
+      const all = incentivesFor(p);
+      const choices = all.filter((k) => k !== now).map((k) => ({ id: k, name: INCENTIVES[k].name, sub: INCENTIVES[k].desc ?? '옵션을 걸지 않습니다' }));
+      return { title: `${p.name} 성과 옵션`, note: `지금 옵션: ${INCENTIVES[now].name}. 달성하면 스폰서 후원금이 예산으로 들어옵니다.`, ok: '변경', pick: all[(all.indexOf(now) + 1) % all.length], choices };
+    }
+    case 'fa-offer': return sign('자리가 비면 그대로, 꽉 찼으면 가장 약한 선수 방출');
+    case 'foreign-sign': return sign('자리가 비면 그대로, 꽉 찼으면 가장 약한 국내 선수 방출');
+    case 'draft-pick': return { title: `${p.name} 지명`, note: '우리 차례에 이 선수를 지명합니다. 지명한 신인은 2군에서 시작합니다.', ok: '지명', choices: [] };
+    default: return null;
+  }
+}
+
+// 바꾸는 행동 실행. pick은 확인 창에서 고른 것(없으면 창의 기본값과 같다). 거래 함수처럼 { ok, season, message } 또는 { ok: false, reason }
+function runAction(season, id, key, pick) {
+  const a = actionsOf(season, id).find((x) => x.key === key);
+  if (!a?.enabled) return { ok: false, reason: a?.reason ?? '지금 이 선수에게 할 수 없는 일입니다' };
+  switch (key) {
+    case 'callup': return callUp(season, id, pick);
+    case 'senddown': return sendDown(season, id, pick);
+    case 'fa-offer': return signFA(season, id, { downId: pick });
+    case 'foreign-sign': return signForeign(season, id, { downId: pick });
+    case 'incentive': {
+      const before = INCENTIVES[season.data.world.players[id].incentive ?? 'none'].name;
+      const r = setIncentive(season, id, pick ?? actionPlan(season, id, key).pick);
+      if (!r.ok) return r;
+      const message = `${r.name} 성과 옵션 변경 · ${before} → ${r.typeName}`;
+      addNews(r.season.data, 'incentive', `💰 ${message}`);
+      return { ...r, message };
+    }
+    case 'draft-pick': {
+      const r = draftPick(season, id);
+      return r.ok ? { ...r, message: `${r.name} 지명 · 2군에서 시작합니다` } : r;
+    }
+    default: return { ok: false, reason: '화면을 옮기는 행동입니다' };
+  }
+}
+
+__exports.ACTIONS = ACTIONS;
+__exports.actionsOf = actionsOf;
+__exports.actionPlan = actionPlan;
+__exports.runAction = runAction;
+});
+
+__define('core/narrative.js', function (__exports, __require) {
+"use strict";
+// 한 줄 서사: 프로필 맨 위에서 그 선수의 '지금'을 한 문장으로 말한다. 있는 값만 읽는 순수 함수라 난수도 저장 칸도 없다.
+// 재료 하나 = 앞에 놓는 말(lead) + 선수를 꾸미는 말(tail). 'lead, tail 선수' 또는 'tail 선수, lead'로 잇는다.
+const { BALANCE } = __require('core/balance.js');
+const { mixSeed } = __require('core/rng.js');
+const { battingRates, pitchingRates } = __require('core/stats.js');
+const { josa } = __require('core/textcast.js');
+
+const MAX_LEN = 60;
+const DUTY_AGE = BALANCE.military.eligibleAge;
+const LAST_DUTY = BALANCE.military.maxAge;
+// 통산 이정표 [칸, 이름, 단위, 간격, 이만큼 남으면 임박]
+const GOALS = {
+  b: [['hr', '홈런', '개', 50, 6], ['h', '안타', '개', 500, 25], ['rbi', '타점', '점', 250, 15], ['sb', '도루', '개', 50, 5]],
+  p: [['w', '승', '승', 50, 4], ['sv', '세이브', '개', 50, 6], ['k', '탈삼진', '개', 500, 30], ['hld', '홀드', '개', 50, 5]],
+};
+// 연속 시즌 기록 [칸, 이름, 기준]
+const STREAKS = { b: [['hr', '홈런', 20], ['sb', '도루', 20], ['h', '안타', 150]], p: [['w', '승', 10], ['sv', '세이브', 20], ['k', '탈삼진', 150]] };
+const BEST = {
+  contact: [['무기는 정확한 방망이', '맞히는 재주로 살아가는'], ['공만 보이면 나가는 방망이', '방망이가 정교한']],
+  power: [['무기는 한 방', '한 방을 노리는'], ['걸리면 담장 밖', '담장을 바라보고 휘두르는']],
+  eye: [['무기는 밝은 눈', '나쁜 공에 손대지 않는'], ['투수가 싫어하는 선구안', '공을 오래 보는']],
+  speed: [['무기는 빠른 발', '발로 상대를 흔드는'], ['누상의 골칫거리', '한 베이스를 더 노리는']],
+  glove: [['무기는 단단한 글러브', '수비로 제 몫을 하는'], ['방망이보다 먼저 빛나는 글러브', '어려운 타구를 쉽게 잡는']],
+  stuff: [['무기는 묵직한 구위', '힘으로 윽박지르는'], ['알고도 못 치는 공', '구위로 밀어붙이는']],
+  control: [['무기는 날카로운 제구', '코너를 찌르는'], ['볼넷은 남의 이야기', '스트라이크존 구석을 쓰는']],
+  stamina: [['무기는 지치지 않는 어깨', '길게 버텨 주는'], ['불펜을 쉬게 해 주는 어깨', '많은 공을 던져 주는']],
+};
+const DRAFT = {
+  A: [['스카우트들의 눈이 모인 이름', '첫 지명 후보로 거론되는'], ['이번 드래프트의 대어', '어느 구단이든 탐내는']],
+  B: [['다듬으면 주전감이라는 평가', '지명 순서를 기다리는'], ['스카우트 수첩에 동그라미', '성장이 기대되는']],
+  C: [['시간이 필요한 원석', '긴 호흡으로 지켜봐야 할'], ['당장보다 몇 해 뒤가 궁금한 이름', '이름이 불리기를 기다리는']],
+  D: [['낮은 평가에도 꺾이지 않는 마음', '마지막 기회를 노리는'], ['반전을 꿈꾸는 도전자', '프로의 문을 두드리는']],
+};
+
+const pickBy = (id, key, list) => list[mixSeed('v072:say', id, key) % list.length];
+const sumOf = (m, side, k) => (m.career?.[side][k] ?? 0) + (m.seasonLine?.[side]?.[k] ?? 0);
+const jobOf = (m) => (m.role === 'SP' ? '선발 투수' : m.role === 'RP' ? '불펜 투수' : m.posName);
+
+function milestone(m, side) {
+  const near = GOALS[side].map(([k, name, unit, step, close]) => {
+    const now = sumOf(m, side, k);
+    const goal = Math.ceil((now + 1) / step) * step;
+    return { goal, name, unit, left: goal - now, close };
+  }).filter((x) => x.left <= x.close).sort((a, b) => a.left / a.close - b.left / b.close)[0];
+  return near && [`통산 ${near.goal}${near.name}까지 ${near.left}${near.unit}`, `통산 ${near.goal}${near.name}에 ${near.left}${near.unit}만을 남긴`];
+}
+
+// 올해 막 넘어선 이정표
+function passed(m, side) {
+  const x = GOALS[side].map(([k, name, , step]) => ({ name, goal: Math.floor(sumOf(m, side, k) / step) * step, before: m.career[side][k] })).find((g) => g.goal > g.before && g.goal > 0);
+  return x && [`올해 통산 ${x.goal}${x.name} 돌파`, `올해 통산 ${x.goal}${josa(x.name, '을', '를')} 넘어선`];
+}
+
+function streak(m, h, side, { year, off }) {
+  const years = new Map((h?.seasons ?? []).map((x) => [x.year, x[side]]));
+  for (const [k, name, min] of STREAKS[side]) {
+    let n = (m.seasonLine?.[side]?.[k] ?? 0) >= min ? 1 : 0;
+    if (!n && off) continue; // 시즌이 끝났는데 못 채웠으면 끊긴 것이다
+    for (let y = year - 1; (years.get(y)?.[k] ?? 0) >= min; y--) n += 1;
+    if (n >= 2) return [`${n}년 연속 ${min}${name}`, `${n}년 연속 ${min}${josa(name, '을', '를')} 채운`];
+  }
+  return null;
+}
+
+// 올해 성적에서 가장 말할 만한 것 하나
+function yearTalk(m, side) {
+  const s = m.seasonLine?.[side];
+  if (side === 'b') {
+    if (!s || s.pa < 80) return null;
+    const r = battingRates(s);
+    if (s.hr >= 15) return [`올해만 ${s.hr}홈런`, `올해 담장을 ${s.hr}번 넘긴`];
+    if (r.avg >= 0.31) return ['식을 줄 모르는 방망이', '3할이 넘는 타율로 한 해를 끌고 가는'];
+    if (s.sb >= 15) return [`벌써 ${s.sb}도루`, `올해 ${s.sb}번이나 베이스를 훔친`];
+    if (r.avg < 0.2) return ['깊은 잠에 빠진 방망이', '1할대 타율에 갇힌'];
+    if (r.avg < 0.225) return ['안타 하나가 아쉬운 시즌', '타격감을 찾아 헤매는'];
+    return r.ops >= 0.85 ? ['타선의 중심', '나올 때마다 기대를 모으는'] : null;
+  }
+  if (!s || s.outs < 60) return null;
+  const { era } = pitchingRates(s);
+  if (s.sv >= 12) return [`올해 ${s.sv}세이브`, '팀의 뒷문을 걸어 잠그는'];
+  if (s.w >= 10) return [`올해 ${s.w}승`, '두 자릿수 승리를 쌓은'];
+  if (era < 3) return ['좀처럼 열리지 않는 홈', '짠물 투구를 이어 가는'];
+  if (s.hld >= 12) return [`올해 ${s.hld}홀드`, '이기는 경기의 허리를 맡은'];
+  return era >= 6 ? ['유난히 길게 느껴지는 마운드', '올해 마운드에서 고전하는'] : null;
+}
+
+function lastYear(h, side, year) {
+  const s = h?.seasons?.find((x) => x.year === year - 1)?.[side];
+  if (!s) return null;
+  if (side === 'b') return s.hr >= 15 ? [`지난해 ${s.hr}홈런`, `지난해 홈런 ${s.hr}개를 친`] : s.pa >= 300 && battingRates(s).avg >= 0.3 ? ['지난해 3할 타자', '지난해 3할을 친'] : null;
+  return s.w >= 10 ? [`지난해 ${s.w}승`, `지난해 ${s.w}승을 거둔`] : s.sv >= 15 ? [`지난해 ${s.sv}세이브`, `지난해 세이브 ${s.sv}개를 올린`] : null;
+}
+
+function stage(m) {
+  const { age } = m;
+  if (m.rookie) return ['설레는 첫 시즌', '프로 첫 시즌을 맞은'];
+  if (age <= 22) return ['이제부터가 시작', '이제 막 출발선에 선'];
+  if (age <= 26) return (m.potential ?? 0) - m.overall >= 6 ? ['오늘보다 내일', '성장 곡선이 가파른'] : ['자리를 굳혀 가는 시간', '한 해 한 해 단단해지는'];
+  if (age <= 31) return ['지금이 전성기', '야구에 눈을 뜬'];
+  return age <= 34 ? ['여전한 노련함', '산전수전을 다 겪은'] : ['커리어의 황혼', '마지막 불꽃을 태우는'];
+}
+
+// 재료를 [중요도, lead, tail]로 모은다. 중요도가 작을수록 먼저 말한다.
+function materials(season, p, m, h) {
+  const { data } = season;
+  const { id } = m;
+  const { year } = data;
+  const off = data.phase === 'offseason';
+  const side = m.isPitcher ? 'p' : 'b';
+  const list = [];
+  const add = (rank, talk) => talk && list.push([rank, ...talk]);
+  const serving = m.military.status === 'serving';
+  const free = !m.teamId;
+  if (serving) add(10, [`${p.military.until}시즌 복귀 예정`, `${p.military.kind === 'sangmu' ? '상무' : '현역'} 복무를 하며 ${p.military.until}시즌을 기다리는`]);
+  if (m.retiring) add(20, pickBy(id, 'bye', [['이제 남은 것은 작별 인사', '은퇴를 앞둔'], ['정든 그라운드와의 이별', '유니폼을 벗기로 한']]));
+  if (m.career) add(30, milestone(m, side) ?? passed(m, side));
+  if (m.military.status === 'pending') add(40, m.age + 1 >= LAST_DUTY ? ['더는 미룰 수 없는 입대', '입대를 더 미룰 수 없는'] : off ? ['입대냐 한 해 더냐', '이번 스토브리그가 입대 갈림길인'] : ['다가오는 입대', '다음 스토브리그가 입대 갈림길인']);
+  else if (!off && !m.foreign && !p.military && m.age + 1 >= DUTY_AGE) add(40, ['입대 전 마지막 시즌일지도', '다음 스토브리그가 입대 갈림길인']);
+  if (m.military.golden && year - (p.military.year ?? 0) <= 1) add(45, ['금빛 메달과 가벼워진 어깨', '메달로 병역을 면제받은']);
+  if (m.injured) add(50, [`복귀까지 ${m.daysLeft}일`, '부상으로 잠시 멈춘']);
+  if (free) add(52, m.foreign ? null : pickBy(id, 'fa', [['시장에 나온 이름', '새 팀을 찾는'], ['전화를 기다리는 시간', '새 유니폼을 기다리는']]));
+  const run = streak(m, h, side, { year, off });
+  add(56, run);
+  const recent = m.awards.find((x) => x.year >= year - 1);
+  if (recent) add(58, [`${recent.year === year ? '올해' : '지난해'} ${recent.names[0]}`, `${recent.year === year ? '올해' : '지난해'} ${josa(recent.names[0], '을', '를')} 거머쥔`]);
+  if (m.unit === 'farm') add(60, (m.potential ?? 0) >= 77 ? ['2군이 숨겨 둔 기대주', '1군이 눈여겨보는 2군'] : pickBy(id, 'farm', [['1군 문턱에서 대기 중', '2군에서 콜업을 기다리는'], ['기회는 준비된 사람에게', '2군에서 땀 흘리는']]));
+  if (serving || m.retiring) {
+    add(90, m.traits[0] && [`별명은 '${m.traits[0].name}'`, `'${m.traits[0].name}' 소리를 듣던`]);
+    add(95, ['팬들이 잊지 않은 이름', serving ? '군복을 입은' : '오래 사랑받은']);
+    return list;
+  }
+  if (!run) add(62, yearTalk(m, side) ?? lastYear(h, side, year));
+  if (!off && !free && m.years === 1 && m.unit === 'first') add(64, m.foreign ? ['계약은 올해까지', '재계약을 걸고 뛰는'] : ['올해가 계약 마지막 해', 'FA를 앞둔']);
+  if (m.intl[0]?.year >= year - 1) add(66, ['태극마크의 기억', '대표팀에 다녀온']);
+  // 나머지는 급하지 않은 이야기라 선수마다 순서를 달리해 문장이 비슷해지지 않게 한다
+  const soft = (key, talk) => add(70 + (mixSeed('v072:order', id, key) % 20), talk);
+  if (!off && m.cond === 2) add(68, pickBy(id, 'up', [['오늘 몸 상태는 최고', '몸이 가장 가벼운'], ['공이 크게 보이는 날', '발걸음이 가벼운']].map((x, i) => (i && m.isPitcher ? ['살아 있는 공 끝', '어깨가 가벼운'] : x))));
+  if (!off && m.cond === -2) add(68, ['오늘은 쉬어 가도 좋을 날', '몸이 무거운']);
+  if (!off && m.form >= 5) soft('form', ['무언가 다른 한 해', '한 해 내내 폼이 좋은']);
+  if (!off && m.form <= -5) soft('form', ['잃어버린 폼을 찾아서', '올해 폼이 올라오지 않는']);
+  if (m.traits[0]) soft('trait', [`별명은 '${m.traits[0].name}'`, `'${m.traits[0].name}' 소리를 듣는`]);
+  const best = [...m.attrs].sort((a, b) => b.value - a.value)[0];
+  soft('best', pickBy(id, 'best', BEST[best.key]));
+  soft('stage', stage(m));
+  return list;
+}
+
+// 스카우트 추정 선수: 숫자를 하나도 쓰지 않는다. 스카우트가 이미 공개한 등급과 평만 옮긴다.
+function scouted(m, p) {
+  const job = m.isPitcher ? jobOf(m) : m.pos === 'C' ? '포수' : m.pos === 'DH' ? '지명타자' : `${m.pos.endsWith('F') ? '외' : '내'}야수`; // '1루수'의 숫자도 피한다
+  const hand = m.isPitcher ? (m.throws === 'L' ? '왼손 ' : '') : m.bats === 'L' ? '왼손 타자 ' : '';
+  if (p.foreign) {
+    const [, style = '', risk = ''] = m.scouting.note.split(' · ');
+    const risky = { '새 리그 적응이 관건': '새 리그 적응이 관건인', '기록이 꾸준합니다': '기록이 꾸준한', '터지면 대박, 아니면 쪽박': '대박과 쪽박 사이에 선' }[risk] ?? '바다를 건너온';
+    return `${style}, ${risky} ${hand && m.isPitcher ? hand : ''}외국인 ${job}`;
+  }
+  const [lead, tail] = pickBy(m.id, 'draft', DRAFT[m.scouting.grade[0]] ?? DRAFT.D);
+  return mixSeed('v072:form', m.id) % 2 ? `${lead}, ${tail} ${hand}${job}` : `${tail} 신인 ${job}, ${lead}`;
+}
+
+// m: 프로필 모델(서사·행동을 붙이기 전), p: 선수, h: 통산 원본
+function narrativeOf(season, p, m, h) {
+  if (!season.data.world) return ''; // 나만의 선수 시즌
+  if (m.scouting) return scouted(m, p);
+  const list = materials(season, p, m, h).sort((a, b) => a[0] - b[0]);
+  const who = `${m.age}세 ${m.foreign ? '외국인 ' : ''}${jobOf(m)}`;
+  const [a, b, c] = list;
+  const flip = mixSeed('v072:form', m.id) % 2;
+  const text = flip ? `${a[2]} ${who}, ${b[1]}` : `${a[1]}, ${b[2]} ${who}`;
+  // 셋째 재료도 급한 이야기면 덧붙인다
+  const more = c && c[0] <= 64 && !flip ? `${text}, ${c[1]}` : c && c[0] <= 64 ? `${c[1]}, ${text}` : text;
+  return more.length <= MAX_LEN ? more : text;
+}
+
+// 리그를 떠난 선수. 남은 것은 통산뿐이다.
+function farewellLine(m) {
+  const job = jobOf(m);
+  const how = m.overseas[0] ? `${josa(m.overseas[0].league, '으로', '로')} 떠난` : '리그를 떠난';
+  const c = m.career;
+  if (!c) return `${how} ${job}`;
+  const best = GOALS[m.isPitcher ? 'p' : 'b'].map(([k, name]) => [c[m.isPitcher ? 'p' : 'b'][k], name]);
+  const [n, name] = m.isPitcher ? best.slice(0, 2).sort((a, b) => b[0] - a[0])[0] : best[0][0] >= 20 ? best[0] : best[1];
+  return `${c.seasons}시즌 동안 ${n ? `${n}${josa(name, '을', '를')} 남기고` : '그라운드를 지키고'} ${how} ${job}`;
+}
+
+__exports.narrativeOf = narrativeOf;
+__exports.farewellLine = farewellLine;
+});
+
 __define('core/playerProfile.js', function (__exports, __require) {
 "use strict";
 // 선수 프로필 모델. 등급·병역 라벨·연도별 기록 문구는 여기서만 만들고, 화면은 받은 값을 그리기만 한다.
@@ -9690,6 +10101,9 @@ const { DUTY_NAME, defaultMilitary, isServing } = __require('core/duty.js');
 const { INCENTIVES } = __require('core/frontOffice.js');
 const { INTL_RESULT } = __require('core/international.js');
 const { daysLeft } = __require('core/farm.js');
+const { isArchived } = __require('core/careerArchive.js');
+const { farewellLine, narrativeOf } = __require('core/narrative.js');
+const { actionsOf } = __require('core/playerActions.js');
 const { BAT_KEYS, PIT_KEYS, addLine, battingRates, emptyLine, pitchingRates, rate3 } = __require('core/stats.js');
 const { POS_NAME, overall } = __require('core/roster.js');
 const { TRAITS, traitsOf } = __require('core/traits.js');
@@ -9772,12 +10186,36 @@ function scoutingOf(data, p) {
   return null;
 }
 
-function profileOf(season, ref) {
+// 연도별 줄. 떠난 선수의 합산 줄은 merged(합친 시즌 수)와 from(첫해, 모르면 null)을 가진다.
+function seasonRows(ctx, h) {
+  return (h?.seasons ?? []).map((x) => ({
+    year: x.year, teamId: x.teamId ?? null, teamShort: own(ctx.teams, x.teamId)?.short ?? '무소속', role: x.p?.g ? '투수' : '타자', line: yearLine(x), ...(x.count > 1 ? { merged: x.count, from: x.from } : {}),
+  })).sort(byYear).slice(0, SEASON_ROWS);
+}
+
+// 이미 리그를 떠난 선수. 명함(gone)과 통산만 남아 있어 능력치·계약은 비어 있다.
+function departedOf(data, ctx, id) {
+  const h = historyOf(data, id);
+  if (!isArchived(h) || !h.gone.name) return null;
+  const { name, pos, role = null, age } = h.gone;
+  const last = own(ctx.teams, h.seasons.at(-1)?.teamId);
+  const m = {
+    id, name, number: null, age, teamId: null, teamName: last ? `마지막 소속 ${last.name}` : '리그를 떠남', teamShort: last?.short ?? '무소속', faFrom: null, departed: true,
+    pos, posName: POS_NAME[pos], role, roleName: ROLE_NAME[role] ?? POS_NAME[pos], isPitcher: Boolean(role), throws: null, bats: null, handLabel: '', armSlot: null, armSlotName: null,
+    overall: null, potential: null, grade: null, scouting: null, cond: 0, form: 0, traits: [], salary: null, years: null, demand: null, incentiveName: '없음', signed: null, serviceYears: null,
+    rookie: false, foreign: false, retiring: false, injured: false, daysLeft: 0, unit: null, mine: false, tracked: true, attrs: [], extra: [], pitches: [], speed: null, seasonLine: null,
+    career: careerOf(h), seasons: seasonRows(ctx, h), awards: awardRows(data, id), intl: intlRows(data, id), overseas: overseasRows(data, id), military: { status: 'none', kind: null, year: null, label: '—', detail: '', golden: false },
+  };
+  return { ...m, narrative: farewellLine(m), actions: [] };
+}
+
+// opts.busy: 경기 중처럼 지금 선수단을 바꿀 수 없는 이유(앱이 알려 준다)
+function profileOf(season, ref, { busy = null } = {}) {
   const id = ref && typeof ref === 'object' ? ref.id : ref;
   const { data, ctx } = season ?? {};
   // 명단에는 월드가 먼저지만, 성장·컨디션까지 붙은 지금 값은 ctx에 있다.
   const p = own(ctx?.players, id) ?? own(data?.world?.players, id);
-  if (!p) return null;
+  if (!p) return data ? departedOf(data, ctx, id) : null;
   const { world } = data;
   const team = own(ctx.teams, p.teamId);
   const pitcher = Boolean(p.role);
@@ -9788,9 +10226,9 @@ function profileOf(season, ref) {
   const h = historyOf(data, id);
   const left = daysLeft(data, id);
   const roleName = ROLE_NAME[p.role] ?? POS_NAME[p.pos];
-  return {
+  const m = {
     id, name: p.name, number: p.number ?? null, age: p.age,
-    teamId: team ? p.teamId : null, teamName: team?.name ?? '무소속', teamShort: team?.short ?? '무소속', faFrom: own(ctx.teams, p.faFrom)?.short ?? null,
+    teamId: team ? p.teamId : null, teamName: team?.name ?? '무소속', teamShort: team?.short ?? '무소속', faFrom: own(ctx.teams, p.faFrom)?.short ?? null, departed: false,
     pos: p.pos, posName: POS_NAME[p.pos], role: p.role ?? null, roleName, isPitcher: pitcher,
     throws: p.throws, bats: p.bats, handLabel: `${HAND[p.throws] ?? '우'}투${HAND[p.bats] ?? '우'}타`,
     armSlot: slot, armSlotName: slot && BALANCE.armSlot[slot].name,
@@ -9804,9 +10242,10 @@ function profileOf(season, ref) {
     pitches: pitcher ? pitchesOf(p.pitches) : [], speed: pitcher ? p.speed : null,
     seasonLine: stats ? { ...(stats.b ? { b: { ...stats.b } } : {}), ...(stats.p ? { p: { ...stats.p } } : {}) } : null,
     career: careerOf(h),
-    seasons: (h?.seasons ?? []).map((x) => ({ year: x.year, teamId: x.teamId ?? null, teamShort: own(ctx.teams, x.teamId)?.short ?? '무소속', role: x.p?.g ? '투수' : '타자', line: yearLine(x) })).sort(byYear).slice(0, SEASON_ROWS),
+    seasons: seasonRows(ctx, h),
     awards: awardRows(data, id), intl: intlRows(data, id), overseas: overseasRows(data, id), military: militaryOf(p),
   };
+  return { ...m, narrative: narrativeOf(season, p, m, h), actions: actionsOf(season, id, { busy }) };
 }
 
 // 스토브리그 은퇴자의 헌정 모델. 인터뷰는 이미 나온 은퇴 소식을 다시 쓴다.
@@ -13807,6 +14246,31 @@ function createDerby(app) {
 __exports.createDerby = createDerby;
 });
 
+__define('ui/choose.js', function (__exports, __require) {
+"use strict";
+// 확인 창 안에서 하나를 고르는 목록. 단장실 거래와 프로필 빠른 행동이 함께 쓴다.
+const { dialog, fill, h } = __require('ui/dom.js');
+
+// o: { title, note, choices: [{ id, name, sub, tags? }], auto?, pick?, ok }. auto가 있으면 고르지 않고 맡길 수 있다.
+function choose(root, o, onOk, onCancel) {
+  let picked = o.auto ? '' : o.pick ?? o.choices[0]?.id ?? '';
+  const list = [...(o.auto ? [{ id: '', name: o.auto }] : []), ...o.choices];
+  const box = h('div', { class: 'fo-pick', role: 'group', 'aria-label': o.title });
+  const paint = () => fill(box, list.map((p) => h('button', {
+    type: 'button', class: 'chip-btn', testid: `fo-pick-${p.id || 'auto'}`, 'aria-pressed': String(p.id === picked), onclick: () => {
+      picked = p.id;
+      paint();
+      box.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    },
+  }, h('b', {}, p.name, p.tags), p.sub && h('small', {}, p.sub))));
+  paint();
+  return dialog(root, o.title, [h('p', { class: 'dim' }, o.note), list.length > 0 && box].filter(Boolean),
+    [{ label: o.ok, testid: 'dlg-ok', primary: true, run: () => onOk(picked || undefined) }, { label: '취소', testid: 'dlg-cancel', run: onCancel }]);
+}
+
+__exports.choose = choose;
+});
+
 __define('ui/playerProfile.js', function (__exports, __require) {
 "use strict";
 // 선수 프로필 모달. 값과 라벨은 core/playerProfile.js가 만들고, 여기서는 그리기와 열고 닫기만 한다.
@@ -13814,7 +14278,9 @@ const { hallProfileOf, profileOf, retireeOf } = __require('core/playerProfile.js
 const { awardBadge } = __require('core/awards.js');
 const { formatWon } = __require('core/club.js');
 const { battingRates, ipText, pitchingRates, rate3 } = __require('core/stats.js');
-const { button, fill, h } = __require('ui/dom.js');
+const { actionPlan } = __require('core/playerActions.js');
+const { button, fill, h, toast } = __require('ui/dom.js');
+const { choose } = __require('ui/choose.js');
 const { condTag } = __require('ui/fans.js');
 const { portrait } = __require('ui/portrait.js');
 
@@ -13876,12 +14342,13 @@ const VIEW = {
   stats(m) {
     const c = m.career;
     return [
-      h('h3', {}, '올 시즌'),
-      h('div', { testid: 'pp-season-line' }, lineCells(m, m.seasonLine) ?? none('아직 이번 시즌 기록이 없습니다')),
-      h('h3', {}, '통산', c && h('small', {}, ` 지난 시즌까지 ${c.seasons}시즌`)),
+      !m.departed && [h('h3', {}, '올 시즌'), h('div', { testid: 'pp-season-line' }, lineCells(m, m.seasonLine) ?? none('아직 이번 시즌 기록이 없습니다'))],
+      h('h3', {}, '통산', c && h('small', {}, m.departed ? ` ${c.seasons}시즌` : ` 지난 시즌까지 ${c.seasons}시즌`)),
       c ? h('div', { testid: 'pp-career-line' }, lineCells(m, c) ?? none('통산 기록이 없습니다'), m.serviceYears > c.seasons && h('p', { class: 'pp-note' }, '기록을 쌓기 시작한 시즌부터의 합계입니다. 그전 시즌은 남아 있지 않습니다.'))
         : h('p', { class: 'dim', testid: 'pp-career-note' }, m.tracked ? '통산 기록은 이번 시즌이 끝난 뒤부터 쌓입니다' : '통산 기록은 나만의 구단 시즌에서만 쌓입니다'),
-      m.seasons.length > 0 && [h('h3', {}, '연도별'), h('ul', { class: 'pp-years' }, m.seasons.map((x) => h('li', { testid: `pp-season-row-${x.year}` }, h('b', {}, String(x.year)), h('span', { class: x.teamId === m.teamId ? '' : 'moved' }, x.teamShort), h('span', { class: 'line' }, x.line))))],
+      m.seasons.length > 0 && [h('h3', {}, '연도별'), h('ul', { class: 'pp-years' }, m.seasons.map((x) => h('li', { testid: `pp-season-row-${x.year}` },
+        h('b', {}, x.merged ? `${x.from ?? ''}~${x.year}` : String(x.year)), h('span', { class: m.departed || x.teamId === m.teamId ? '' : 'moved' }, x.teamShort), x.merged && h('em', { class: 'fo-badge' }, `${x.merged}시즌 합산`), h('span', { class: 'line' }, x.line)))),
+        m.departed && h('p', { class: 'pp-note' }, '리그를 떠난 선수의 연도별 기록은 한 줄로 합쳐 보관합니다. 통산 합계와 수상은 그대로입니다.')],
     ];
   },
   contract(m) {
@@ -13925,16 +14392,27 @@ function createPlayerProfile(app) {
   let box = null;
   let from = null; // 닫으면 돌아갈 요소
   let fromId = null; // 그 사이 화면이 다시 그려졌을 때 찾을 testid
+  let view = null; // 열려 있는 선수 프로필 { id, tab, live } — 행동을 실행한 뒤 같은 자리에 다시 그린다
 
   const isOpen = () => Boolean(box?.isConnected);
+
+  // 닫은 뒤 돌아갈 곳: 눌렀던 요소 → 같은 testid → 같은 선수의 다른 이름 버튼(콜업하면 2군 목록에서 1군 목록으로 옮겨 간다) → 화면의 첫 버튼
+  function returnTo(host, el, testid, id) {
+    if (el?.isConnected) return el;
+    if (!el) return null;
+    const find = (q) => host?.querySelector(q);
+    return (testid && find(`[data-testid="${CSS.escape(testid)}"]`)) || (id && find(`[data-testid$="-profile-${CSS.escape(id)}"]`)) || find('button:not(:disabled)');
+  }
 
   function close() {
     window.removeEventListener('keydown', onKey, true);
     if (!box) return;
     const host = box.parentElement;
+    const id = view?.id;
     box.remove();
     box = null;
-    const back = from?.isConnected ? from : fromId && host?.querySelector(`[data-testid="${CSS.escape(fromId)}"]`);
+    view = null;
+    const back = returnTo(host, from, fromId, id);
     from = null;
     back?.focus?.({ preventScroll: true });
   }
@@ -13945,12 +14423,15 @@ function createPlayerProfile(app) {
       close();
       return;
     }
+    // 프로필 위에 확인 창이 떠 있으면 키는 그 창의 것이다
+    const top = [...box.parentElement.querySelectorAll('.dialog-back')].at(-1);
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopImmediatePropagation();
-      close();
+      if (top === box) close();
+      else top.querySelector('[data-testid="dlg-cancel"], [data-back="close"]')?.click();
     } else if (e.key === 'Tab') {
-      const list = [...box.querySelectorAll('button, .pp-body')];
+      const list = [...top.querySelectorAll('button:not(:disabled), .pp-body')];
       const at = list.indexOf(document.activeElement);
       const next = e.shiftKey ? at - 1 : at + 1;
       if (at >= 0 && next >= 0 && next < list.length) return;
@@ -13978,33 +14459,95 @@ function createPlayerProfile(app) {
   const face = (p) => h('div', { class: 'pp-portrait', testid: 'pp-portrait' }, portrait(app, p, { size: 112 }));
   const bodyBox = (...kids) => h('div', { class: 'pp-body', testid: 'pp-body', tabindex: '0' }, kids);
 
+  // ── 빠른 행동 ──
+  // 조건과 사유는 모델(core/playerActions.js)이 정한다. 여기서는 누르면 묻고, 고른 대로 App.profileAction에 넘긴다.
+  const actBtn = (key) => box?.querySelector(`[data-testid="pp-act-${key}"]:not(:disabled)`);
+
+  function press(id, a) {
+    // 버튼을 그린 뒤 경기를 열었거나 다른 길로 상황이 바뀌었을 수 있어 실행 쪽에서 다시 검사한다
+    if (a.kind === 'navigate') {
+      const r = app.profileAction(id, a.key);
+      if (!r.ok) toast(r.reason);
+      return;
+    }
+    const root = box.parentElement;
+    const cancel = () => actBtn(a.key)?.focus({ preventScroll: true });
+    const shut = choose(root, actionPlan(app.season, id, a.key), (pick) => {
+      const r = app.profileAction(id, a.key, pick);
+      if (!isOpen()) toast(r.ok ? r.message : r.reason); // 열려 있으면 행동 바 안에 결과가 보인다
+    }, cancel);
+    const ask = root.lastElementChild;
+    ask.addEventListener('click', (e) => {
+      if (e.target !== ask) return;
+      shut();
+      cancel();
+    });
+  }
+
+  function actionBar(m, last) {
+    if (!m.actions.length) return null;
+    // 막힌 이유는 버튼 옆 글로도 보여 준다. 이유가 모두 같으면 한 번만 적는다.
+    const off = m.actions.filter((a) => !a.enabled);
+    const same = off.length === m.actions.length && off.every((a) => a.reason === off[0].reason);
+    const why = same ? off[0].reason : off.map((a) => `${a.label}: ${a.reason}`).join(' / ');
+    return h('footer', { class: 'pp-actions', testid: 'pp-actions', role: 'group', 'aria-label': '빠른 행동' },
+      h('div', { class: 'pp-act-row' }, m.actions.map((a) => button(a.label, `pp-act-${a.key}`, () => press(m.id, a), 'small', { disabled: !a.enabled, title: a.reason || null, data: { kind: a.kind, ...(a.enabled ? {} : { reason: a.reason }) } }))),
+      last && h('p', { class: `pp-act-note${last.ok ? ' ok' : ' bad'}`, testid: 'pp-act-note', role: 'status' }, last.text),
+      why && !(last && !last.ok) && h('p', { class: 'pp-act-why', testid: 'pp-act-why' }, why));
+  }
+
+  // 거래 앞뒤로 모달을 잇는다. 돌려준 함수를 거래 뒤에 부르면 같은 탭에 최신 값으로 다시 열고, 열려 있지 않았으면 아무 일도 없다.
+  function hold() {
+    if (!isOpen() || !view) return () => {};
+    const keep = { ...view, from, fromId };
+    return (last) => {
+      const root = app.router.current.root;
+      if (isOpen()) close();
+      const ok = open(keep.id, { season: keep.live ? app.season : keep.season, tab: keep.tab, last });
+      if (!ok) {
+        returnTo(root, keep.from, keep.fromId, keep.id)?.focus?.({ preventScroll: true });
+        return;
+      }
+      ({ from, fromId } = keep);
+      (actBtn(last.key) ?? box.querySelector('.pp-act-row button:not(:disabled)'))?.focus({ preventScroll: true });
+    };
+  }
+
   // opts.season: 구단 시즌이 아닌 시즌(나만의 선수 기록실)에서 열 때 넘긴다
-  function open(ref, { season = app.season, tab = 'ability' } = {}) {
-    const m = profileOf(season, ref);
+  function open(ref, { season = app.season, tab = 'ability', last = null } = {}) {
+    const live = season === app.season;
+    const m = profileOf(season, ref, { busy: live ? app.dealBusy() : null });
     if (!m) return false;
     const teams = season.ctx.teams;
-    const p = season.ctx.players[m.id] ?? season.data.world.players[m.id];
+    const p = season.ctx.players[m.id] ?? season.data.world.players[m.id] ?? { id: m.id, teamId: null, age: m.age, role: m.role, pos: m.pos }; // 떠난 선수는 명함으로 그린다
     const s = m.scouting;
     const head = [
       face(p),
       h('div', { class: 'pp-id' },
         h('h2', {}, h('span', { testid: 'pp-name' }, m.name), m.number !== null && h('small', { testid: 'pp-number' }, `#${m.number}`)),
-        h('p', { class: 'pp-line' }, h('b', { testid: 'pp-role' }, m.roleName), h('span', { testid: 'pp-hand' }, m.handLabel), m.armSlotName && h('span', { testid: 'pp-armslot' }, m.armSlotName)),
+        h('p', { class: 'pp-line' }, h('b', { testid: 'pp-role' }, m.roleName), m.handLabel && h('span', { testid: 'pp-hand' }, m.handLabel), m.armSlotName && h('span', { testid: 'pp-armslot' }, m.armSlotName)),
         h('p', { class: 'pp-team', testid: 'pp-team' }, `${m.teamName} · ${m.age}세`),
-        h('p', { class: 'pp-cond', testid: 'pp-cond' }, condTag({ dayCond: m.cond }), ` 폼 ${signed(m.form)}`)),
-      h('div', { class: `pp-overall g-${m.grade}`, testid: 'pp-overall' }, h('small', {}, s ? '종합 추정' : '종합'), h('b', { class: s ? 'range' : '' }, s ? `${s.range[0]}~${s.range[1]}` : String(m.overall)), h('em', {}, s ? `스카우트 ${s.grade}` : `${m.grade}등급`)),
-      h('div', { class: 'pp-tags' }, m.traits.length > 0 && h('p', { class: 'pp-traits', testid: 'pp-traits' }, m.traits.map((t) => h('em', { class: 'trait', title: `${t.name}: ${t.desc}` }, t.name))), badgeRow(m)),
+        !m.departed && h('p', { class: 'pp-cond', testid: 'pp-cond' }, condTag({ dayCond: m.cond }), ` 폼 ${signed(m.form)}`)),
+      !m.departed && h('div', { class: `pp-overall g-${m.grade}`, testid: 'pp-overall' }, h('small', {}, s ? '종합 추정' : '종합'), h('b', { class: s ? 'range' : '' }, s ? `${s.range[0]}~${s.range[1]}` : String(m.overall)), h('em', {}, s ? `스카우트 ${s.grade}` : `${m.grade}등급`)),
+      h('div', { class: 'pp-tags' }, m.traits.length > 0 && h('p', { class: 'pp-traits', testid: 'pp-traits' }, m.traits.map((t) => h('em', { class: 'trait', title: `${t.name}: ${t.desc}` }, t.name))), m.departed ? h('p', { class: 'pp-badges', testid: 'pp-badges' }, h('em', { class: 'fo-badge retired' }, '리그를 떠남')) : badgeRow(m)),
     ];
     const body = bodyBox();
-    const tabs = TABS.map(([id, name]) => h('button', { type: 'button', role: 'tab', class: 'pp-tab', testid: `pp-tab-${id}`, onclick: () => show(id) }, name));
+    const shown = m.departed ? TABS.filter(([id]) => id === 'stats' || id === 'history') : TABS; // 떠난 선수는 통산과 이력만 남아 있다
+    const tabs = shown.map(([id, name]) => h('button', { type: 'button', role: 'tab', class: 'pp-tab', testid: `pp-tab-${id}`, onclick: () => show(id) }, name));
     function show(id) {
-      TABS.forEach(([x], i) => tabs[i].setAttribute('aria-selected', String(x === id)));
+      shown.forEach(([x], i) => tabs[i].setAttribute('aria-selected', String(x === id)));
       fill(body, VIEW[id](m));
       body.dataset.tab = id;
+      if (view) view.tab = id;
       body.scrollTop = 0;
     }
-    show(Object.hasOwn(VIEW, tab) ? tab : 'ability');
-    return mount(m.name, '프로필', m.teamId && teams[m.teamId], head, [h('div', { class: 'pp-tabs', role: 'tablist', testid: 'pp-tabs', 'aria-label': '프로필 메뉴' }, tabs), body]);
+    const first = shown.some(([x]) => x === tab) ? tab : shown[0][0];
+    show(first);
+    mount(m.name, '프로필', m.teamId && teams[m.teamId], head, [
+      m.narrative && h('p', { class: 'pp-narrative', testid: 'pp-narrative' }, m.narrative),
+      h('div', { class: 'pp-tabs', role: 'tablist', testid: 'pp-tabs', 'aria-label': '프로필 메뉴', style: { '--n': String(shown.length) } }, tabs), body, live && actionBar(m, last)]);
+    view = { id: m.id, tab: first, live, season };
+    return true;
   }
 
   const retiredBadge = () => h('em', { class: 'fo-badge retired', testid: 'pp-badge-retired' }, '은퇴');
@@ -14034,7 +14577,7 @@ function createPlayerProfile(app) {
       h('h3', {}, '은퇴할 때 능력치'), h('ul', { class: 'pp-bars' }, m.attrs.map((x) => bar(`pp-bar-${x.key}`, x)))));
   }
 
-  return { open, openRetiree, openHall, close, isOpen };
+  return { open, openRetiree, openHall, close, isOpen, hold };
 }
 
 __exports.profileLink = profileLink;
@@ -14057,6 +14600,7 @@ const { enlist, militaryDone, militaryServing, militaryTargets } = __require('co
 const { markNewsSeen, todoList } = __require('core/todo.js');
 const { TEAM_IDS } = __require('data/teams.js');
 const { button, dialog, fill, h, toast } = __require('ui/dom.js');
+const { choose: pickOne } = __require('ui/choose.js');
 const { condTag } = __require('ui/fans.js');
 const { emblem } = __require('ui/emblem.js');
 const { portrait } = __require('ui/portrait.js');
@@ -14097,6 +14641,8 @@ function createFrontOffice(app) {
   let result = null; // 마지막 트레이드 답변
 
   const season = () => app.season;
+  // 이름만 남은 선수도 있다: 리그에 있거나 통산에 명함이 남은 선수만 프로필이 열린다
+  const known = (id) => Object.hasOwn(season().data.world.players, id) || Boolean(season().data.playerHistory?.[id]?.gone?.name);
   // 외인·신인·FA는 아직 소속이 없어 회색 유니폼을 입는다.
   const face = (p) => portrait(app, season().ctx.players[p.id] ?? p);
   // 누르면 프로필이 열리는 이름 칸. pic이면 초상화까지 감싼다.
@@ -14111,16 +14657,7 @@ function createFrontOffice(app) {
 
   // 선수 한 명을 고르는 창. auto가 있으면 고르지 않아도 된다(맡기기).
   function choose(title, note, list, auto, ok, run2) {
-    let picked = auto ? '' : list[0]?.id;
-    const box = h('div', { class: 'fo-pick', role: 'group', 'aria-label': title });
-    const paintPick = () => fill(box, [...(auto ? [{ id: '', name: auto }] : []), ...list].map((p) => h('button', {
-      type: 'button', class: 'chip-btn', testid: `fo-pick-${p.id || 'auto'}`, 'aria-pressed': String(p.id === picked), onclick: () => {
-        picked = p.id;
-        paintPick();
-      },
-    }, h('b', {}, p.name, p.id && badges(p)), p.id && h('small', {}, `${detail(p)} · 종합 ${p.overall} · ${money(p.salary)}만`))));
-    paintPick();
-    dialog(root, title, [h('p', { class: 'dim' }, note), box], [{ label: ok, testid: 'dlg-ok', primary: true, run: () => run2(picked || undefined) }, { label: '취소', testid: 'dlg-cancel' }]);
+    pickOne(root, { title, note, auto, ok, choices: list.map((p) => ({ id: p.id, name: p.name, tags: badges(p), sub: `${detail(p)} · 종합 ${p.overall} · ${money(p.salary)}만` })) }, run2);
   }
 
   // ── 선수단 ──
@@ -14303,7 +14840,6 @@ function createFrontOffice(app) {
   function intlTab(s) {
     const { international: cup, postings, overseas, userTeam, year, phase } = s.data;
     const off = phase === 'offseason';
-    const inWorld = (id) => Object.hasOwn(s.data.world.players, id); // 대회 뒤 리그를 떠난 선수는 이름만 남는다
     const next = nextTournament(year + (off ? 2 : 1));
     const offers = postings.filter((x) => x.teamId === userTeam && x.status === 'pending');
     return h('div', { class: 'fo-roster', testid: 'fo-intl-panel' },
@@ -14311,7 +14847,7 @@ function createFrontOffice(app) {
         h('p', { class: cup ? `intl-result r-${cup.result}` : 'fo-blank dim', testid: 'fo-intl-result' }, cup ? [h('b', {}, cup.resultText), ` ${cup.record}`, cup.mvp && h('small', {}, `MVP ${cup.mvp.name}`)] : `다음 대회는 ${next}년입니다. 대표팀은 ${next - 1}시즌 스토브리그에서 소집합니다.`),
         cup && h('ul', { class: 'hub-log', testid: 'fo-intl-summary' }, cup.summary.map((t) => h('li', {}, t))),
         cup && h('h3', {}, `대표팀 ${cup.squad.length}명 · 우리 팀 ${cup.myCount}명`),
-        cup && h('ul', { class: 'intl-squad', testid: 'fo-intl-squad' }, cup.squad.map((p) => h('li', { class: p.teamId === userTeam ? 'mine' : '' }, h('span', { class: 'sq-pos' }, roleOf(p)), inWorld(p.id) ? profileLink(app, p.id, `intl-profile-${p.id}`, { source: 'intl' }, h('b', {}, h('u', {}, p.name))) : h('b', {}, p.name),
+        cup && h('ul', { class: 'intl-squad', testid: 'fo-intl-squad' }, cup.squad.map((p) => h('li', { class: p.teamId === userTeam ? 'mine' : '' }, h('span', { class: 'sq-pos' }, roleOf(p)), known(p.id) ? profileLink(app, p.id, `intl-profile-${p.id}`, { source: 'intl' }, h('b', {}, h('u', {}, p.name))) : h('b', {}, p.name),
           h('small', {}, `${app.team(p.teamId).short} · ${p.overall}`), p.award && h('em', { class: 'fo-badge rookie' }, p.award), cup.exempt.includes(p.id) && exemptBadge())))),
       h('div', { class: 'fo-side' },
         h('section', { class: 'panel' }, h('h2', {}, '해외 진출 제안'),
@@ -14319,7 +14855,7 @@ function createFrontOffice(app) {
             h('p', {}, '이적료 ', h('b', {}, formatWon(x.fee))),
             h('div', { class: 'post-btns' }, button('보내 준다', `btn-posting-accept-${x.id}`, () => run((y) => answerPosting(y, x.id, true)), 'small primary'), button('잔류', `btn-posting-reject-${x.id}`, () => run((y) => answerPosting(y, x.id, false)), 'small'))))) : h('p', { class: 'dim' }, off ? '들어온 제안이 없습니다.' : '스토브리그에 미국·일본 리그에서 제안이 올 수 있습니다.'),
           h('p', { class: 'dim tip' }, '보내면 이적료가 예산으로 들어오고 팬심이 조금 떨어집니다. 답하지 않고 시즌을 넘기면 잔류합니다.')),
-        h('section', { class: 'panel' }, h('h2', {}, '해외로 떠난 선수'), h('ul', { class: 'hub-log', testid: 'fo-overseas-list' }, overseas.length ? [...overseas].reverse().map((x) => h('li', { class: x.teamId === userTeam ? 'mine' : '' }, `${x.year} · ${x.name}(${app.team(x.teamId).short}) → ${x.league} · ${formatWon(x.fee)}`)) : h('li', {}, '아직 없습니다.')))));
+        h('section', { class: 'panel' }, h('h2', {}, '해외로 떠난 선수'), h('ul', { class: 'hub-log', testid: 'fo-overseas-list' }, overseas.length ? [...overseas].reverse().map((x) => h('li', { class: x.teamId === userTeam ? 'mine' : '' }, `${x.year} · `, known(x.playerId) ? profileLink(app, x.playerId, `overseas-profile-${x.playerId}`, { source: 'overseas' }, h('u', {}, x.name)) : x.name, `(${app.team(x.teamId).short}) → ${x.league} · ${formatWon(x.fee)}`)) : h('li', {}, '아직 없습니다.')))));
   }
 
   // ── 할 일 ──
@@ -14436,6 +14972,11 @@ function createFrontOffice(app) {
       if (Object.hasOwn(VIEW, o.tab ?? '')) ({ tab } = o);
       else if (app.router.previous !== 'front-office') tab = season()?.data.draft?.done === false ? 'draft' : 'roster';
       result = null;
+      if (tab === 'trade' && o.give) {
+        // 프로필의 `트레이드 보기`: 그 선수를 보낼 쪽에 미리 골라 둔다
+        give = [o.give];
+        take = [];
+      }
       paint();
       root.scrollTop = 0;
     },
@@ -17026,6 +17567,7 @@ const { todoList } = __require('core/todo.js');
 const { createFrontOffice } = __require('ui/frontOffice.js');
 const { createPlayerProfile } = __require('ui/playerProfile.js');
 const { profileOf } = __require('core/playerProfile.js');
+const { ACTIONS, actionsOf, runAction } = __require('core/playerActions.js');
 const { createTeamSelect } = __require('ui/teamSelect.js');
 const { createArcadeBatting } = __require('ui/arcadeBatting.js');
 const { createArcadePitching } = __require('ui/arcadePitching.js');
@@ -17036,7 +17578,7 @@ const { createLeague } = __require('ui/league.js');
 const { createSettings } = __require('ui/settings.js');
 const { dialog, fill, h, toast } = __require('ui/dom.js');
 
-const VERSION = '0.7.1';
+const VERSION = '0.7.2';
 const EXHIBITION_SEED = 1; // 시즌이 없을 때 아케이드·더비에 쓰는 로스터
 const TIMES = ['day', 'sunset', 'night'];
 const DEFAULTS = { time: 'day', difficulty: 'normal', sound: true, volume: 0.6, teamId: 'beacons', assist: true, decisionCards: true, pitchTiming: false, directScope: 'pa', orientation: 'auto', progressSpeed: 1.5, chanceOnly: false, aimAssist: 'auto' };
@@ -17636,10 +18178,33 @@ class App {
   }
 
   // ── 단장실 ──
+  // 지금 선수단을 바꿀 수 없는 이유. 괜찮으면 null
+  dealBusy() {
+    if (!this.session?.game || this.session.game !== this.season?.game) return null;
+    return '경기를 보는 중에는 선수단을 바꿀 수 없습니다';
+  }
+
+  // 프로필 빠른 행동. 화면의 확인 버튼과 __BB__.profile.run이 함께 쓰는 한 길이다. pick은 확인 창에서 고른 것
+  profileAction(id, key, pick) {
+    const a = actionsOf(this.season, id, { busy: this.dealBusy() }).find((x) => x.key === key);
+    if (!a) return { ok: false, reason: '지금 이 선수에게 할 수 없는 일입니다' };
+    if (!a.enabled) return { ok: false, reason: a.reason };
+    if (a.kind === 'navigate') {
+      const { to, opts } = ACTIONS[key];
+      this.go(to, opts(id));
+      return { ok: true, navigate: to };
+    }
+    const back = this.profile.hold(); // 거래가 화면을 다시 그리면 모달도 지워지므로 자리를 적어 둔다
+    const r = this.deal((s) => runAction(s, id, key, pick));
+    back({ key, ok: r.ok, text: r.ok ? r.message : r.reason });
+    return r;
+  }
+
   // 선수단을 바꾸는 일은 모두 여기를 거친다. 코어가 돌려준 새 시즌으로 갈아 끼우고 저장한다.
   deal(fn) {
     if (!this.season) return { ok: false, reason: '진행 중인 시즌이 없습니다' };
-    if (this.session?.game && this.session.game === this.season.game) return { ok: false, reason: '경기를 보는 중에는 선수단을 바꿀 수 없습니다' };
+    const busy = this.dealBusy();
+    if (busy) return { ok: false, reason: busy };
     this.save(); // 짜 둔 타순을 새 시즌에 넘긴다
     const { season, ...r } = fn(this.season);
     if (r.ok && season && season !== this.season) {
@@ -18093,7 +18658,9 @@ function debugApi(app) {
       open: (id) => app.profile.open(id),
       close: () => app.profile.close(),
       isOpen: () => app.profile.isOpen(),
-      model: (id) => (app.season ? plain(profileOf(app.season, id)) : null),
+      model: (id) => (app.season ? plain(profileOf(app.season, id, { busy: app.dealBusy() })) : null),
+      actions: (id) => plain((app.season && profileOf(app.season, id, { busy: app.dealBusy() })?.actions) ?? []),
+      run: (id, key) => plain(app.profileAction(id, key)),
     },
     // 3D 연출이 실제로 일어난 횟수. 3D가 없으면 null
     fx: {
@@ -18342,10 +18909,10 @@ __require('main.js');
   <button type="button" id="pwa-update-dismiss" aria-label="알림 닫기" style="appearance:none;border:0;background:transparent;color:#221600;font:700 15px/1 inherit;padding:8px 8px;cursor:pointer;">✕</button>
 </div>
 <script>
-/* PWA boot (v0.7.1) — 게임 스크립트와 독립적으로 동작 */
+/* PWA boot (v0.7.2) — 게임 스크립트와 독립적으로 동작 */
 (function () {
   'use strict';
-  var PAGE_VERSION = '0.7.1';
+  var PAGE_VERSION = '0.7.2';
   var toast = document.getElementById('pwa-update-toast');
   var applyBtn = document.getElementById('pwa-update-apply');
   var dismissBtn = document.getElementById('pwa-update-dismiss');
