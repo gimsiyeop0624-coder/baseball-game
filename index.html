@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- PWA (가상 프로야구 배포 빌드) -->
 <meta name="theme-color" content="#0f2318">
-<meta name="app-version" content="0.7.4">
+<meta name="app-version" content="0.7.5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -206,6 +206,8 @@ small { font-size: 12.5px; color: var(--dim); }
 .play-transition span { font-size: 15px; font-weight: 700; color: #dfe8e1; }
 /* 전환 안내가 떠 있는 동안에는 조작 힌트를 감춘다 */
 .play.has-transition .bat-controls .hint, .play.has-transition .pitch-panel .hint { visibility: hidden; }
+/* 타구가 날아가는 동안: 자리와 터치는 그대로 두고 보이지만 않게 한다 */
+.play.ball-in-play :is(.aim-pad, .bat-controls .hint) { opacity: 0; }
 @keyframes transition-in { from { transform: translate(-50%, -46%) scale(.94); } }
 
 .hud-info { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: stretch; border-radius: 6px; overflow: hidden; background: rgba(8, 18, 14, .86); pointer-events: none; }
@@ -496,6 +498,18 @@ kbd { font: 700 12px var(--num); opacity: .6; }
 .hub-standings .table th, .hub-standings .table td { padding: 6px 4px; }
 .hub-standings tbody th span { display: flex; align-items: center; gap: 6px; }
 .hub-standings .btn { width: 100%; margin-top: 10px; }
+.hub-titles { padding-inline: 12px; }
+.title-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.title-card { min-width: 0; padding: 6px 7px; border: 1px solid var(--line); border-radius: 6px; }
+.title-card h3 { margin: 0 0 3px; font-size: 13px; }
+.title-card ol { margin: 0; padding: 0; list-style: none; }
+.title-card li { display: grid; grid-template-columns: 11px minmax(0, 1fr) auto auto; align-items: baseline; gap: 4px; padding: 2px 3px; border-radius: 3px; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.title-card .mine { background: var(--pick); }
+.title-card li i { font-style: normal; font-size: 11.5px; color: var(--dim); }
+.title-card li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.title-card li small { font-size: 11px; color: var(--dim); }
+.title-card li em { font-style: normal; font-weight: 700; }
+.title-card p { margin: 0; font-size: 12.5px; }
 
 .minigames { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 4px 4px 0; }
 .minigames h2 { font-size: 13.5px; font-weight: 700; color: var(--dim); }
@@ -1156,6 +1170,8 @@ th > .pp-who { width: 100%; }
 .pp-tab[aria-selected="true"] { border-color: var(--amber); background: var(--panel); color: var(--chalk); }
 .pp-tab:focus-visible, .pp-body:focus-visible { outline-offset: -3px; }
 /* 한 줄 서사: 탭과 상관없이 머리 바로 아래에 늘 보인다 */
+.pp-review { margin: 0 0 10px; font-size: 14px; line-height: 1.45; word-break: keep-all; }
+.pp-review b { margin-right: 7px; color: var(--dim); font-size: 12.5px; }
 .pp-narrative { flex: none; padding: 9px 18px 10px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--team) 9%, var(--panel)); font-size: 16px; font-weight: 700; line-height: 1.4; word-break: keep-all; text-wrap: balance; }
 /* 빠른 행동: 엄지가 닿는 아래쪽에 붙박는다 */
 .pp-actions { flex: none; display: grid; gap: 5px; padding: 10px 18px 12px; border-top: 1px solid var(--line); background: var(--panel-2); }
@@ -1527,6 +1543,12 @@ th > .pp-who { width: 100%; }
   .sq-traits, .fo-card .chips { flex-wrap: nowrap; min-width: 0; max-width: 100%; overflow: hidden; }
   .sq-traits .trait, .fo-card .chips .trait { flex: 0 1 auto; min-width: 0; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+/* 휴대폰에서 타구가 날아가는 동안만: 공이 선수 카드 뒤로 숨지 않게 이름·구속만 남기고 옅게 접는다(다음 투구 때 그대로 돌아온다) */
+@media (max-width: 760px), (max-height: 520px) {
+  :is([data-screen="arcade-batting"], [data-screen="derby"]).ball-in-play .hud-info { background: rgba(8, 18, 14, .5); }
+  :is([data-screen="arcade-batting"], [data-screen="derby"]).ball-in-play .duel { padding-block: 4px; }
+  :is([data-screen="arcade-batting"], [data-screen="derby"]).ball-in-play .duel p > :is(span:not(.portrait), .chips, .cond) { display: none; }
+}
 
 </style>
 </head>
@@ -1568,19 +1590,20 @@ function deepFreeze(o) {
 }
 
 const BALANCE = deepFreeze({
-  // 리그 평균 목표 범위 [최소, 최대]
+  // 리그 평균 목표 범위 [최소, 최대]. 한국 프로야구 2024·2025·2026 세 시즌 리그 평균이 근거다(v0.7.5).
+  // 도루·사구·병살은 이전 목표를 그대로 둔다. 실제 시즌(폼·연투 포함) 평균은 measure_season.mjs로 따로 본다.
   targets: {
-    avg: [0.26, 0.285],
-    obp: [0.335, 0.36],
-    slg: [0.395, 0.43],
-    ops: [0.73, 0.79],
-    era: [3.9, 4.7],
-    whip: [1.25, 1.4],
-    kRate: [0.18, 0.23],
-    bbRate: [0.075, 0.1],
-    hrPerGame: [1.6, 2.4],
+    avg: [0.262, 0.277], // .277 / .262 / .268
+    obp: [0.339, 0.352], // .352 / .339 / .346
+    slg: [0.389, 0.42], // .420 / .389 / .404
+    ops: [0.727, 0.772], // .772 / .727 / .751
+    era: [4.32, 4.94], // 4.94 / 4.32 / 4.68
+    whip: [1.41, 1.5], // 1.50 / 1.41 / 1.46
+    kRate: [0.189, 0.197], // 18.9 / 19.7 / 19.5%
+    bbRate: [0.091, 0.094], // 9.2 / 9.1 / 9.4%
+    hrPerGame: [1.65, 2], // 2.00 / 1.65 / 1.90 (양 팀 합)
     sbRate: [0.68, 0.78],
-    fieldingPct: [0.975, 0.985],
+    fieldingPct: [0.978, 0.986], // 2025년 .982
     hbpRate: [0.01, 0.013], // 타석 대비 사구
     dpPerGame: [1.5, 1.9], // 양 팀 합
   },
@@ -1691,7 +1714,7 @@ const BALANCE = deepFreeze({
 
   // 타자 AI의 스윙 선택
   decision: {
-    inZone: 0.625, heart: 0.17, outZone: 0.44, outDecay: 2.3,
+    inZone: 0.625, heart: 0.17, outZone: 0.416, outDecay: 2.3,
     twoStrike: 0.17, threeBall: -0.06, takeThreeZero: 0.12, firstPitch: -0.07,
     eyeChase: 0.0065, eyeZone: 0.0012,
     power: 0.13, wait: -0.2,
@@ -1700,7 +1723,7 @@ const BALANCE = deepFreeze({
   // 스윙 → 콘택트. 시뮬 AI와 사람 입력이 모두 이 창을 쓴다.
   swing: {
     timingWindow: 104.7, aimWindowX: 1.12, aimWindowZ: 0.98, // 이 거리를 넘으면 헛스윙
-    aiTimingSd: 55.5, aiAimSdX: 0.485, aiAimSdZ: 0.43, // AI 타자의 오차
+    aiTimingSd: 54.4, aiAimSdX: 0.485, aiAimSdZ: 0.43, // AI 타자의 오차
     windowPerContact: 0.0055, windowPerStuff: 0.0052,
     windowPerPitchRating: 0.0016, outZoneShrink: 0.44, platoon: 0.022,
     speedRef: 143, windowPerKmh: 0.004,
@@ -1714,7 +1737,7 @@ const BALANCE = deepFreeze({
   },
 
   contact: {
-    exitBase: 116.2, exitQuality: 39, exitPerPower: 0.42, exitSd: 11.5, exitPerStuff: -0.1,
+    exitBase: 114.9, exitQuality: 39, exitPerPower: 0.42, exitSd: 11.5, exitPerStuff: -0.1,
     exitMin: 45, exitMax: 186,
     launchBase: 11.5, launchPerAim: 31, launchSd: 18, launchPerPower: 0.06,
     sprayPerMs: 0.42, spraySd: 21, pullBias: 5,
@@ -1732,7 +1755,7 @@ const BALANCE = deepFreeze({
       P: [0, 16.8], C: [0, -1.6], '1B': [19.5, 27], '2B': [9.5, 38.5], SS: [-10, 38.5], '3B': [-19.5, 26.5],
       LF: [-39, 78], CF: [0, 95], RF: [39, 78],
     },
-    speedInfield: 5.31, speedOutfield: 6.07, speedPer: 0.028,
+    speedInfield: 5.23, speedOutfield: 5.94, speedPer: 0.028,
     reactInfield: 0.36, reactOutfield: 0.55, reactPitcher: 0.62, reactCatcher: 0.9, reactPer: 0.0035, reactSd: 0.1,
     reach: 1.15, reachHeight: 2.65,
     diveMargin: 1.7, diveCatch: 0.44, // 간신히 닿는 타구의 성공 확률
@@ -1745,14 +1768,14 @@ const BALANCE = deepFreeze({
     toFirst: 4.45, toFirstPer: 0.0105, toFirstSd: 0.11, leftyBonus: 0.08,
     toSecond: 7.6, toSecondPer: 0.02, toThird: 10.7, toThirdPer: 0.028, extraBaseSd: 0.6,
     tripleCaution: 0,
-    secondScoresOnSingle: 0.58, firstToThirdOnSingle: 0.28, firstScoresOnDouble: 0.42,
-    twoOutBonus: 0.16, perSpeed: 0.007,
-    forceTime: 3.58, forceTimePer: 0.008, relayTransfer: 0.72, forceSd: 0.16,
+    secondScoresOnSingle: 0.72, firstToThirdOnSingle: 0.4, firstScoresOnDouble: 0.55,
+    twoOutBonus: 0.22, perSpeed: 0.007,
+    forceTime: 3.58, forceTimePer: 0.008, relayTransfer: 0.77, forceSd: 0.16,
     groundAdvance: 0.62, thirdScoresOnGround: 0.6,
     sacFlyDistance: 74, sacFlySpread: 9, tagFromSecondDistance: 92,
     errorExtraBase: 0.18,
     // 주루사: 한 베이스 더 노리다 잡힐 확률
-    thrownOutHome: 0.2, thrownOutThird: 0.17, stretchOut: 0.045, thrownOutPerArm: 0.003, thrownOutPerSpeed: -0.002,
+    thrownOutHome: 0.08, thrownOutThird: 0.08, stretchOut: 0.045, thrownOutPerArm: 0.003, thrownOutPerSpeed: -0.002,
   },
 
   steal: {
@@ -1785,6 +1808,7 @@ const BALANCE = deepFreeze({
       normal: { name: '보통', hint: 0.58, slow: 1.65, window: 1.2, assist: 0.75, meter: 1150, meterGreen: 0.12, aiWindow: 1.0, exit: 2, foul: 0.8 },
       hard: { name: '어려움', hint: 2, slow: 1.3, window: 0.95, assist: 1.0, meter: 850, meterGreen: 0.08, aiWindow: 1.1, exit: 0, foul: 1 },
     },
+    battingIntent: -0.11, // 직접 칠 때만: 상대 투수가 존을 노릴 확률에 더한다(자동 경기·더비·투구에는 없음)
     progressSpeeds: [1, 1.5, 2], // 설정에서 고르는 진행 속도
     playSpeed: 1.6, // 타구·주루 재생 배속
     windupMs: 1000, readyMs: 750, resultMs: 800, stealMs: 1700, afterPlayMs: 900, lateMs: 190, aimLimit: 1.7,
@@ -1816,9 +1840,10 @@ const BALANCE = deepFreeze({
 
   league: { cycles: 8, seriesLength: 2, startMonth: 3, startDate: 29, year: 2101 }, // 8×9라운드×2연전 = 팀당 144경기
 
+  // exitBonus는 contact.exitBase와 더해 123.2가 되게 맞춘다(리그 타구속도를 바꿔도 더비는 그대로).
   derby: {
     outs: 10, speed: 118, speedSd: 5, spread: 0.55, strikeShare: 0.97,
-    exitBonus: 7, launchBonus: 9, noise: 0.7, window: 1.25, slow: 1.7,
+    exitBonus: 8.3, launchBonus: 9, noise: 0.7, window: 1.25, slow: 1.7,
     pointsPerHr: 100, pointsPerMeterOver: 2, meterBase: 100, streakBonus: 25, streakMax: 5,
     breakingShare: 0.18, stuff: 34, foul: 0.35, readyMs: 700,
   },
@@ -1960,7 +1985,7 @@ const BALANCE = deepFreeze({
     train: { batter: { contact: '컨택트', power: '파워', eye: '선구안', speed: '주력', glove: '수비' }, pitcher: { stuff: '구위', control: '제구', stamina: '스태미나' } },
   },
 
-  hall: { max: 30, recruitMax: 2 }, // 한 시즌에 영입할 수 있는 명예의 전당 선수 수(전력 인플레 방지)
+  hall: { max: 50, recruitMax: 5 }, // 한 시즌에 영입할 수 있는 명예의 전당 선수 수(전력 인플레 방지)
 
   // 규정: 타석 ≥ 팀 경기 × 3.1, 아웃 ≥ 팀 경기 × 3
   awards: {
@@ -2370,7 +2395,8 @@ function inTitleRace(game, id) {
   return me.pa >= need && top(me.h / Math.max(1, me.ab), others.filter((b) => b.pa >= need).map((b) => b.h / Math.max(1, b.ab)));
 }
 
-function chanceOf(game) {
+// opts.titleRace: 타이틀 경쟁도 찬스로 본다(설정 `타이틀 경쟁 타석도 직접 치기`, 기본 끔). 잘 치는 선수는 거의 모든 타석이 걸려 피로하다.
+function chanceOf(game, { titleRace = false } = {}) {
   const s = game.state;
   const key = game.battingKey();
   const id = s.protect ?? game.batter().id;
@@ -2379,13 +2405,13 @@ function chanceOf(game) {
   if (s.bases[1] || s.bases[2]) reasons.push('득점권');
   if (s.inning >= C.closeInning && Math.abs(s.score[key] - s.score[key === 'home' ? 'away' : 'home']) <= C.closeRuns) reasons.push('7회 접전');
   if (today?.h >= C.multiHit) reasons.push('3안타 찬스', ...(today.d2 > 0 && today.d3 > 0 && today.hr === 0 ? ['사이클링 찬스'] : []));
-  if (inTitleRace(game, id)) reasons.push('타이틀 경쟁');
+  if (titleRace && inTitleRace(game, id)) reasons.push('타이틀 경쟁');
   return { chance: reasons.length > 0, reasons };
 }
 
 // 직접 칠 타석인가. 이미 공을 본 타석은 중간에 AI에게 넘기지 않는다.
-function worthPlaying(game, chanceOnly) {
-  return !chanceOnly || game.state.balls > 0 || game.state.strikes > 0 || chanceOf(game).chance;
+function worthPlaying(game, chanceOnly, opts) {
+  return !chanceOnly || game.state.balls > 0 || game.state.strikes > 0 || chanceOf(game, opts).chance;
 }
 
 __exports.chanceOf = chanceOf;
@@ -3827,10 +3853,11 @@ class ArcadeSession extends BaseSession {
   // scope: 'game' 끝까지 | 'half' 이번 이닝 공/수까지 | 'pa' 이번 타석만 | 'career' 내 차례만 직접, 나머지는 자동으로 이어서(경기 끝까지)
   // ownPitcher: 이 투수가 내려가면 직접 투구를 끝낸다(나만의 투수)
   // myBatter: 나만의 타자 자리(career에서 내 타석이 돌아올 때까지 중간 타석·이닝을 자동으로 넘긴다)
-  // chanceOnly: career에서 찬스가 아닌 내 타석은 자동으로 넘긴다
-  constructor(game, kind, { difficulty = 'normal', scope = 'game', ownPitcher = null, myBatter = null, chanceOnly = false, aimAssist = 'auto' } = {}) {
+  // chanceOnly: career에서 찬스가 아닌 내 타석은 자동으로 넘긴다. chanceTitle: 타이틀 경쟁도 찬스로 친다
+  constructor(game, kind, { difficulty = 'normal', scope = 'game', ownPitcher = null, myBatter = null, chanceOnly = false, chanceTitle = false, aimAssist = 'auto' } = {}) {
     super(difficulty, aimAssist);
     this.chanceOnly = Boolean(chanceOnly && myBatter);
+    this.chanceOpts = { titleRace: Boolean(chanceTitle) };
     this.held = false; // career: 지금 타석을 직접 치기로 정했다
     this.autoPa = { pa: 0, h: 0 }; // 찬스가 아니라 자동으로 넘긴 내 타석
     this.game = game;
@@ -3880,7 +3907,7 @@ class ArcadeSession extends BaseSession {
       g.openPA(true);
       if (s.final) break;
       const mine = this.myTurnNow();
-      if (mine && worthPlaying(g, this.chanceOnly)) {
+      if (mine && worthPlaying(g, this.chanceOnly, this.chanceOpts)) {
         this.appeared = true;
         this.held = true;
         return true;
@@ -3918,7 +3945,7 @@ class ArcadeSession extends BaseSession {
     const { game } = this;
     if (this.scope === 'career') {
       // 처음 시작이나 전환 뒤: 이미 내 차례이면 바로, 아니면 내 차례까지 자동으로 넘긴다.
-      if (!this.myTurnNow() || !(this.held || worthPlaying(game, this.chanceOnly))) {
+      if (!this.myTurnNow() || !(this.held || worthPlaying(game, this.chanceOnly, this.chanceOpts))) {
         const r = this.seekCareer();
         if (r === 'relieved') { this.refresh(); return this.end('relieved'); }
         if (!r) { this.refresh(); return this.end('gameover'); }
@@ -4012,7 +4039,8 @@ class ArcadeSession extends BaseSession {
   }
 
   throwPitch(spec) {
-    this.pitch = this.game.beginPitch(spec);
+    // 직접 칠 때는 콘택트가 쉬워 타석이 일찍 끝난다. 상대 투수가 존 밖으로 조금 더 유인해 볼을 고를 기회를 준다.
+    this.pitch = this.game.beginPitch(this.kind === 'batting' ? { ...spec, intent: A.battingIntent } : spec);
     this.input = null;
     this.swingAt = null;
     this.contactAt = null;
@@ -4118,7 +4146,7 @@ class ArcadeSession extends BaseSession {
     const scoreText = `${game.team('away').short} ${s.score.away} : ${s.score.home} ${game.team('home').short}`;
     const batting = kind === 'batting';
     const auto = this.autoPa;
-    const reasons = this.chanceOnly ? chanceOf(game).reasons : [];
+    const reasons = this.chanceOnly ? chanceOf(game, this.chanceOpts).reasons : [];
     return {
       kind: batting ? 'pa' : 'outing', from,
       to: { inning: s.inning, half: s.half, outs: s.outs, bases, score: { us: s.score[us], them: s.score[them] } },
@@ -6846,7 +6874,8 @@ class Game {
   }
 
   // 투구 생성. 인수가 없으면 배터리 AI가 고른다.
-  beginPitch({ type, target, release } = {}) {
+  // intent: 투수가 존을 노릴 확률에 더하는 값(직접 칠 때만). 구종·코스를 고르는 난수 순서는 그대로다.
+  beginPitch({ type, target, release, intent = 0 } = {}) {
     const s = this.state;
     if (s.final) return null;
     if (!s.started) this.start();
@@ -6858,7 +6887,7 @@ class Game {
     const trait = pitchingMods(p, {
       type: t, inning: s.inning, regulation: s.regulation, diff: s.score.home - s.score.away, tiredSaved: tiredSaved(p, thrown),
     });
-    const aim = target ?? chooseTarget(p, s.balls, s.strikes, this.rng, avoid, trait.intent);
+    const aim = target ?? chooseTarget(p, s.balls, s.strikes, this.rng, avoid, trait.intent + intent);
     this.pitch = makePitch({ pitcher: p, type: t, target: aim, fatigue: this.fatigue(), release, trait, rng: this.rng });
     return this.pitch;
   }
@@ -7171,8 +7200,8 @@ class Game {
     if (runner.er && !unearned) p.er += 1;
     if (before === 0) s.lead = { key: bk, win: this.side(bk).pitcher, lose: runner.pid };
     else if (before === -1) s.lead = null;
-    // 리드가 사라지면 지금 투수와 같은 이닝에 내려간 투수는 홀드를 잃는다.
-    if (before >= -1) this.side(fk).holds = this.holdsOf(fk).filter((h) => h.left !== null && h.left !== s.inning);
+    // 동점·역전 순간 홀드를 잃는 것은 마운드 위 투수와 그 주자를 내보낸 투수뿐이다. 리드를 지키고 내려간 투수는 그대로 둔다.
+    if (before === -1 || before === 0) this.side(fk).holds = this.holdsOf(fk).filter((h) => h.left !== null && h.id !== runner.pid);
   }
 
   checkHalf(ev) {
@@ -7219,15 +7248,30 @@ class Game {
     this.say('end', endText(this.team('away').name, this.team('home').name, s.score.away, s.score.home, s.walkoff));
     if (s.decision && !this.quiet) {
       const d = s.decision;
-      this.say('info', `승리 투수 ${this.players[d.win].name}, 패전 투수 ${this.players[d.lose].name}${d.save ? `, 세이브 ${this.players[d.save].name}` : ''}${d.hold.length ? `, 홀드 ${d.hold.map((id) => this.players[id].name).join('·')}` : ''}`);
+      const name = (id) => this.players[id].name;
+      const parts = [d.win && `승리 투수 ${name(d.win)}`, d.lose && `패전 투수 ${name(d.lose)}`, d.save && `세이브 ${name(d.save)}`, d.hold.length > 0 && `홀드 ${d.hold.map(name).join('·')}`].filter(Boolean);
+      if (parts.length) this.say('info', parts.join(', '));
     }
     return undefined;
   }
 
-  // 승·패·세이브
+  // 승·패·세이브·홀드
   decide() {
     const s = this.state;
-    if (s.score.home === s.score.away || !s.lead) return;
+    const { win = null, lose = null, save = null } = s.score.home !== s.score.away && s.lead ? this.winLoseSave() : {};
+    // 홀드는 승패와 상관없이 양 팀 모두 계산한다(진 팀·무승부 포함). 이긴 팀을 먼저 적는다.
+    const keys = s.lead?.key === 'home' ? ['home', 'away'] : ['away', 'home'];
+    const hold = keys.flatMap((key) => this.holdsOf(key).map((h) => h.id)
+      .filter((id) => id !== win && id !== this.side(key).pitcher && s.box[id].p.outs >= HOLD.minOuts));
+    s.decision = { win, lose, save, hold };
+    if (win) s.box[win].p.w += 1;
+    if (lose) s.box[lose].p.l += 1;
+    if (save) s.box[save].p.sv += 1;
+    for (const id of hold) s.box[id].p.hld = (s.box[id].p.hld ?? 0) + 1;
+  }
+
+  winLoseSave() {
+    const s = this.state;
     const key = s.lead.key;
     const side = this.side(key);
     let win = s.lead.win;
@@ -7237,12 +7281,7 @@ class Game {
     }
     const last = side.pitcher;
     const save = last !== win && side.entryLead > 0 && side.entryLead <= 3 && s.box[last].p.outs >= 1 ? last : null;
-    const hold = this.holdsOf(key).map((h) => h.id).filter((id) => id !== win && id !== last && s.box[id].p.outs >= HOLD.minOuts);
-    s.decision = { win, lose: s.lead.lose, save, hold };
-    s.box[win].p.w += 1;
-    s.box[s.lead.lose].p.l += 1;
-    if (save) s.box[save].p.sv += 1;
-    for (const id of hold) s.box[id].p.hld = (s.box[id].p.hld ?? 0) + 1;
+    return { win, lose: s.lead.lose, save };
   }
 
   // 팀 전체 기록 합계
@@ -7414,6 +7453,11 @@ const SETTING_CHOICES = { orientation: ['auto', 'landscape', 'portrait'], progre
 function migrateSettings(raw, defaults) {
   const out = { ...defaults, saveSchemaVersion: SAVE_SCHEMA_VERSION };
   for (const k of Object.keys(defaults)) if (raw && typeof raw[k] === typeof defaults[k] && (SETTING_CHOICES[k]?.includes(raw[k]) ?? true)) out[k] = raw[k];
+  // v0.7.5: 세로가 기본이 됐다. 예전 기본값 '자동'만 한 번 세로로 옮기고, 그 뒤에 고른 '자동'은 지킨다.
+  if ('orientationMigrated' in defaults) {
+    if (raw && raw.orientationMigrated !== true && out.orientation === 'auto') out.orientation = 'portrait';
+    out.orientationMigrated = true;
+  }
   return out;
 }
 
@@ -8070,7 +8114,7 @@ function recruitHof(season, list, hallId) {
   if (joined >= BALANCE.hall.recruitMax) return fail(`한 시즌에 영입할 수 있는 명예의 전당 선수는 ${BALANCE.hall.recruitMax}명까지입니다`);
   const data = season.toJSON();
   const slotId = pickSlot(season.ctx.rosters, data.userTeam, e, data.recruits.map((r) => r.slotId));
-  if (!slotId) return fail(`${e.kind === 'pitcher' ? '투수' : POS_NAME[e.pos]} 자리가 이미 명예의 전당 선수로 찼습니다`);
+  if (!slotId) return fail(e.kind === 'pitcher' ? `${e.role === 'RP' ? '불펜' : '선발'} 자리가 이미 명예의 전당 선수로 찼습니다` : `${POS_NAME[e.pos]} 자리(주전·지명타자)가 이미 명예의 전당 선수로 찼습니다`);
   // 자리를 내준 선수의 기록은 따로 보관하고, 새 선수는 0부터 시작한다.
   const replaced = { name: season.ctx.players[slotId].name, stats: data.stats[slotId] ?? null, ...(data.playerHistory?.[slotId] ? { history: data.playerHistory[slotId] } : {}) };
   sealDepartures(data, slotId, hallId);
@@ -8553,16 +8597,171 @@ __exports.pendingPostings = pendingPostings;
 __exports.forcePosting = forcePosting;
 });
 
+__define('core/narrativeWords.js', function (__exports, __require) {
+"use strict";
+// 한 줄 서사와 코치·스카우트 평가가 고르는 말 모음. 규칙은 narrative.js·review.js에 있고 여기에는 말만 둔다.
+// 서사의 재료는 [앞에 놓는 말, 선수를 꾸미는 말]. 스카우트용(DRAFT·SCOUT*)에는 숫자를 쓰지 않는다.
+const BEST = {
+  contact: [['무기는 정확한 방망이', '맞히는 재주로 살아가는'], ['공만 보이면 나가는 방망이', '방망이가 정교한'], ['빈 곳을 찾아내는 타구', '안타 냄새를 잘 맡는'], ['좀처럼 헛치지 않는 손', '배트 중심에 공을 모으는'], ['어떤 공이든 따라가는 스윙', '타이밍을 잃지 않는'], ['야수 사이를 가르는 타구', '짧고 간결하게 치는'], ['끈질기게 맞혀 내는 승부', '쉽게 물러서지 않는']],
+  power: [['무기는 한 방', '한 방을 노리는'], ['걸리면 담장 밖', '담장을 바라보고 휘두르는'], ['소리부터 다른 타구', '타구에 힘을 싣는'], ['실투를 놓치지 않는 장타', '외야를 뒷걸음질하게 하는'], ['스윙 하나로 바뀌는 점수판', '분위기를 한 번에 바꾸는'], ['멀리 더 멀리', '큰 타구를 그리는'], ['투수가 한 번 더 생각하는 이름', '타석에 서면 긴장이 흐르는']],
+  eye: [['무기는 밝은 눈', '나쁜 공에 손대지 않는'], ['투수가 싫어하는 선구안', '공을 오래 보는'], ['걸어서도 만드는 기회', '출루할 줄 아는'], ['자기만의 스트라이크존', '칠 공과 버릴 공을 아는'], ['투구 수를 늘리는 승부', '투수를 지치게 하는'], ['유인구 앞의 침착함', '서두르는 법이 없는'], ['차분하게 읽는 카운트', '수 싸움에 강한']],
+  speed: [['무기는 빠른 발', '발로 상대를 흔드는'], ['누상의 골칫거리', '한 베이스를 더 노리는'], ['내야 땅볼도 전력 질주', '짧은 타구로도 살아 나가는'], ['포수가 신경 쓰는 주자', '틈만 나면 뛰는'], ['그라운드를 가르는 스피드', '바람처럼 도는'], ['단타를 두 베이스로', '공격적으로 달리는'], ['유니폼에 묻은 흙', '몸을 아끼지 않고 뛰는']],
+  glove: [['무기는 단단한 글러브', '수비로 제 몫을 하는'], ['방망이보다 먼저 빛나는 글러브', '어려운 타구를 쉽게 잡는'], ['투수가 믿고 맡기는 수비', '맞춰 잡게 해 주는'], ['안타를 지우는 한 걸음', '타구 방향을 먼저 읽는'], ['기본기가 만든 안정감', '실수가 적은'], ['화려함보다 정확함', '아웃 하나를 소중히 다루는'], ['그 자리에 있으면 놓이는 마음', '수비 자리를 든든히 지키는']],
+  stuff: [['무기는 묵직한 구위', '힘으로 윽박지르는'], ['알고도 못 치는 공', '구위로 밀어붙이는'], ['방망이를 밀어내는 직구', '정면 승부를 즐기는'], ['헛스윙을 부르는 공 끝', '타자를 얼어붙게 하는'], ['포수 미트가 울리는 공', '공 하나하나에 힘을 싣는'], ['위기일수록 과감하게', '삼진으로 답하는'], ['높게 던져도 살아남는 공', '타자의 스윙을 늦추는']],
+  control: [['무기는 날카로운 제구', '코너를 찌르는'], ['볼넷은 남의 이야기', '스트라이크존 구석을 쓰는'], ['포수가 미트를 안 움직이는 날', '원하는 곳에 던질 줄 아는'], ['빠르기보다 정확함', '맞춰 잡는 법을 아는'], ['낮게 더 낮게', '땅볼을 끌어내는'], ['경기를 짧게 만드는 투구', '빠르게 승부하는'], ['계산이 서는 마운드', '제 공을 믿고 던지는']],
+  stamina: [['무기는 지치지 않는 어깨', '길게 버텨 주는'], ['불펜을 쉬게 해 주는 어깨', '많은 공을 던져 주는'], ['뒤로 갈수록 살아나는 공', '긴 이닝을 책임지는'], ['꾸준함이 만드는 믿음', '제 차례를 거르지 않는'], ['마운드를 지키는 고집', '쉽게 공을 넘기지 않는'], ['공 개수를 잊은 듯한 투구', '체력으로 버티는'], ['감독의 계산을 돕는 이닝', '묵묵히 던지는']],
+};
+const WEAK = {
+  contact: [['숙제는 맞히는 일', '방망이를 가다듬는'], ['줄여야 할 헛스윙', '배트 중심을 찾는 중인']],
+  power: [['아쉬운 것은 장타', '힘을 키워 가는'], ['담장까지는 한 뼘 더', '타구에 힘을 붙이는 중인']],
+  eye: [['숙제는 유인구 참기', '공을 고르는 눈을 기르는'], ['조금만 더 기다린다면', '서두름을 줄여 가는']],
+  speed: [['발보다는 머리로', '주루에 욕심내지 않는'], ['느려도 정확하게', '한 베이스씩 가는']],
+  glove: [['숙제는 수비', '글러브를 갈고닦는'], ['타구 하나가 다 공부', '수비 연습에 땀을 쏟는']],
+  stuff: [['힘 대신 요령으로', '타이밍을 빼앗는'], ['구위의 빈틈은 수 싸움으로', '머리로 던지는']],
+  control: [['숙제는 제구', '존과 씨름하는'], ['들쭉날쭉한 공을 다스리는 일', '영점을 잡아 가는']],
+  stamina: [['짧고 굵게', '힘을 한 번에 쏟는'], ['숙제는 체력', '긴 이닝을 꿈꾸는']],
+};
+const STAGE = {
+  rookie: [['설레는 첫 시즌', '프로 첫 시즌을 맞은'], ['모든 것이 처음인 한 해', '프로의 공기를 배우는'], ['이름을 알릴 시간', '첫인상을 남기려는'], ['새 유니폼의 빳빳함', '프로 무대에 막 올라선']],
+  young: [['이제부터가 시작', '이제 막 출발선에 선'], ['실수도 재산인 나이', '겁 없이 부딪치는'], ['아직 쓰이지 않은 이야기', '첫 장을 넘기는'], ['잃을 것 없는 패기', '패기로 맞서는'], ['하루가 다르게 배우는 중', '선배들을 따라잡는']],
+  rising: [['오늘보다 내일', '성장 곡선이 가파른'], ['천장이 보이지 않는 재능', '가능성을 꺼내 보이는'], ['껍질을 깨는 중', '한 단계 올라서려는'], ['기다림에 답할 차례', '기대를 등에 업은'], ['매달 달라지는 모습', '무섭게 크는']],
+  settling: [['자리를 굳혀 가는 시간', '한 해 한 해 단단해지는'], ['내 자리는 내가 지킨다', '주전 경쟁 한가운데 선'], ['경험이 붙기 시작한 몸', '프로의 리듬을 익힌'], ['반짝이 아니라는 증명', '꾸준함을 증명하려는'], ['기본부터 다시 하루하루', '차근차근 쌓아 가는']],
+  prime: [['지금이 전성기', '야구에 눈을 뜬'], ['몸과 머리가 함께 가는 때', '가장 좋은 나이를 지나는'], ['팀의 오늘을 짊어진 어깨', '중심을 잡아 주는'], ['알 것은 다 아는 나이', '완숙해진'], ['매 경기가 자기 증명', '제 야구를 하는'], ['한창때의 자신감', '물이 오른']],
+  veteran: [['여전한 노련함', '산전수전을 다 겪은'], ['힘이 빠진 자리를 채운 경험', '경기를 읽을 줄 아는'], ['후배들이 따라 하는 루틴', '더그아웃의 형님인'], ['세월을 이기는 준비', '자기 관리가 철저한'], ['급할 것 없는 걸음', '여유가 몸에 밴']],
+  elder: [['커리어의 황혼', '마지막 불꽃을 태우는'], ['하루하루가 선물', '한 경기를 소중히 여기는'], ['아직 벗기 싫은 유니폼', '나이를 잊은'], ['숫자에 지나지 않는 나이', '여전히 그라운드에 서는'], ['끝을 정하지 않은 도전', '묵묵히 몸을 만드는']],
+};
+const FARM = [['1군 문턱에서 대기 중', '2군에서 콜업을 기다리는'], ['기회는 준비된 사람에게', '2군에서 땀 흘리는'], ['전화 한 통을 기다리는 아침', '2군 버스에 오르는'], ['조명 없는 구장의 하루', '2군에서 실력을 벼리는'], ['아직 닫히지 않은 1군의 문', '2군에서 때를 보는'], ['다시 처음부터', '2군에서 폼을 고치는'], ['보는 이 적어도 전력으로', '2군 그라운드를 달리는'], ['올라갈 날을 세는 달력', '2군에서 칼을 가는'], ['빈자리는 언젠가 난다', '2군에서 몸을 만드는']];
+const FARM_HOPE = [['2군이 숨겨 둔 기대주', '1군이 눈여겨보는 2군'], ['머지않은 데뷔 무대', '구단이 아껴 키우는 2군'], ['2군에서는 이미 유명한 이름', '콜업 1순위로 꼽히는 2군'], ['서두르지 않는 육성', '내일의 주전으로 꼽히는 2군']];
+const FREE = [['시장에 나온 이름', '새 팀을 찾는'], ['전화를 기다리는 시간', '새 유니폼을 기다리는'], ['비어 있는 소속란', '다음 행선지를 고르는'], ['야구는 어디서든 계속된다', '짐을 싸 둔'], ['값을 매기는 계절', '구단들의 연락을 기다리는'], ['끝나지 않은 도전', '다시 뛸 곳을 찾는']];
+const BYE = [['이제 남은 것은 작별 인사', '은퇴를 앞둔'], ['정든 그라운드와의 이별', '유니폼을 벗기로 한'], ['박수 속에 준비하는 작별', '은퇴를 결심한'], ['마지막으로 접는 유니폼', '은퇴를 알린']];
+const HURT = [['부상으로 잠시 멈춘'], ['재활에 힘쓰는'], ['치료실에서 동료를 응원하는'], ['조급함과 싸우는']];
+const CONTRACT = [['올해가 계약 마지막 해', 'FA를 앞둔'], ['성적이 곧 몸값', '계약 마지막 해를 보내는'], ['스토브리그의 주인공을 꿈꾸며', '새 계약을 바라보는'], ['다음 계약서를 향한 시간', '계약 만료를 앞둔']];
+const CONTRACT_FOREIGN = [['계약은 올해까지', '재계약을 걸고 뛰는'], ['다시 부름받고 싶은 도시', '재계약을 바라는'], ['여권보다 먼저 챙긴 글러브', '한 해 승부를 건']];
+const DUTY = [['다가오는 입대', '다음 스토브리그가 입대 갈림길인'], ['달력에 적어 둔 입대', '입대 전에 이름을 남기려는'], ['미뤄 둔 숙제 하나', '입대를 앞둔']];
+const FORM_UP = [['무언가 다른 한 해', '한 해 내내 폼이 좋은'], ['몸이 먼저 반응하는 시즌', '올해 감이 살아 있는'], ['겨울 훈련의 결실', '한층 날카로워진'], ['스스로도 놀라는 올해', '올해 부쩍 좋아진']];
+const FORM_DOWN = [['잃어버린 폼을 찾아서', '올해 폼이 올라오지 않는'], ['마음 같지 않은 몸', '제 모습을 찾아 헤매는'], ['길어지는 숙제', '올해 유독 고전하는'], ['영상실에서 보내는 밤', '폼을 되돌아보는']];
+const COND_UP = { b: [['오늘 몸 상태는 최고', '몸이 가장 가벼운'], ['공이 크게 보이는 날', '발걸음이 가벼운'], ['연습 배팅부터 남다른 날', '방망이가 가볍게 도는'], ['일 낼 것 같은 하루', '눈빛이 살아 있는']], p: [['오늘 몸 상태는 최고', '몸이 가장 가벼운'], ['살아 있는 공 끝', '어깨가 가벼운'], ['불펜 투구부터 남다른 날', '공이 손끝에 붙는'], ['일 낼 것 같은 하루', '눈빛이 살아 있는']] };
+const COND_DOWN = [['오늘은 쉬어 가도 좋을 날', '몸이 무거운'], ['누구에게나 있는 흐린 날', '오늘따라 처지는'], ['무리하지 않는 것도 실력', '컨디션이 떨어진']];
+const RANK_TOP = [['선두를 달리는 팀의 일원', '순위표 맨 위를 지키는'], ['이기는 데 익숙해진 더그아웃', '1위 팀에서 뛰는'], ['매일이 큰 경기', '선두 싸움에 힘을 보태는']];
+const RANK_LOW = [['순위표 아래에서도 고개 들고', '반등을 꿈꾸는 팀의'], ['팀이 가장 필요로 하는 이름', '최하위 탈출에 힘쓰는'], ['내일을 준비하는 팀', '무거운 순위를 짊어진']];
+const DRAFT = {
+  A: [['스카우트들의 눈이 모인 이름', '첫 지명 후보로 거론되는'], ['이번 드래프트의 대어', '어느 구단이든 탐내는'], ['관중석을 메운 스피드건', '모두가 보러 가는'], ['망설일 이유가 없는 재능', '일찍 불릴 것이 확실한'], ['몇 해에 한 번 나오는 재목', '전국을 떠들썩하게 한'], ['지명 순서가 아쉬운 구단들', '모두의 명단 맨 위에 있는']],
+  B: [['다듬으면 주전감이라는 평가', '지명 순서를 기다리는'], ['스카우트 수첩에 동그라미', '성장이 기대되는'], ['기본기가 탄탄하다는 소문', '프로에서 통할 몸을 가진'], ['좋은 코치를 만난다면', '잠재력을 인정받은'], ['볼수록 마음이 가는 플레이', '조용히 평가를 올린'], ['당장 백업, 머지않아 주전', '여러 구단이 살펴본']],
+  C: [['시간이 필요한 원석', '긴 호흡으로 지켜봐야 할'], ['당장보다 몇 해 뒤가 궁금한 이름', '이름이 불리기를 기다리는'], ['하나는 확실한 장점', '장단점이 뚜렷한'], ['서두르면 탈이 날 재목', '차근차근 키워야 할'], ['엇갈리는 스카우트들의 말', '의견이 나뉘는'], ['몸이 커지면 달라질 선수', '아직 덜 여문'], ['뒷순위에서 만나는 재미', '숨은 보석을 꿈꾸는']],
+  D: [['낮은 평가에도 꺾이지 않는 마음', '마지막 기회를 노리는'], ['반전을 꿈꾸는 도전자', '프로의 문을 두드리는'], ['성실함 하나는 으뜸', '남들보다 먼저 나와 뛰는'], ['이름표보다 땀으로', '관심 밖에서 칼을 간'], ['불러만 준다면', '어디든 갈 준비가 된'], ['평가는 뒤집으라고 있는 것', '물음표를 지우려는']],
+};
+const RISKY = {
+  '새 리그 적응이 관건': ['새 리그 적응이 관건인', '낯선 야구를 배워야 할', '첫 달이 중요한', '적응만 하면 무서운'],
+  '기록이 꾸준합니다': ['기록이 꾸준한', '해마다 제 몫을 한', '계산이 서는', '기복이 적은'],
+  '터지면 대박, 아니면 쪽박': ['대박과 쪽박 사이에 선', '뚜껑을 열어 봐야 아는', '큰 그림을 걸어 볼', '모험이 필요한'],
+};
+
+// ── 코치 평가 ── [강점(S·A·B), 그 아래에서 가장 나은 점]
+const STRONG = {
+  contact: ['맞히는 재주는 팀에서 손꼽힌다', '어떤 공이든 배트에 맞힌다', '작전을 걸기 편한 타자다', '좋은 타구를 꾸준히 만든다'],
+  power: ['한 방으로 경기를 끝낼 수 있다', '상대가 정면 승부를 꺼린다', '타구의 힘이 남다르다', '중심 타선에 어울리는 힘이다'],
+  eye: ['공을 고르는 눈이 확실하다', '출루를 믿고 맡길 수 있다', '유인구에 쉽게 속지 않는다', '투수를 피곤하게 만드는 타자다'],
+  speed: ['나가면 상대 배터리가 흔들린다', '발 하나로 점수를 만든다', '주루 판단이 빠르다', '한 베이스 더 가는 야구를 한다'],
+  glove: ['수비만큼은 걱정하지 않는다', '투수들이 가장 고마워하는 야수다', '어려운 타구도 아웃으로 만든다', '경기 후반에 꼭 필요한 글러브다'],
+  stuff: ['힘으로 누를 수 있는 공이다', '위기에서 삼진을 잡아 준다', '직구를 알고도 치기 어렵다', '큰 경기에 내보내고 싶은 공이다'],
+  control: ['원하는 곳에 던질 줄 안다', '볼넷 걱정이 없는 투수다', '포수가 편하게 앉아 있는다', '적은 공으로 이닝을 끝낸다'],
+  stamina: ['긴 이닝을 믿고 맡긴다', '불펜을 아끼게 해 주는 투수다', '뒤로 가도 공이 무너지지 않는다', '등판을 거르는 법이 없다'],
+};
+const DECENT = {
+  contact: ['맞히는 감각은 나쁘지 않다', '타이밍을 맞추는 법을 알아 간다', '짧게 치면 결과가 나온다'],
+  power: ['걸리면 제법 멀리 간다', '힘은 있으니 방향만 잡으면 된다', '가끔 놀라운 타구를 보여 준다'],
+  eye: ['공을 보려는 자세가 좋다', '성급하게 덤비지 않는다', '볼넷을 얻는 요령이 있다'],
+  speed: ['뛰는 데는 주저함이 없다', '대주자로도 쓸모가 있다', '발은 슬럼프가 없다'],
+  glove: ['수비는 제 몫을 한다', '글러브로 버티며 기회를 본다', '백업 수비로 믿을 만하다'],
+  stuff: ['공에 힘은 있다', '짧게 던지면 구위가 산다', '한 타자 상대로는 해볼 만하다'],
+  control: ['존 안에 던지려는 배짱이 있다', '크게 무너지지는 않는다', '맞더라도 피하지 않는다'],
+  stamina: ['버티는 힘은 있다', '궂은 이닝을 맡아 준다', '던지고 나서 회복이 빠르다'],
+};
+const FIX = {
+  contact: ['헛스윙만 줄이면 된다', '배트를 짧게 잡아 보자고 했다', '타이밍 훈련을 늘리는 중이다'],
+  power: ['장타 욕심은 천천히 내도 된다', '하체 훈련으로 힘을 붙이고 있다', '홈런보다 연결을 주문한다'],
+  eye: ['유인구를 참는 것이 숙제다', '한 박자 기다리라고 말한다', '볼을 골라야 안타도 늘어난다'],
+  speed: ['주루는 무리시키지 않는다', '발 대신 판단으로 메운다', '첫 발을 빨리 떼는 연습을 한다'],
+  glove: ['수비 훈련은 더 필요하다', '실책을 두려워하지 말라고 했다', '글러브질은 연습량이 답이다'],
+  stuff: ['완급 조절로 승부해야 한다', '구위보다 배합이 중요하다', '변화구를 더 다듬고 있다'],
+  control: ['제구가 잡히면 한 단계 오른다', '초구 스트라이크를 강조한다', '볼넷을 줄이는 것이 먼저다'],
+  stamina: ['체력을 더 끌어올려야 한다', '짧게 끊어 쓰는 편이 낫다', '투구 수 관리가 필요하다'],
+};
+const PLAN = {
+  hurt: ['서두르지 말고 나아서 오면 된다', '복귀 뒤에도 천천히 쓰겠다', '빈자리가 생각보다 크다'],
+  serving: ['돌아올 자리는 비워 두겠다', '몸만 잘 만들어 오면 좋겠다', '더 단단해져 돌아올 것이다'],
+  retiring: ['후배들에게 남긴 것이 많다', '함께한 시간이 고맙다', '어디서든 잘 해낼 사람이다'],
+  free: ['값만 맞으면 데려올 만하다', '새 팀에서 다시 볼 것 같다', '빈자리가 있는 팀에 어울린다'],
+  hope: ['1군 자리를 준비해 두고 있다', '올해 안에 불러 보고 싶다', '경험만 쌓이면 바로 쓸 수 있다'],
+  farm: ['2군에서 더 뛰어 보게 하겠다', '기회가 오면 부르겠다', '경기 감각을 먼저 찾아야 한다', '1군 경쟁은 아직 열려 있다'],
+  grow: ['아직 다 보여 주지 않았다', '내년이 더 기대된다', '실패해도 계속 내보내겠다', '크는 속도가 빠르다'],
+  up: ['요즘 가장 믿음이 간다', '지금 감을 이어 가면 된다', '중요한 순간에 쓰고 싶다'],
+  down: ['한 번 쉬게 해 줄 생각이다', '스스로 답을 찾을 선수다', '결과보다 과정을 보고 있다'],
+  star: ['빼고는 라인업을 못 짠다', '팀의 중심이다', '상대가 먼저 살피는 이름이다', '더 바랄 것이 없다'],
+  old: ['경험은 돈으로 못 산다', '더그아웃에 있는 것만으로 힘이 된다', '체력 안배를 해 주겠다'],
+  bench: ['맡은 역할을 묵묵히 해낸다', '쓰임새를 넓혀 가는 중이다', '대타와 백업으로 기회를 준다'],
+  armBench: ['맡은 역할을 묵묵히 해낸다', '편한 상황부터 맡겨 보겠다', '쓰임새를 넓혀 가는 중이다'],
+  regular: ['지금처럼만 해 주면 된다', '빈틈을 메워 주는 살림꾼이다', '자기 역할을 잘 안다', '꾸준히 내보낼 생각이다'],
+};
+
+// ── 스카우트 평가(숫자 금지) ──
+const SCOUT = {
+  A: ['당장 주전 경쟁이 가능하다', '놓치면 두고두고 아쉬울 재목이다', '모든 도구가 고르게 뛰어나다', '첫눈에 다르다는 느낌을 받았다'],
+  B: ['주전으로 클 만한 바탕이 있다', '한두 가지만 다듬으면 된다', '기본기가 좋아 실패할 확률이 낮다', '프로 훈련을 받으면 더 좋아진다'],
+  C: ['장점 하나는 분명히 있다', '시간을 주면 쓸 만해진다', '백업부터 시작하면 좋겠다', '몸을 키우면 다른 선수가 된다'],
+  D: ['지금 실력으로는 버겁다', '성실한 태도는 높이 산다', '큰 기대 없이 지켜볼 선수다', '한 가지 무기를 찾아야 한다'],
+};
+const SCOUT_FOREIGN = {
+  A: ['바로 중심을 맡길 수 있다', '지난 리그에서 상대가 피하던 선수다', '이 값에 나올 이름이 아니다'],
+  B: ['한 자리는 충분히 채워 준다', '장점이 뚜렷해 쓰임새가 분명하다', '우리 리그에서도 통할 만하다'],
+  C: ['기대치를 조금 낮추면 괜찮다', '약점은 있지만 쓸 만하다', '급한 자리를 메울 수는 있다'],
+  D: ['다른 이름을 먼저 살펴보고 싶다', '싼값이 아니면 권하지 않는다', '빈자리가 급할 때의 선택이다'],
+};
+const SCOUT_END = {
+  young: ['육성 계획이 먼저 서야 한다', '코치진과 궁합이 중요하다', '뒷순위까지 남으면 꼭 잡자', '우리 팀 사정을 보고 정하자', '경기를 더 보고 싶다', '성격이 밝아 적응은 걱정 없다'],
+  foreign: ['연봉만 맞으면 권한다', '통역과 숙소부터 챙기자', '초반 부진은 기다려 줘야 한다', '우리 구장과 잘 맞는다', '비슷한 값이면 이 선수다', '영상보다 직접 보니 낫다'],
+};
+
+__exports.BEST = BEST;
+__exports.WEAK = WEAK;
+__exports.STAGE = STAGE;
+__exports.FARM = FARM;
+__exports.FARM_HOPE = FARM_HOPE;
+__exports.FREE = FREE;
+__exports.BYE = BYE;
+__exports.HURT = HURT;
+__exports.CONTRACT = CONTRACT;
+__exports.CONTRACT_FOREIGN = CONTRACT_FOREIGN;
+__exports.DUTY = DUTY;
+__exports.FORM_UP = FORM_UP;
+__exports.FORM_DOWN = FORM_DOWN;
+__exports.COND_UP = COND_UP;
+__exports.COND_DOWN = COND_DOWN;
+__exports.RANK_TOP = RANK_TOP;
+__exports.RANK_LOW = RANK_LOW;
+__exports.DRAFT = DRAFT;
+__exports.RISKY = RISKY;
+__exports.STRONG = STRONG;
+__exports.DECENT = DECENT;
+__exports.FIX = FIX;
+__exports.PLAN = PLAN;
+__exports.SCOUT = SCOUT;
+__exports.SCOUT_FOREIGN = SCOUT_FOREIGN;
+__exports.SCOUT_END = SCOUT_END;
+});
+
 __define('core/narrative.js', function (__exports, __require) {
 "use strict";
 // 한 줄 서사: 프로필 맨 위에서 그 선수의 '지금'을 한 문장으로 말한다. 있는 값만 읽는 순수 함수라 난수도 저장 칸도 없다.
-// 재료 하나 = 앞에 놓는 말(lead) + 선수를 꾸미는 말(tail). 'lead, tail 선수' 또는 'tail 선수, lead'로 잇는다.
+// 재료 하나 = 앞에 놓는 말(lead) + 선수를 꾸미는 말(tail). 말은 narrativeWords.js에서 선수마다 정해진 시드로 고르고, 아래 네 가지 틀로 잇는다.
 const { BALANCE } = __require('core/balance.js');
 const { mixSeed } = __require('core/rng.js');
 const { battingRates, pitchingRates } = __require('core/stats.js');
+const { BEST, BYE, COND_DOWN, COND_UP, CONTRACT, CONTRACT_FOREIGN, DRAFT, DUTY, FARM, FARM_HOPE, FORM_DOWN, FORM_UP, FREE, HURT, RANK_LOW, RANK_TOP, RISKY, STAGE, WEAK } = __require('core/narrativeWords.js');
 const { josa } = __require('core/textcast.js');
 
 const MAX_LEN = 60;
+const RANK_FROM_DAY = 30;
 const DUTY_AGE = BALANCE.military.eligibleAge;
 const LAST_DUTY = BALANCE.military.maxAge;
 // 통산 이정표 [칸, 이름, 단위, 간격, 이만큼 남으면 임박]
@@ -8572,24 +8771,7 @@ const GOALS = {
 };
 // 연속 시즌 기록 [칸, 이름, 기준]
 const STREAKS = { b: [['hr', '홈런', 20], ['sb', '도루', 20], ['h', '안타', 150]], p: [['w', '승', 10], ['sv', '세이브', 20], ['k', '탈삼진', 150]] };
-const BEST = {
-  contact: [['무기는 정확한 방망이', '맞히는 재주로 살아가는'], ['공만 보이면 나가는 방망이', '방망이가 정교한']],
-  power: [['무기는 한 방', '한 방을 노리는'], ['걸리면 담장 밖', '담장을 바라보고 휘두르는']],
-  eye: [['무기는 밝은 눈', '나쁜 공에 손대지 않는'], ['투수가 싫어하는 선구안', '공을 오래 보는']],
-  speed: [['무기는 빠른 발', '발로 상대를 흔드는'], ['누상의 골칫거리', '한 베이스를 더 노리는']],
-  glove: [['무기는 단단한 글러브', '수비로 제 몫을 하는'], ['방망이보다 먼저 빛나는 글러브', '어려운 타구를 쉽게 잡는']],
-  stuff: [['무기는 묵직한 구위', '힘으로 윽박지르는'], ['알고도 못 치는 공', '구위로 밀어붙이는']],
-  control: [['무기는 날카로운 제구', '코너를 찌르는'], ['볼넷은 남의 이야기', '스트라이크존 구석을 쓰는']],
-  stamina: [['무기는 지치지 않는 어깨', '길게 버텨 주는'], ['불펜을 쉬게 해 주는 어깨', '많은 공을 던져 주는']],
-};
-const DRAFT = {
-  A: [['스카우트들의 눈이 모인 이름', '첫 지명 후보로 거론되는'], ['이번 드래프트의 대어', '어느 구단이든 탐내는']],
-  B: [['다듬으면 주전감이라는 평가', '지명 순서를 기다리는'], ['스카우트 수첩에 동그라미', '성장이 기대되는']],
-  C: [['시간이 필요한 원석', '긴 호흡으로 지켜봐야 할'], ['당장보다 몇 해 뒤가 궁금한 이름', '이름이 불리기를 기다리는']],
-  D: [['낮은 평가에도 꺾이지 않는 마음', '마지막 기회를 노리는'], ['반전을 꿈꾸는 도전자', '프로의 문을 두드리는']],
-};
-
-const pickBy = (id, key, list) => list[mixSeed('v072:say', id, key) % list.length];
+const pickBy = (id, key, list) => list[mixSeed('v075:say', id, key) % list.length];
 const sumOf = (m, side, k) => (m.career?.[side][k] ?? 0) + (m.seasonLine?.[side]?.[k] ?? 0);
 const jobOf = (m) => (m.role === 'SP' ? '선발 투수' : m.role === 'RP' ? '불펜 투수' : m.posName);
 
@@ -8628,23 +8810,24 @@ function streak(m, h, side, { year, off }) {
 // 올해 성적에서 가장 말할 만한 것 하나
 function yearTalk(m, side) {
   const s = m.seasonLine?.[side];
+  const one = (...list) => pickBy(m.id, 'year', list);
   if (side === 'b') {
     if (!s || s.pa < 80) return null;
     const r = battingRates(s);
-    if (s.hr >= 15) return [`올해만 ${s.hr}홈런`, `올해 담장을 ${s.hr}번 넘긴`];
-    if (r.avg >= 0.31) return ['식을 줄 모르는 방망이', '3할이 넘는 타율로 한 해를 끌고 가는'];
-    if (s.sb >= 15) return [`벌써 ${s.sb}도루`, `올해 ${s.sb}번이나 베이스를 훔친`];
-    if (r.avg < 0.2) return ['깊은 잠에 빠진 방망이', '1할대 타율에 갇힌'];
-    if (r.avg < 0.225) return ['안타 하나가 아쉬운 시즌', '타격감을 찾아 헤매는'];
-    return r.ops >= 0.85 ? ['타선의 중심', '나올 때마다 기대를 모으는'] : null;
+    if (s.hr >= 15) return one([`올해만 ${s.hr}홈런`, `올해 담장을 ${s.hr}번 넘긴`], [`벌써 ${s.hr}번째 아치`, `올해 홈런 ${s.hr}개를 쏘아 올린`], [`홈런 ${s.hr}개의 손맛`, `올해 ${s.hr}홈런으로 타선을 이끄는`]);
+    if (r.avg >= 0.31) return one(['식을 줄 모르는 방망이', '3할이 넘는 타율로 한 해를 끌고 가는'], ['안타가 일상인 시즌', '올해 3할을 치고 있는'], ['타율표 위쪽의 단골', '올해 방망이가 뜨거운']);
+    if (s.sb >= 15) return one([`벌써 ${s.sb}도루`, `올해 ${s.sb}번이나 베이스를 훔친`], [`올해 ${s.sb}번의 성공한 모험`, `도루 ${s.sb}개로 상대를 흔든`]);
+    if (r.avg < 0.2) return one(['깊은 잠에 빠진 방망이', '1할대 타율에 갇힌'], ['터질 듯 터지지 않는 방망이', '긴 침묵을 깨려는'], ['바닥을 찍었다면 남은 것은 반등', '1할대에서 벗어나려는']);
+    if (r.avg < 0.225) return one(['안타 하나가 아쉬운 시즌', '타격감을 찾아 헤매는'], ['잘 맞아도 야수 정면', '안타 운이 따르지 않는'], ['한 걸음 모자란 타구들', '타격 부진과 싸우는']);
+    return r.ops >= 0.85 ? one(['타선의 중심', '나올 때마다 기대를 모으는'], ['상대 투수의 경계 대상', '올해 타석마다 위협적인'], ['빼놓을 수 없는 방망이', '올해 타선을 지탱하는']) : null;
   }
   if (!s || s.outs < 60) return null;
   const { era } = pitchingRates(s);
-  if (s.sv >= 12) return [`올해 ${s.sv}세이브`, '팀의 뒷문을 걸어 잠그는'];
-  if (s.w >= 10) return [`올해 ${s.w}승`, '두 자릿수 승리를 쌓은'];
-  if (era < 3) return ['좀처럼 열리지 않는 홈', '짠물 투구를 이어 가는'];
-  if (s.hld >= 12) return [`올해 ${s.hld}홀드`, '이기는 경기의 허리를 맡은'];
-  return era >= 6 ? ['유난히 길게 느껴지는 마운드', '올해 마운드에서 고전하는'] : null;
+  if (s.sv >= 12) return one([`올해 ${s.sv}세이브`, '팀의 뒷문을 걸어 잠그는'], [`벌써 ${s.sv}번 지킨 승리`, '마지막 아웃을 책임지는']);
+  if (s.w >= 10) return one([`올해 ${s.w}승`, '두 자릿수 승리를 쌓은'], [`${s.w}번의 승리 악수`, '올해 이기는 법을 아는']);
+  if (era < 3) return one(['좀처럼 열리지 않는 홈', '짠물 투구를 이어 가는'], ['점수판에 이어지는 0', '올해 점수를 내주지 않는'], ['믿고 보는 마운드', '올해 2점대 이하로 막아 내는']);
+  if (s.hld >= 12) return one([`올해 ${s.hld}홀드`, '이기는 경기의 허리를 맡은'], [`리드를 ${s.hld}번 이어 준 어깨`, '승리로 가는 다리를 놓는']);
+  return era >= 6 ? one(['유난히 길게 느껴지는 마운드', '올해 마운드에서 고전하는'], ['맞은 공을 잊는 연습', '올해 큰 점수를 자주 내준'], ['다음 등판이 약', '무너진 밸런스를 찾는']) : null;
 }
 
 function lastYear(h, side, year) {
@@ -8656,11 +8839,19 @@ function lastYear(h, side, year) {
 
 function stage(m) {
   const { age } = m;
-  if (m.rookie) return ['설레는 첫 시즌', '프로 첫 시즌을 맞은'];
-  if (age <= 22) return ['이제부터가 시작', '이제 막 출발선에 선'];
-  if (age <= 26) return (m.potential ?? 0) - m.overall >= 6 ? ['오늘보다 내일', '성장 곡선이 가파른'] : ['자리를 굳혀 가는 시간', '한 해 한 해 단단해지는'];
-  if (age <= 31) return ['지금이 전성기', '야구에 눈을 뜬'];
-  return age <= 34 ? ['여전한 노련함', '산전수전을 다 겪은'] : ['커리어의 황혼', '마지막 불꽃을 태우는'];
+  if (m.rookie) return 'rookie';
+  if (age <= 22) return 'young';
+  if (age <= 26) return (m.potential ?? 0) - m.overall >= 6 ? 'rising' : 'settling';
+  if (age <= 31) return 'prime';
+  return age <= 34 ? 'veteran' : 'elder';
+}
+
+// 순위가 어느 정도 굳은 뒤에만 팀 이야기를 한다
+function teamTalk(season, m) {
+  if (season.data.day < RANK_FROM_DAY || m.unit !== 'first') return null;
+  const table = season.standings();
+  const at = table.findIndex((r) => r.teamId === m.teamId);
+  return at === 0 ? RANK_TOP : at === table.length - 1 ? RANK_LOW : null;
 }
 
 // 재료를 [중요도, lead, tail]로 모은다. 중요도가 작을수록 먼저 말한다.
@@ -8675,36 +8866,44 @@ function materials(season, p, m, h) {
   const serving = m.military.status === 'serving';
   const free = !m.teamId;
   if (serving) add(10, [`${p.military.until}시즌 복귀 예정`, `${p.military.kind === 'sangmu' ? '상무' : '현역'} 복무를 하며 ${p.military.until}시즌을 기다리는`]);
-  if (m.retiring) add(20, pickBy(id, 'bye', [['이제 남은 것은 작별 인사', '은퇴를 앞둔'], ['정든 그라운드와의 이별', '유니폼을 벗기로 한']]));
+  if (m.retiring) add(20, pickBy(id, 'bye', BYE));
   if (m.career) add(30, milestone(m, side) ?? passed(m, side));
-  if (m.military.status === 'pending') add(40, m.age + 1 >= LAST_DUTY ? ['더는 미룰 수 없는 입대', '입대를 더 미룰 수 없는'] : off ? ['입대냐 한 해 더냐', '이번 스토브리그가 입대 갈림길인'] : ['다가오는 입대', '다음 스토브리그가 입대 갈림길인']);
+  if (m.military.status === 'pending') add(40, m.age + 1 >= LAST_DUTY ? ['더는 미룰 수 없는 입대', '입대를 더 미룰 수 없는'] : off ? ['입대냐 한 해 더냐', '이번 스토브리그가 입대 갈림길인'] : pickBy(id, 'duty', DUTY));
   else if (!off && !m.foreign && !p.military && m.age + 1 >= DUTY_AGE) add(40, ['입대 전 마지막 시즌일지도', '다음 스토브리그가 입대 갈림길인']);
   if (m.military.golden && year - (p.military.year ?? 0) <= 1) add(45, ['금빛 메달과 가벼워진 어깨', '메달로 병역을 면제받은']);
-  if (m.injured) add(50, [`복귀까지 ${m.daysLeft}일`, '부상으로 잠시 멈춘']);
-  if (free) add(52, m.foreign ? null : pickBy(id, 'fa', [['시장에 나온 이름', '새 팀을 찾는'], ['전화를 기다리는 시간', '새 유니폼을 기다리는']]));
+  if (m.injured) add(50, [`복귀까지 ${m.daysLeft}일`, ...pickBy(id, 'hurt', HURT)]);
+  if (free) add(52, m.foreign ? null : pickBy(id, 'fa', FREE));
   const run = streak(m, h, side, { year, off });
   add(56, run);
   const recent = m.awards.find((x) => x.year >= year - 1);
   if (recent) add(58, [`${recent.year === year ? '올해' : '지난해'} ${recent.names[0]}`, `${recent.year === year ? '올해' : '지난해'} ${josa(recent.names[0], '을', '를')} 거머쥔`]);
-  if (m.unit === 'farm') add(60, (m.potential ?? 0) >= 77 ? ['2군이 숨겨 둔 기대주', '1군이 눈여겨보는 2군'] : pickBy(id, 'farm', [['1군 문턱에서 대기 중', '2군에서 콜업을 기다리는'], ['기회는 준비된 사람에게', '2군에서 땀 흘리는']]));
+  if (m.unit === 'farm') add(60, pickBy(id, 'farm', (m.potential ?? 0) >= 77 ? FARM_HOPE : FARM));
   if (serving || m.retiring) {
     add(90, m.traits[0] && [`별명은 '${m.traits[0].name}'`, `'${m.traits[0].name}' 소리를 듣던`]);
     add(95, ['팬들이 잊지 않은 이름', serving ? '군복을 입은' : '오래 사랑받은']);
     return list;
   }
   if (!run) add(62, yearTalk(m, side) ?? lastYear(h, side, year));
-  if (!off && !free && m.years === 1 && m.unit === 'first') add(64, m.foreign ? ['계약은 올해까지', '재계약을 걸고 뛰는'] : ['올해가 계약 마지막 해', 'FA를 앞둔']);
+  if (!off && !free && m.years === 1 && m.unit === 'first') add(64, pickBy(id, 'deal', m.foreign ? CONTRACT_FOREIGN : CONTRACT));
   if (m.intl[0]?.year >= year - 1) add(66, ['태극마크의 기억', '대표팀에 다녀온']);
   // 나머지는 급하지 않은 이야기라 선수마다 순서를 달리해 문장이 비슷해지지 않게 한다
-  const soft = (key, talk) => add(70 + (mixSeed('v072:order', id, key) % 20), talk);
-  if (!off && m.cond === 2) add(68, pickBy(id, 'up', [['오늘 몸 상태는 최고', '몸이 가장 가벼운'], ['공이 크게 보이는 날', '발걸음이 가벼운']].map((x, i) => (i && m.isPitcher ? ['살아 있는 공 끝', '어깨가 가벼운'] : x))));
-  if (!off && m.cond === -2) add(68, ['오늘은 쉬어 가도 좋을 날', '몸이 무거운']);
-  if (!off && m.form >= 5) soft('form', ['무언가 다른 한 해', '한 해 내내 폼이 좋은']);
-  if (!off && m.form <= -5) soft('form', ['잃어버린 폼을 찾아서', '올해 폼이 올라오지 않는']);
-  if (m.traits[0]) soft('trait', [`별명은 '${m.traits[0].name}'`, `'${m.traits[0].name}' 소리를 듣는`]);
-  const best = [...m.attrs].sort((a, b) => b.value - a.value)[0];
+  const soft = (key, talk) => add(70 + (mixSeed('v075:order', id, key) % 20), talk);
+  if (!off && m.cond === 2) add(68, pickBy(id, 'up', COND_UP[side]));
+  if (!off && m.cond === -2) add(68, pickBy(id, 'low', COND_DOWN));
+  if (!off && m.form >= 5) soft('form', pickBy(id, 'form', FORM_UP));
+  if (!off && m.form <= -5) soft('form', pickBy(id, 'form', FORM_DOWN));
+  const rank = teamTalk(season, m);
+  if (rank) soft('rank', pickBy(id, 'rank', rank));
+  if (m.traits[0]) {
+    const { name } = m.traits[mixSeed('v075:trait', id) % m.traits.length];
+    soft('trait', pickBy(id, 'trait', [[`별명은 '${name}'`, `'${name}' 소리를 듣는`], [`팬들이 붙여 준 이름 '${name}'`, `'${name}' 하면 떠오르는`], [`꼬리표처럼 붙은 '${name}'`, `모두가 '${name}'부터 떠올리는`]]));
+  }
+  const sorted = [...m.attrs].sort((a, b) => b.value - a.value);
+  const best = sorted[0];
+  const worst = sorted.at(-1);
   soft('best', pickBy(id, 'best', BEST[best.key]));
-  soft('stage', stage(m));
+  if (worst.value < 45) soft('weak', pickBy(id, 'weak', WEAK[worst.key]));
+  soft('stage', pickBy(id, 'stage', STAGE[stage(m)]));
   return list;
 }
 
@@ -8714,11 +8913,13 @@ function scouted(m, p) {
   const hand = m.isPitcher ? (m.throws === 'L' ? '왼손 ' : '') : m.bats === 'L' ? '왼손 타자 ' : '';
   if (p.foreign) {
     const [, style = '', risk = ''] = m.scouting.note.split(' · ');
-    const risky = { '새 리그 적응이 관건': '새 리그 적응이 관건인', '기록이 꾸준합니다': '기록이 꾸준한', '터지면 대박, 아니면 쪽박': '대박과 쪽박 사이에 선' }[risk] ?? '바다를 건너온';
-    return `${style}, ${risky} ${hand && m.isPitcher ? hand : ''}외국인 ${job}`;
+    const risky = RISKY[risk] ? pickBy(m.id, 'risk', RISKY[risk]) : '바다를 건너온';
+    const who = `${hand && m.isPitcher ? hand : ''}외국인 ${job}`;
+    return mixSeed('v075:form', m.id) % 2 ? `${style}, ${risky} ${who}` : `${risky} ${who}, ${style}`;
   }
   const [lead, tail] = pickBy(m.id, 'draft', DRAFT[m.scouting.grade[0]] ?? DRAFT.D);
-  return mixSeed('v072:form', m.id) % 2 ? `${lead}, ${tail} ${hand}${job}` : `${tail} 신인 ${job}, ${lead}`;
+  const who = `${hand}${job}`;
+  return [`${lead}, ${tail} ${who}`, `${tail} 신인 ${job}, ${lead}`, `${lead} — ${tail} ${who}`, `${tail} ${who} — ${lead}`][mixSeed('v075:form', m.id) % 4];
 }
 
 // m: 프로필 모델(서사·행동을 붙이기 전), p: 선수, h: 통산 원본
@@ -8728,10 +8929,10 @@ function narrativeOf(season, p, m, h) {
   const list = materials(season, p, m, h).sort((a, b) => a[0] - b[0]);
   const who = `${m.age}세 ${m.foreign ? '외국인 ' : ''}${jobOf(m)}`;
   const [a, b, c] = list;
-  const flip = mixSeed('v072:form', m.id) % 2;
-  const text = flip ? `${a[2]} ${who}, ${b[1]}` : `${a[1]}, ${b[2]} ${who}`;
+  const form = mixSeed('v075:form', m.id) % 4;
+  const text = [`${a[1]}, ${b[2]} ${who}`, `${a[2]} ${who}, ${b[1]}`, `${a[1]} — ${b[2]} ${who}`, `${a[2]} ${who} — ${b[1]}`][form];
   // 셋째 재료도 급한 이야기면 덧붙인다
-  const more = c && c[0] <= 64 && !flip ? `${text}, ${c[1]}` : c && c[0] <= 64 ? `${c[1]}, ${text}` : text;
+  const more = c && c[0] <= 64 ? (form % 2 ? `${c[1]}, ${text}` : `${text}, ${c[1]}`) : text;
   return more.length <= MAX_LEN ? more : text;
 }
 
@@ -9356,6 +9557,49 @@ __exports.actionPlan = actionPlan;
 __exports.runAction = runAction;
 });
 
+__define('core/review.js', function (__exports, __require) {
+"use strict";
+// 프로필의 평가 두 마디: 우리가 아는 선수는 코치가, 추정만 있는 선수는 스카우트가 말한다. 저장하지 않고 매번 같은 값을 고른다.
+const { DECENT, FIX, PLAN, SCOUT, SCOUT_END, SCOUT_FOREIGN, STRONG } = __require('core/narrativeWords.js');
+const { mixSeed } = __require('core/rng.js');
+
+const pick = (id, key, list) => list[mixSeed('v075:review', id, key) % list.length];
+
+// 지금 처지에 맞는 앞날 이야기
+function planOf(m) {
+  if (m.retiring) return 'retiring';
+  if (m.military.status === 'serving') return 'serving';
+  if (m.injured) return 'hurt';
+  if (!m.teamId) return 'free';
+  const room = (m.potential ?? 0) - m.overall;
+  if (m.unit === 'farm') return m.age <= 25 && room >= 8 ? 'hope' : 'farm';
+  if (m.form >= 5) return 'up';
+  if (m.form <= -5) return 'down';
+  if (m.age <= 25 && room >= 5) return 'grow';
+  if (m.overall >= 70) return 'star';
+  if (m.age >= 34) return 'old';
+  return m.overall < 50 ? (m.isPitcher ? 'armBench' : 'bench') : 'regular';
+}
+
+// m: 프로필 모델. 스카우트 문장에는 숫자를 쓰지 않는다.
+function reviewOf(m) {
+  if (m.scouting) {
+    const words = m.foreign ? SCOUT_FOREIGN : SCOUT;
+    return { who: '스카우트', text: `${pick(m.id, 'scout', words[m.scouting.grade[0]] ?? words.D)}. ${pick(m.id, 'end', SCOUT_END[m.foreign ? 'foreign' : 'young'])}.` };
+  }
+  const sorted = [...m.attrs].sort((a, b) => b.value - a.value);
+  const best = sorted[0];
+  const worst = sorted.at(-1);
+  const first = pick(m.id, 'best', (best.value >= 60 ? STRONG : DECENT)[best.key]);
+  const plan = planOf(m);
+  // 급한 처지가 아니고 뚜렷한 약점이 있으면 절반은 약점을 짚는다
+  const fix = worst.value < 50 && !['retiring', 'serving', 'hurt', 'free'].includes(plan) && mixSeed('v075:review', m.id, 'fix') % 2;
+  return { who: m.isPitcher ? '투수 코치' : '타격 코치', text: `${first}. ${fix ? pick(m.id, 'weak', FIX[worst.key]) : pick(m.id, plan, PLAN[plan])}.` };
+}
+
+__exports.reviewOf = reviewOf;
+});
+
 __define('core/playerProfile.js', function (__exports, __require) {
 "use strict";
 // 선수 프로필 모델. 등급·병역 라벨·연도별 기록 문구는 여기서만 만들고, 화면은 받은 값을 그리기만 한다.
@@ -9369,6 +9613,7 @@ const { daysLeft } = __require('core/farm.js');
 const { isArchived } = __require('core/careerArchive.js');
 const { farewellLine, narrativeOf } = __require('core/narrative.js');
 const { actionsOf } = __require('core/playerActions.js');
+const { reviewOf } = __require('core/review.js');
 const { BAT_KEYS, PIT_KEYS, addLine, battingRates, emptyLine, pitchingRates, rate3 } = __require('core/stats.js');
 const { POS_NAME, overall } = __require('core/roster.js');
 const { TRAITS, traitsOf } = __require('core/traits.js');
@@ -9471,7 +9716,7 @@ function departedOf(data, ctx, id) {
     rookie: false, foreign: false, retiring: false, injured: false, daysLeft: 0, unit: null, mine: false, tracked: true, attrs: [], extra: [], pitches: [], speed: null, seasonLine: null,
     career: careerOf(h), seasons: seasonRows(ctx, h), awards: awardRows(data, id), intl: intlRows(data, id), overseas: overseasRows(data, id), military: { status: 'none', kind: null, year: null, label: '—', detail: '', golden: false },
   };
-  return { ...m, narrative: farewellLine(m), actions: [] };
+  return { ...m, review: null, narrative: farewellLine(m), actions: [] };
 }
 
 // opts.busy: 경기 중처럼 지금 선수단을 바꿀 수 없는 이유(앱이 알려 준다)
@@ -9510,7 +9755,7 @@ function profileOf(season, ref, { busy = null } = {}) {
     seasons: seasonRows(ctx, h),
     awards: awardRows(data, id), intl: intlRows(data, id), overseas: overseasRows(data, id), military: militaryOf(p),
   };
-  return { ...m, narrative: narrativeOf(season, p, m, h), actions: actionsOf(season, id, { busy }) };
+  return { ...m, review: reviewOf(m), narrative: narrativeOf(season, p, m, h), actions: actionsOf(season, id, { busy }) };
 }
 
 // 스토브리그 은퇴자의 헌정 모델. 인터뷰는 이미 나온 은퇴 소식을 다시 쓴다.
@@ -9942,10 +10187,11 @@ function openSeason(seed, custom, { slotId, teamId, kind, name, pos, role, bats,
 
 class MyCareer {
   // register(entry) → hallId: 명예의 전당에 올리는 일은 목록을 가진 쪽(앱)이 한다.
-  // chanceOnly: 찬스가 아닌 내 타석은 자동으로 넘긴다(앱 설정이라 저장하지 않는다)
-  constructor(data, { register = () => 'hof-1', chanceOnly = false } = {}) {
+  // chanceOnly: 찬스가 아닌 내 타석은 자동으로 넘긴다. chanceTitle: 타이틀 경쟁도 찬스로 친다(둘 다 앱 설정이라 저장하지 않는다)
+  constructor(data, { register = () => 'hof-1', chanceOnly = false, chanceTitle = false } = {}) {
     this.data = data;
     this.setChanceOnly(chanceOnly);
+    this.setChanceTitle(chanceTitle);
     this.register = register;
     this.season = new Season(data.season);
     this.settleSeason(); // 끝난 채로 저장된 옛 시즌도 통산에 넣는다
@@ -9973,6 +10219,7 @@ class MyCareer {
   }
 
   setChanceOnly(on) { this.chanceOnly = Boolean(on) && !this.pitcher; }
+  setChanceTitle(on) { this.chanceOpts = { titleRace: Boolean(on) }; }
 
   get pitcher() { return this.data.kind === 'pitcher'; }
   get player() { return this.season.ctx.players[this.data.slotId]; }
@@ -9999,8 +10246,8 @@ class MyCareer {
   // 지금 바로 직접 할 수 있는 내 차례. 없으면 null
   ready() {
     const g = this.season.game;
-    if (!g || g.state.final || !g.state.paOpen || !this.myTurn(g) || !worthPlaying(g, this.chanceOnly)) return null;
-    const chance = this.pitcher ? { chance: false, reasons: [] } : chanceOf(g);
+    if (!g || g.state.final || !g.state.paOpen || !this.myTurn(g) || !worthPlaying(g, this.chanceOnly, this.chanceOpts)) return null;
+    const chance = this.pitcher ? { chance: false, reasons: [] } : chanceOf(g, this.chanceOpts);
     const s = g.state;
     const us = s.userKey;
     const them = us === 'home' ? 'away' : 'home';
@@ -10021,7 +10268,7 @@ class MyCareer {
     while (!g.state.final) {
       g.openPA(true);
       const mine = this.myTurn(g);
-      if (mine && worthPlaying(g, this.chanceOnly)) return true;
+      if (mine && worthPlaying(g, this.chanceOnly, this.chanceOpts)) return true;
       const ev = simPA(g, { assist: true });
       if (mine && ev?.pa) this.note(`자동 · ${this.paResult(ev)}`);
     }
@@ -13629,6 +13876,12 @@ class PlayView {
     this.timers[el.dataset.testid] = setTimeout(() => { el.hidden = true; }, ms);
   }
 
+  // 배트에 맞은 순간부터 다음 투구 준비까지 조준 패드·안내 문구를 숨겨 타구가 보이게 한다(3D 존은 렌더러가 같은 단계에서 끈다).
+  // 전환 안내 중에는 앞 상태를 이어 간다. 헛스윙·루킹은 play를 거치지 않으므로 그대로 보인다.
+  followBall(phase) {
+    if (phase !== 'transition') this.root.classList.toggle('ball-in-play', phase === 'play');
+  }
+
   hideBanners() {
     for (const el of [this.hrBanner, this.incidentBanner]) {
       clearTimeout(this.timers[el.dataset.testid]);
@@ -13688,6 +13941,7 @@ class PlayView {
     this.pending = null;
     this.hideBanners();
     this.hideTransition();
+    this.followBall(null);
     if (this.session) this.app.setSession(null);
     this.session = null;
   }
@@ -13695,6 +13949,7 @@ class PlayView {
   onEvent(type, data) {
     const { sound } = this.app;
     if (type === 'phase') {
+      this.followBall(data);
       if (['ready', 'select', 'windup'].includes(data)) {
         this.dropPending();
         this.callout.clear();
@@ -14625,6 +14880,7 @@ const VIEW = {
     const s = m.scouting;
     return [
       s && h('p', { class: 'pp-note' }, `스카우트 추정입니다. 정확한 수치는 계약하거나 지명한 뒤에 알 수 있습니다. (${s.note})`),
+      m.review && h('p', { class: 'pp-review', testid: 'pp-review' }, h('b', {}, m.review.who), m.review.text),
       h('ul', { class: 'pp-bars' }, m.attrs.map((x) => bar(`pp-bar-${x.key}`, x, s))),
       m.extra.length > 0 && h('ul', { class: 'pp-bars sub' }, m.extra.map((x) => bar(`pp-bar-${x.key}`, x, s))),
       m.speed !== null && h('p', { class: 'pp-speed', testid: 'pp-speed' }, h('span', {}, '구속'), h('b', {}, s ? `${Math.floor(m.speed / 5) * 5}~${Math.floor(m.speed / 5) * 5 + 5}` : m.speed.toFixed(1)), ' km/h'),
@@ -15529,6 +15785,7 @@ __exports.createPostseasonView = createPostseasonView;
 __define('ui/hub.js', function (__exports, __require) {
 "use strict";
 // 나만의 구단(시즌 허브). 오늘 경기와 빠른 시뮬이 주인공이고, 훈련·구단·순위표가 받쳐 준다.
+const { recordsBoard } = __require('core/awards.js');
 const { BALANCE } = __require('core/balance.js');
 const { capInfo } = __require('core/frontOffice.js');
 const { FACILITY_IDS, attendanceFor, canUpgrade, formatWon } = __require('core/club.js');
@@ -15546,6 +15803,8 @@ const QUICK = [[DAYS.game, '1경기'], [DAYS.week, '1주', `${DAYS.week}경기`]
 const MINI = [['batting', 'btn-arcade-batting', '아케이드 타격'], ['pitching', 'btn-arcade-pitching', '아케이드 투구'], ['derby', 'btn-derby', '홈런 더비']];
 const MARK = { w: '승', l: '패', d: '무' };
 const LOG_ROWS = 4;
+// 허브에서 바로 보는 개인 타이틀 [묶음, 부문, 이름]
+const TITLES = [['batting', 'avg', '타율'], ['batting', 'hr', '홈런'], ['batting', 'rbi', '타점'], ['pitching', 'win', '다승'], ['pitching', 'era', '평균자책점'], ['pitching', 'sv', '세이브'], ['pitching', 'hld', '홀드']];
 const CHUNK_MS = 40; // 긴 시뮬을 이만큼씩 나눠 화면이 멈추지 않게 한다
 const signed = (v, digits = 0) => `${v < 0 ? '' : '+'}${v.toFixed(digits)}`;
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -15769,6 +16028,17 @@ function createHub(app) {
       button('리그 전체 · 기록 →', 'btn-league', () => app.go('league'), 'small'));
   }
 
+  // ── 개인 타이틀 순위 ── 기록실과 같은 집계(규정 타석·이닝 포함)를 그대로 쓴다.
+  function titles(s) {
+    const b = s.data.day > 0 && recordsBoard(s);
+    const card = ([group, key, name]) => h('section', { class: 'title-card', testid: `hub-title-${key}` }, h('h3', {}, name),
+      b[group][key].length ? h('ol', {}, b[group][key].map((r, i) => h('li', { class: r.teamId === s.data.userTeam ? 'mine' : '' },
+        h('i', {}, String(i + 1)), h('b', {}, r.name), h('small', {}, r.teamShort), h('em', {}, r.valueText)))) : h('p', { class: 'dim' }, '아직 없음'));
+    return h('section', { class: 'panel hub-titles', testid: 'hub-titles' },
+      h('div', { class: 'panel-head' }, h('h2', {}, '개인 타이틀 TOP 5'), button('기록실 →', 'btn-hub-records', () => app.go('records', { source: 'season' }), 'small')),
+      b ? h('div', { class: 'title-grid' }, TITLES.map(card)) : h('p', { class: 'dim' }, '첫 경기를 치르면 타율·홈런·다승 같은 개인 순위가 여기에 나옵니다.'));
+  }
+
   // ── 곁다리 ──
   function minigames() {
     const best = app.records.derby.homers;
@@ -15807,7 +16077,7 @@ function createHub(app) {
       head(s),
       s ? h('div', { class: 'hub-grid' },
         h('div', { class: 'hub-main' }, championBanner(app, s), todayCard(s), sum && !run && summaryPanel(sum), h('div', { class: 'hub-duo' }, trainingCard(s), clubCard(s))),
-        h('div', { class: 'hub-side' }, standings(s), hofPanel(s))) : [welcome(), hofPanel(null)],
+        h('div', { class: 'hub-side' }, standings(s), titles(s), hofPanel(s))) : [welcome(), hofPanel(null)],
       minigames()));
     root.scrollTop = top;
     if (focused) root.querySelector(`[data-testid="${focused}"]`)?.focus({ preventScroll: true });
@@ -17285,7 +17555,7 @@ function createMyPlayerView(app) {
     return h('div', { class: 'chance-box' },
       h('p', { class: 'chance-info', testid: 'my-chance-info' }, reasons.length ? reasons.map((r) => h('em', { class: 'award' }, r)) : on ? '찬스 타석을 기다리는 중' : '지금은 찬스 타석이 아닙니다'),
       button(`찬스 타석만 직접 · ${on ? '켬' : '끔'}`, 'btn-my-chance-only', () => app.setChanceOnly(!on), 'small', { 'aria-pressed': String(on) }),
-      h('small', {}, on ? '득점권·7회 이후 접전·3안타·타이틀 경쟁 타석에서만 멈추고, 나머지는 자동으로 칩니다' : '모든 내 타석을 직접 칩니다'));
+      h('small', {}, on ? `득점권·7회 이후 접전·3안타${app.settings.chanceTitle ? '·타이틀 경쟁' : ''} 타석에서만 멈추고, 나머지는 자동으로 칩니다` : '모든 내 타석을 직접 칩니다'));
   }
 
   function actionCard(c) {
@@ -17722,11 +17992,12 @@ function createSettings(app) {
         h('header', { class: 'page-head' }, button('← 돌아가기', 'btn-back', () => app.go(['league', 'manager'].includes(app.router.previous) ? app.router.previous : 'hub'), 'ghost'), h('h1', {}, '설정')),
         h('section', { class: 'panel' },
           row('경기 시간대', segmented(Object.entries(TIME_NAME), app.settings.time, (v) => app.setTime(v), 'time')),
-          h('div', { class: 'set-row' }, h('span', {}, '화면 방향', h('small', { class: 'sub' }, '휴대폰은 화면을 전체화면으로 바꿔 고정합니다 · 안 되면 상단바의 자동 회전을 켜 보세요')), segmented(ORIENTATIONS, app.settings.orientation, (v) => app.setOrientation(v), 'orientation')),
+          h('div', { class: 'set-row' }, h('span', {}, '화면 방향', h('small', { class: 'sub' }, '기본은 세로입니다 · 고정은 설치한 앱(홈 화면에 추가)에서 가장 잘 됩니다')), segmented(ORIENTATIONS, app.settings.orientation, (v) => app.setOrientation(v), 'orientation')),
           h('div', { class: 'set-row', testid: 'seg-decisionCards' }, h('span', {}, '승부처 개입 카드', h('small', { class: 'sub' }, '감독실에서 7회 이후 접전일 때 세 가지 선택을 묻습니다')), segmented([['on', '켬'], ['off', '끔']], app.settings.decisionCards ? 'on' : 'off', (v) => app.set('decisionCards', v === 'on'), 'seg-decisionCards')),
           row('아케이드 난이도', segmented(DIFFICULTIES.map((d) => [d, BALANCE.arcade.difficulty[d].name]), app.settings.difficulty, (v) => app.set('difficulty', v), 'difficulty')),
           h('div', { class: 'set-row', testid: 'seg-aimAssist' }, h('span', {}, '조준 어시스트', h('small', { class: 'sub' }, '자동 보정: 난이도만큼 조준 오차를 줄여 줍니다 · 순정: 조준한 그대로 칩니다')), segmented([['auto', '자동 보정'], ['raw', '순정']], app.settings.aimAssist, (v) => app.setAimAssist(v), 'seg-aimAssist')),
-          h('div', { class: 'set-row', testid: 'seg-chanceOnly' }, h('span', {}, '찬스 타석만 직접', h('small', { class: 'sub' }, '나만의 타자: 득점권·7회 이후 접전·3안타·타이틀 경쟁 타석만 직접 치고 나머지는 자동으로 넘깁니다')), segmented([['on', '켬'], ['off', '끔']], app.settings.chanceOnly ? 'on' : 'off', (v) => app.setChanceOnly(v === 'on'), 'seg-chanceOnly')),
+          h('div', { class: 'set-row', testid: 'seg-chanceOnly' }, h('span', {}, '찬스 타석만 직접', h('small', { class: 'sub' }, '나만의 타자: 득점권·7회 이후 접전·3안타 타석만 직접 치고 나머지는 자동으로 넘깁니다')), segmented([['on', '켬'], ['off', '끔']], app.settings.chanceOnly ? 'on' : 'off', (v) => app.setChanceOnly(v === 'on'), 'seg-chanceOnly')),
+          h('div', { class: 'set-row', testid: 'seg-chanceTitle' }, h('span', {}, '타이틀 경쟁 타석도 직접 치기', h('small', { class: 'sub' }, '찬스 타석만 직접을 켰을 때: 홈런·타점·타율 등에서 3위 안에 들면 그 타석도 직접 칩니다(타석이 크게 늘 수 있습니다)')), segmented([['on', '켬'], ['off', '끔']], app.settings.chanceTitle ? 'on' : 'off', (v) => app.setChanceTitle(v === 'on'), 'seg-chanceTitle')),
           h('div', { class: 'set-row', testid: 'seg-pitchTiming' }, h('span', {}, '투구 조작', h('small', { class: 'sub' }, '위치만: 구종 고르고 존을 누르면 바로 투구 · 타이밍 미터: 미터를 초록 구간에서 멈춤')), segmented([['quick', '위치만'], ['timing', '타이밍 미터']], app.settings.pitchTiming ? 'timing' : 'quick', (v) => app.set('pitchTiming', v === 'timing'), 'pitchTiming')),
           h('div', { class: 'set-row' }, h('span', {}, '진행 속도', h('small', { class: 'sub' }, '직접 타격·투구·더비에서 공과 화면이 움직이는 빠르기')), segmented([['1', '보통 1×'], ['1.5', '빠르게 1.5×'], ['2', '아주 빠르게 2×']], String(app.settings.progressSpeed), (v) => app.set('progressSpeed', Number(v)), 'progress-speed')),
           row('소리', segmented([['on', '켬'], ['off', '끔']], app.settings.sound ? 'on' : 'off', (v) => {
@@ -18030,10 +18301,10 @@ const { createLeague } = __require('ui/league.js');
 const { createSettings } = __require('ui/settings.js');
 const { dialog, fill, h, toast } = __require('ui/dom.js');
 
-const VERSION = '0.7.4';
+const VERSION = '0.7.5';
 const EXHIBITION_SEED = 1; // 시즌이 없을 때 아케이드·더비에 쓰는 로스터
 const TIMES = ['day', 'sunset', 'night'];
-const DEFAULTS = { time: 'day', difficulty: 'normal', sound: true, volume: 0.6, teamId: 'beacons', assist: true, decisionCards: true, pitchTiming: false, directScope: 'pa', orientation: 'auto', progressSpeed: 1.5, chanceOnly: false, aimAssist: 'auto' };
+const DEFAULTS = { time: 'day', difficulty: 'normal', sound: true, volume: 0.6, teamId: 'beacons', assist: true, decisionCards: true, pitchTiming: false, directScope: 'pa', orientation: 'portrait', orientationMigrated: true, progressSpeed: 1.5, chanceOnly: false, chanceTitle: false, aimAssist: 'auto' };
 const NO_RECORD = { homers: 0, points: 0, longest: 0 };
 const LEAD_KEYS = ['hr', 'avg', 'sb', 'era', 'so', 'sv'];
 const ARCADE_SCREEN = { batting: 'arcade-batting', pitching: 'arcade-pitching', derby: 'derby' };
@@ -18056,8 +18327,6 @@ class App {
     this.direct = null; // 직접 플레이 중인 종류
     this.directKind = null; // 나만의 선수로 직접 플레이 중이면 'batter' | 'pitcher'
     this.hubSummary = null; // 마지막 빠른 시뮬 요약(저장하지 않는다)
-    this.fullscreenByOrientation = false; // 방향을 고정하려고 우리가 연 전체화면인가
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) this.fullscreenByOrientation = false; });
 
     this.stageHost = h('div', { class: 'stage' });
     this.screenHost = h('div', { class: 'screens' });
@@ -18187,6 +18456,14 @@ class App {
     return { ok: true, chanceOnly: this.settings.chanceOnly };
   }
 
+  // 찬스 타석에 타이틀 경쟁도 넣을지
+  setChanceTitle(on) {
+    this.set('chanceTitle', Boolean(on));
+    for (const kind of KINDS) this.careers[kind]?.setChanceTitle(on);
+    this.repaint();
+    return { ok: true, chanceTitle: this.settings.chanceTitle };
+  }
+
   setAimAssist(v) {
     if (!['auto', 'raw'].includes(v)) return { ok: false, reason: 'auto(자동 보정)나 raw(순정)만 고를 수 있습니다' };
     this.set('aimAssist', v);
@@ -18200,44 +18477,24 @@ class App {
     return true;
   }
 
-  // 휴대폰 브라우저는 전체화면이어야 방향을 고정할 수 있다. 버튼을 누른 때(announce)에만 전체화면으로 바꿔 다시 시도한다.
+  // 방향 고정만 시도한다. 전체화면은 열지 않는다(안드로이드의 전체화면 안내가 화면을 가린다). 브라우저 탭에서는 막힐 수 있다.
   async applyOrientation(announce) {
     const o = this.settings.orientation;
     const lock = window.screen?.orientation;
-    const latest = () => this.settings.orientation === o; // 기다리는 사이 다른 버튼을 누르지 않았나
-    const tryLock = async () => {
-      try {
-        await lock.lock(o);
-        return true;
-      } catch {
-        return false;
-      }
-    };
     if (o === 'auto') {
       try { lock?.unlock?.(); } catch { /* 고정한 적이 없으면 그대로 둔다 */ }
-      if (this.fullscreenByOrientation && document.fullscreenElement) await document.exitFullscreen?.()?.catch?.(() => {});
-      if (latest()) this.fullscreenByOrientation = false;
       return;
     }
-    let done = lock?.lock ? await tryLock() : false;
-    if (!announce || !latest()) return;
-    const touch = window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-    if (!done && lock?.lock && touch) {
-      try {
-        if (!document.fullscreenElement) {
-          await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-          this.fullscreenByOrientation = true;
-        }
-        if (latest()) done = await tryLock();
-      } catch { /* 전체화면도 막힌 브라우저 */ }
-      // 고정하지 못했거나 그사이 '자동'으로 바꿨으면 우리가 연 전체화면은 닫는다.
-      if (this.fullscreenByOrientation && (!done || this.settings.orientation === 'auto')) {
-        await document.exitFullscreen?.()?.catch?.(() => {});
-        this.fullscreenByOrientation = false;
+    let done = false;
+    try {
+      if (lock?.lock) {
+        await lock.lock(o);
+        done = true;
       }
-    }
-    if (!latest()) return;
-    toast(done ? `${o === 'landscape' ? '가로' : '세로'}로 고정했습니다` : '폰 상단바의 자동 회전을 켜거나, 설치한 앱(홈 화면에 추가)에서 바꿔 보세요');
+    } catch { /* 설치하지 않은 브라우저 탭 */ }
+    if (!announce || this.settings.orientation !== o) return; // 기다리는 사이 다른 버튼을 눌렀다
+    const name = o === 'landscape' ? '가로' : '세로';
+    toast(done ? `${name}로 고정했습니다` : `${name} 고정은 설치한 앱(홈 화면에 추가)에서 가장 잘 됩니다`);
   }
 
   // 3D가 필요 없는 화면에서는 그리기를 멈춘다.
@@ -18448,7 +18705,7 @@ class App {
     const raw = loadItem(`myCareer:${kind}`);
     if (!raw) return;
     try {
-      const c = MyCareer.fromJSON(raw, { register: (e) => this.register(e), chanceOnly: this.settings.chanceOnly });
+      const c = MyCareer.fromJSON(raw, { register: (e) => this.register(e), chanceOnly: this.settings.chanceOnly, chanceTitle: this.settings.chanceTitle });
       if (c.data.kind !== kind) throw new Error('종류가 맞지 않습니다');
       this.careers[kind] = c;
     } catch (e) {
@@ -18465,7 +18722,7 @@ class App {
   createCareer(input) {
     let c;
     try {
-      c = MyCareer.create({ ...input, seed: input.seed ?? this.nextSeed() }, { custom: this.custom, register: (e) => this.register(e), chanceOnly: this.settings.chanceOnly });
+      c = MyCareer.create({ ...input, seed: input.seed ?? this.nextSeed() }, { custom: this.custom, register: (e) => this.register(e), chanceOnly: this.settings.chanceOnly, chanceTitle: this.settings.chanceTitle });
     } catch (e) {
       return { ok: false, reason: e.message };
     }
@@ -18538,7 +18795,7 @@ class App {
     this.direct = c.pitcher ? 'pitching' : 'batting';
     this.directKind = kind;
     const session = new ArcadeSession(c.season.game, this.direct, {
-      difficulty: this.settings.difficulty, aimAssist: this.settings.aimAssist, chanceOnly: c.chanceOnly, scope: 'career',
+      difficulty: this.settings.difficulty, aimAssist: this.settings.aimAssist, chanceOnly: c.chanceOnly, chanceTitle: this.settings.chanceTitle, scope: 'career',
       ownPitcher: c.pitcher ? c.data.slotId : null, myBatter: c.pitcher ? null : c.data.slotId,
     });
     this.go(c.pitcher ? 'arcade-pitching' : 'arcade-batting', { session, managed: true, returnTo: 'my-player' });
@@ -18989,7 +19246,7 @@ function debugApi(app) {
         batter: st && !st.final ? g.batter().name : null, pitcher: st && !st.final ? g.pitcher().name : null, final: st?.final ?? null,
         line: st?.line ?? null, logTail: st?.log.slice(-5).map((l) => l.t) ?? [],
         lastEvent: app.lastEvent instanceof Game ? null : plainEvent(app.lastEvent), derby: s?.kind === 'derby' ? s.score() : null, records: app.records,
-        chanceOnly: app.settings.chanceOnly, aimAssist: app.settings.aimAssist, year: app.season?.data.year ?? null, seasonPhase: app.season?.data.phase ?? null, cap: read((x) => capInfo(x)),
+        chanceOnly: app.settings.chanceOnly, chanceTitle: app.settings.chanceTitle, aimAssist: app.settings.aimAssist, year: app.season?.data.year ?? null, seasonPhase: app.season?.data.phase ?? null, cap: read((x) => capInfo(x)),
         orientation: app.settings.orientation, fullscreen: Boolean(document.fullscreenElement), progressSpeed: app.settings.progressSpeed, info: { pitcherSeason: infoText('info-pitcher-season'), batterSeason: infoText('info-batter-season') },
         decisionCard: app.router.name === 'manager' ? app.router.current.card() : null,
         fanReactions: g ? fanReactions(st, g.rosters, g.teams) : [], spray: st?.spray ?? [],
@@ -19247,6 +19504,7 @@ function debugApi(app) {
         return plain({ exists: true, chanceOnly, ready: Boolean(r?.ready), reasons: r?.chance?.reasons ?? [] });
       },
       setChanceOnly: (on) => app.setChanceOnly(on),
+      setChanceTitle: (on) => app.setChanceTitle(on),
     },
     postseason: {
       state: psState,
@@ -19373,10 +19631,10 @@ __require('main.js');
   <button type="button" id="pwa-update-dismiss" aria-label="알림 닫기" style="appearance:none;border:0;background:transparent;color:#221600;font:700 15px/1 inherit;padding:8px 8px;cursor:pointer;">✕</button>
 </div>
 <script>
-/* PWA boot (v0.7.4) — 게임 스크립트와 독립적으로 동작 */
+/* PWA boot (v0.7.5) — 게임 스크립트와 독립적으로 동작 */
 (function () {
   'use strict';
-  var PAGE_VERSION = '0.7.4';
+  var PAGE_VERSION = '0.7.5';
   var toast = document.getElementById('pwa-update-toast');
   var applyBtn = document.getElementById('pwa-update-apply');
   var dismissBtn = document.getElementById('pwa-update-dismiss');
