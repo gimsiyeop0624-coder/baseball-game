@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- PWA (가상 프로야구 배포 빌드) -->
 <meta name="theme-color" content="#0f2318">
-<meta name="app-version" content="0.8.0">
+<meta name="app-version" content="0.8.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -931,7 +931,7 @@ body:has([data-screen="home"].no-stage) { background: #4d9a3c; }
 .fo-cap { display: grid; justify-items: end; margin-left: auto; font-variant-numeric: tabular-nums; }
 .fo-cap b { font-size: 17px; }
 .fo-page .over, .hub-cap.over b { color: var(--red); }
-.fo-tabs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+.fo-tabs { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
 .fo-tabs .chip-btn { padding: 4px; text-align: center; font-weight: 800; }
 .fo-tabs .chip-btn[aria-pressed="true"] { border-color: var(--chalk); background: var(--chalk); color: #fff; box-shadow: none; }
 .fo-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 12px; border: 2px solid #e09a10; background: #fff6dc; }
@@ -1054,12 +1054,45 @@ li.fo-row { padding: 4px 0; border-bottom: 1px solid var(--line); }
 .chance-info { display: flex; flex-wrap: wrap; gap: 6px; font-weight: 700; }
 .chance-tag { font-style: normal; font-weight: 900; color: var(--amber); }
 
+/* 육성 탭 */
+.gr-money { font-size: 15px; font-variant-numeric: tabular-nums; }
+.gr-list { display: grid; gap: 8px; margin-top: 8px; }
+.gr-fold { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+.gr-fold.on { border-color: #e09a10; }
+.gr-head { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; gap: 0 10px; align-items: center; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.gr-head em { font-size: 13px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gr-head small { grid-column: 1 / 3; grid-row: 2; font-size: 13px; color: var(--dim); }
+.gr-head i { grid-column: 3; grid-row: 1 / 3; font-style: normal; text-align: right; }
+.gr-body { display: grid; gap: 8px; padding: 0 12px 12px; font-size: 14px; }
+.gr-body > .btn { justify-self: start; min-height: 44px; }
+.gr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.gr-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-content: start; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.gr-card > p, .gr-card > .btn, .gr-card > small { grid-column: 1 / -1; }
+.gr-card > .btn { min-height: 44px; }
+.gr-card > p { display: flex; flex-wrap: wrap; gap: 2px 8px; font-variant-numeric: tabular-nums; }
+.gr-card > p > span:last-child { margin-left: auto; }
+.gr-card > .gr-pitches > span:last-child { margin-left: 0; }
+.gr-tag { display: inline-block; padding: 0 7px; border-radius: 999px; background: #dcf3e4; color: #0b5a32; font-size: 12px; font-style: normal; font-weight: 700; line-height: 1.7; white-space: nowrap; }
+.gr-tag.cap { background: #e3e9f0; color: #2c4166; }
+.gr-closed { padding: 10px 0; color: var(--dim); }
+.gr-stuck { display: grid; gap: 4px; font-size: 13px; }
+.gr-stuck li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px; align-items: start; }
+.gr-trainers { display: grid; gap: 6px; font-size: 14px; }
+.gr-trainers li { display: grid; grid-template-columns: 5em 4.5em minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.gr-now { font-weight: 700; font-size: 14px; }
+.gr-league { font-size: 14px; }
+.gr-log { display: grid; gap: 8px; margin-top: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.gr-log li + li { padding-top: 8px; border-top: 1px solid var(--line); }
+.gr-log .gr-tag { margin-left: 6px; }
+.hub-growth { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; }
+.my-pitches h3 { margin-top: 10px; }
+
 @media (max-width: 860px) {
   .fo-head { flex-wrap: wrap; }
   .fo-cap { margin-left: 0; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
   .fo-cap b { font-size: 15px; }
-  .fo-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } /* 탭 10개를 두 줄로 */
-  .fo-tabs .chip-btn { min-height: 44px; padding: 2px; font-size: 13px; letter-spacing: -.02em; white-space: nowrap; }
+  .fo-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } /* 탭 11개를 두 줄로 */
+  .fo-tabs .chip-btn { min-height: 44px; padding: 2px; font-size: 12.5px; letter-spacing: -.04em; white-space: nowrap; }
   .fo-todo { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; } /* 좁은 화면에서는 한 줄로 밀어 본다 */
   .fo-todo > * { flex: none; }
   .mil-target { flex-wrap: wrap; }
@@ -1880,6 +1913,27 @@ const BALANCE = deepFreeze({
     },
   },
 
+  // 구종 훈련(v0.8.1). 같은 훈련 게이지를 쓴다. learn: 새 구종에 필요한 게이지 수
+  pitchTraining: {
+    gain: 3, seasonMax: 15, cap: 86, start: 45, max: { SP: 6, RP: 5 },
+    learn: { cutter: 2, sinker: 2, curve: 3, slider: 4, changeup: 4, splitter: 5 },
+    focus: {
+      pitch: { name: '구종 강화', group: 'pit', desc: '던지는 구종의 완성도' },
+      learn: { name: '새 구종', group: 'pit', desc: '투수 한 명이 새 구종을 배웁니다' },
+    },
+  },
+
+  // 육성 투자(v0.8.1). payMul은 시장 연봉에 곱한다. 금액은 만 원
+  invest: {
+    logMax: 30, picks: 3,
+    trainer: { max: 3, perGame: 4, payMul: 2 }, // 전용 게이지. 훈련과 시즌 상한(+5)을 함께 쓴다
+    abroad: { max: 2, maxAge: 25, cost: 6000, points: 8, spread: 2, traitChance: 0.1, traitMax: 2, daysOut: 20 },
+    special: { max: 3, gain: 3, payMul: 0.7, strain: 2, strainDays: 24 }, // strain: 이 기간 폼 점수에서 뺀다
+    rehab: { perDay: 500 },
+    ai: { players: 2, gain: 3 },
+    slackBig: 8, // 잠재력 여유가 이보다 크면 `잠재력 여유 큼`
+  },
+
   club: {
     startBudget: 30000, startFans: 50, ticketPrice: 0.12, logMax: 30,
     attendance: { base: 5000, perFan: 70, perLevel: 1200, min: 2000, max: 25000 },
@@ -2501,9 +2555,19 @@ function applyMorale(players, morale) {
   return players;
 }
 
-// 판정에 쓰는 점수. 세 필드가 없는 선수는 0이라 아무 변화가 없다.
+// 특수 훈련의 피로. list: [{ id, until }], day가 until에 닿으면 풀린다. 폼·컨디션 값은 건드리지 않는다.
+function applyStrain(players, list, day) {
+  for (const x of list ?? []) {
+    const p = players[x.id];
+    if (p && x.until > day) p.strain = BALANCE.invest.special.strain;
+    else if (p) delete p.strain;
+  }
+  return players;
+}
+
+// 판정에 쓰는 점수. 네 필드가 없는 선수는 0이라 아무 변화가 없다.
 function formPoints(player) {
-  return (player?.yearForm ?? 0) + (player?.dayCond ?? 0) * C.dayStep + ((player?.morale ?? M.base) - M.base) * M.perPoint;
+  return (player?.yearForm ?? 0) + (player?.dayCond ?? 0) * C.dayStep + ((player?.morale ?? M.base) - M.base) * M.perPoint - (player?.strain ?? 0);
 }
 
 function condOf(player) {
@@ -2523,6 +2587,7 @@ __exports.dayCondOf = dayCondOf;
 __exports.applyYearForm = applyYearForm;
 __exports.applyDayCond = applyDayCond;
 __exports.applyMorale = applyMorale;
+__exports.applyStrain = applyStrain;
 __exports.formPoints = formPoints;
 __exports.condOf = condOf;
 __exports.condBadge = condBadge;
@@ -5833,6 +5898,7 @@ __exports.rollArmSlot = rollArmSlot;
 __exports.makePlayer = makePlayer;
 __exports.rollPotential = rollPotential;
 __exports.createFarmRosters = createFarmRosters;
+__exports.CLASH = CLASH;
 __exports.keyPlayers = keyPlayers;
 });
 
@@ -5840,7 +5906,7 @@ __define('core/world.js', function (__exports, __require) {
 "use strict";
 // 구단 시즌의 선수단 원본(data.world). 콜업·트레이드·FA·드래프트는 모두 이 사본을 고친 뒤 새 Season을 만든다.
 const { BALANCE } = __require('core/balance.js');
-const { Rng, mixSeed } = __require('core/rng.js');
+const { Rng, clamp, mixSeed } = __require('core/rng.js');
 const { applyCustomRoster } = __require('core/customRoster.js');
 const { applyRecruits } = __require('core/recruits.js');
 const { FIELD_POS, LINEUP_POS, autoOrder, battingValue, bestFor, overall, positionPenalty, salaryOf, validateLineup } = __require('core/roster.js');
@@ -5894,10 +5960,10 @@ function recruitInto(world, r) {
   refreshTeam(world, p.teamId, who, [r.slotId]);
 }
 
-// 월드 → 경기 엔진이 읽는 선수단(능력치를 더해도 원본이 바뀌지 않는 얕은 사본)
+// 월드 → 경기 엔진이 읽는 선수단(능력치를 더해도 원본이 바뀌지 않는 사본. 구종 표도 따로 복사한다)
 function worldRosters(world) {
   const players = {};
-  for (const [id, p] of Object.entries(world.players)) players[id] = { ...p };
+  for (const [id, p] of Object.entries(world.players)) players[id] = p.pitches ? { ...p, pitches: { ...p.pitches } } : { ...p };
   return { seed: world.seed, players, teams: world.teams };
 }
 
@@ -5934,6 +6000,18 @@ function weakest(ids, who, value = (p) => overall(p)) {
   return ids.slice().sort((a, b) => value(who(a)) - value(who(b)) || (a < b ? -1 : 1))[0] ?? null;
 }
 const promise = (p) => overall(p) + Math.max(0, (p.potential ?? 0) - overall(p)) * 0.35;
+
+// ── 함께 따라가는 능력치 ──
+const A = G.aging;
+// 구종 완성도는 구위를 따라간다.
+function followStuff(p, gain) {
+  if (p.role && gain) for (const k of Object.keys(p.pitches)) p.pitches[k] = clamp(p.pitches[k] + gain, A.min, A.max);
+}
+
+// 수비가 늘면 수비 범위와 어깨도 함께 는다.
+function followGlove(p, gain) {
+  if (!p.role && gain > 0) for (const k of ['range', 'arm']) p[k] = Math.min(Math.max(p[k], A.max), p[k] + gain);
+}
 
 // ── 이동 ──
 function removeFrom(world, teamId, id) {
@@ -6019,7 +6097,11 @@ function closeDeal(season, data, touched = [], { who, incoming = [] } = {}) {
   const { setup, training } = data;
   if (setup.lineup && (changed || validateLineup(setup.lineup, mine))) setup.lineup = null;
   if (setup.starter && !mine.sp.includes(setup.starter)) setup.starter = null;
-  if (training.target !== 'team' && !firstIds(mine).includes(training.target)) training.target = 'team';
+  if (training.target !== 'team' && !firstIds(mine).includes(training.target)) {
+    // 구종 훈련은 한 투수에게 맞춘 것이라 그 투수가 떠나면 처음부터 다시 고른다.
+    if (training.pitch) data.training = { focus: null, target: 'team', gauge: 0 };
+    else training.target = 'team';
+  }
   if (data.current && !data.current.started) data.current = null; // 시작 전 경기는 새 선수단으로 다시 연다
   return new season.constructor(data);
 }
@@ -6077,8 +6159,8 @@ function spare(team, who, ids, incoming) {
   return ids.filter((id) => who(id).role || who(id).pos === incoming.pos || !uncovered(team, who, id).includes(who(id).pos));
 }
 
-// 1군이 target보다 적으면 2군에서 가장 유망한 선수를 올리고, 없으면 새 선수를 만든다. 올라온 id 목록을 돌려준다.
-function fillFirst(world, teamId, who, target, rng, year) {
+// 1군이 target보다 적으면 2군에서 가장 유망한 선수를 올리고, 없으면 새 선수를 만든다. 올라온 id 목록을 돌려준다. skip: 올리지 않을 선수(유학 중)
+function fillFirst(world, teamId, who, target, rng, year, skip = []) {
   const t = world.teams[teamId];
   const joined = [];
   const age = ([lo, hi]) => lo + rng.int(hi - lo + 1);
@@ -6087,7 +6169,7 @@ function fillFirst(world, teamId, who, target, rng, year) {
     addTo(world, teamId, id);
     joined.push(id);
   };
-  const best = (ids) => ids.slice().sort((a, b) => promise(who(b)) - promise(who(a)) || (a < b ? -1 : 1))[0];
+  const best = (ids) => ids.filter((id) => !skip.includes(id)).sort((a, b) => promise(who(b)) - promise(who(a)) || (a < b ? -1 : 1))[0];
   while (t.hitters.length < target.hitters) {
     const need = uncovered(t, who).slice(0, target.hitters - t.hitters.length);
     join(best(t.farmHitters.filter((id) => fitsHole(t, who, who(id)))) ?? createPlayer(world, rng, `nw${year}`, { age: age(R.age), pos: need[0] ?? rng.pick(FIELD_POS), mean: R.hitterMean, sd: R.sd }).id);
@@ -6102,12 +6184,13 @@ function fillFirst(world, teamId, who, target, rng, year) {
 }
 
 // 2군 인원을 맞춘다: 넘치면 장래성이 낮은 선수부터 내보내고, 모자라면 어린 선수를 새로 뽑는다.
-function balanceFarm(world, teamId, who, rng, year) {
+// keep: 내보내지 않을 선수(유학을 다녀온 선수)
+function balanceFarm(world, teamId, who, rng, year, keep = []) {
   const t = world.teams[teamId];
   const F = G.farm;
   for (const k of FARM_KEYS) {
     while (t[k].length > G.farmMax[k]) {
-      const out = weakest(t[k].filter((id) => !isPending(world.players[id])), who, promise) ?? weakest(t[k], who, promise);
+      const out = weakest(t[k].filter((id) => !isPending(world.players[id]) && !keep.includes(id)), who, promise) ?? weakest(t[k], who, promise);
       removeFrom(world, teamId, out);
       world.players[out].teamId = null;
     }
@@ -6137,6 +6220,8 @@ __exports.farmIds = farmIds;
 __exports.isFarm = isFarm;
 __exports.weakest = weakest;
 __exports.promise = promise;
+__exports.followStuff = followStuff;
+__exports.followGlove = followGlove;
 __exports.removeFrom = removeFrom;
 __exports.addTo = addTo;
 __exports.refreshTeam = refreshTeam;
@@ -6280,6 +6365,117 @@ __exports.incentiveCount = incentiveCount;
 __exports.settleIncentives = settleIncentives;
 });
 
+__define('core/pitchGrowth.js', function (__exports, __require) {
+"use strict";
+// 구종 성장: 이미 던지는 구종 강화와 새 구종 배우기. 시즌 중에는 data.pitchGrowth·pitchLearned에만 쌓고, 해를 넘길 때 선수에게 굳힌다.
+const { BALANCE } = __require('core/balance.js');
+const { josa } = __require('core/textcast.js');
+
+const P = BALANCE.pitchTraining;
+const PITCH_NAME = Object.fromEntries(Object.entries(BALANCE.pitchTypes).map(([k, v]) => [k, v.name]));
+const known = (type) => typeof type === 'string' && Object.hasOwn(PITCH_NAME, type);
+
+const pitchGain = (data, id, type) => data.pitchGrowth?.[id]?.[type] ?? 0;
+
+// 훈련으로 올릴 수 있는 최고치. 나만의 투수(mine)의 potential은 자리 주인의 값이라 보지 않는다.
+function pitchCap(p, mine = false) { return mine ? P.cap : Math.min(P.cap, p.potential ?? P.cap); }
+
+// 더 못 올리는 이유 { tag, reason }. 올릴 수 있으면 null
+function pitchBlock(data, p, type, mine = false) {
+  if (!known(type) || !Number.isFinite(p.pitches?.[type])) return { tag: '', reason: '던지지 않는 구종입니다' };
+  const cap = pitchCap(p, mine);
+  const now = p.pitches[type];
+  if (now > cap) return { tag: '자연 성장분', reason: `${josa(PITCH_NAME[type], '은', '는')} 자연 성장으로 훈련 상한(${cap})을 넘었습니다` };
+  if (now === cap) return cap < P.cap ? { tag: '잠재력 상한', reason: `${josa(PITCH_NAME[type], '이', '가')} 잠재력 ${cap}에 닿았습니다` } : { tag: '훈련 상한', reason: `${josa(PITCH_NAME[type], '이', '가')} 훈련 상한 ${cap}에 닿았습니다` };
+  return pitchGain(data, p.id, type) >= P.seasonMax ? { tag: '훈련 상한', reason: `한 구종은 한 시즌에 +${P.seasonMax}까지 오릅니다` } : null;
+}
+function canTrainPitch(data, p, type, mine = false) { return !pitchBlock(data, p, type, mine); }
+
+// 가장 낮은 구종(같으면 이름 순). 올릴 구종이 없으면 null
+function weakestPitch(data, p, mine = false) {
+  return Object.keys(p.pitches ?? {}).filter((t) => canTrainPitch(data, p, t, mine)).sort((a, b) => p.pitches[a] - p.pitches[b] || (a < b ? -1 : 1))[0] ?? null;
+}
+
+// 한 번 완료했을 때 오를 양
+function pitchStep(data, p, type, mine = false) {
+  return canTrainPitch(data, p, type, mine) ? Math.min(P.gain, P.seasonMax - pitchGain(data, p.id, type), pitchCap(p, mine) - p.pitches[type]) : 0;
+}
+
+function growPitch(data, p, type, mine = false) {
+  const gain = pitchStep(data, p, type, mine);
+  const from = p.pitches[type];
+  if (gain) {
+    ((data.pitchGrowth ??= {})[p.id] ??= {})[type] = pitchGain(data, p.id, type) + gain;
+    p.pitches[type] += gain;
+  }
+  return { type, name: PITCH_NAME[type], from, to: p.pitches[type], gain };
+}
+
+// ── 새 구종 ──
+const learnNeed = (type) => P.learn[type] ?? null; // 필요한 게이지 수
+function learnReason(p, type, mine = false) {
+  if (!learnNeed(type)) return '배울 수 없는 구종입니다';
+  if (Object.hasOwn(p.pitches ?? {}, type)) return '이미 던지는 구종입니다';
+  const max = P.max[p.role] ?? P.max.RP;
+  if (Object.keys(p.pitches ?? {}).length >= max) return `${p.role === 'SP' ? '선발' : '불펜'}은 구종을 ${max}개까지 가질 수 있습니다`;
+  return pitchCap(p, mine) < P.start ? `잠재력이 새 구종의 시작값 ${P.start}보다 낮습니다` : null;
+}
+function learnable(p, mine = false) { return Object.keys(P.learn).filter((t) => !learnReason(p, t, mine)); }
+
+function learnPitch(data, p, type) {
+  const list = ((data.pitchLearned ??= {})[p.id] ??= []);
+  if (!list.includes(type)) list.push(type);
+  p.pitches[type] = P.start;
+  return { type, name: PITCH_NAME[type], from: 0, to: P.start, gain: 0 };
+}
+
+// 저장된 구종 성장을 선수단에 더한다(시즌을 열 때 한 번). 구종 표는 새로 만들어 원본을 건드리지 않는다.
+function applyPitchGrowth(players, data) {
+  for (const id of new Set([...Object.keys(data.pitchLearned ?? {}), ...Object.keys(data.pitchGrowth ?? {})])) {
+    const p = Object.hasOwn(players, id) ? players[id] : null;
+    if (!p?.pitches) continue;
+    p.pitches = { ...p.pitches };
+    for (const type of data.pitchLearned?.[id] ?? []) p.pitches[type] ??= P.start;
+    for (const [type, n] of Object.entries(data.pitchGrowth?.[id] ?? {})) if (Number.isFinite(p.pitches[type])) p.pitches[type] += n;
+  }
+  return players;
+}
+
+// 해를 넘길 때: 선수 원본에 굳히고 칸을 비운다.
+function foldPitchGrowth(data, players) {
+  applyPitchGrowth(players, data);
+  delete data.pitchGrowth;
+  delete data.pitchLearned;
+}
+
+// 저장값 정리: 모르는 선수·구종과 숫자가 아닌 값만 버린다. 남는 것이 없으면 칸을 지운다.
+function cleanPitchGrowth(data, isPlayer) {
+  const box = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v).filter(([id]) => isPlayer(id)) : []);
+  const keep = (k, rows) => {
+    if (rows.length) data[k] = Object.fromEntries(rows);
+    else delete data[k];
+  };
+  keep('pitchLearned', box(data.pitchLearned).map(([id, v]) => [id, Array.isArray(v) ? [...new Set(v.filter((t) => learnNeed(t)))] : []]).filter(([, v]) => v.length));
+  keep('pitchGrowth', box(data.pitchGrowth).map(([id, v]) => [id, Object.fromEntries(Object.entries(v ?? {}).filter(([t, n]) => known(t) && Number.isFinite(n) && n > 0).map(([t, n]) => [t, Math.min(P.seasonMax, Math.round(n))]))]).filter(([, v]) => Object.keys(v).length));
+}
+
+__exports.PITCH_NAME = PITCH_NAME;
+__exports.pitchGain = pitchGain;
+__exports.pitchCap = pitchCap;
+__exports.pitchBlock = pitchBlock;
+__exports.canTrainPitch = canTrainPitch;
+__exports.weakestPitch = weakestPitch;
+__exports.pitchStep = pitchStep;
+__exports.growPitch = growPitch;
+__exports.learnNeed = learnNeed;
+__exports.learnReason = learnReason;
+__exports.learnable = learnable;
+__exports.learnPitch = learnPitch;
+__exports.applyPitchGrowth = applyPitchGrowth;
+__exports.foldPitchGrowth = foldPitchGrowth;
+__exports.cleanPitchGrowth = cleanPitchGrowth;
+});
+
 __define('core/training.js', function (__exports, __require) {
 "use strict";
 // 집중 훈련 1칸: 경기마다 게이지가 차고, 가득 차면 대상 선수의 능력치가 실제로 1 오른다.
@@ -6287,9 +6483,14 @@ __define('core/training.js', function (__exports, __require) {
 const { BALANCE } = __require('core/balance.js');
 const { trainingSpeed } = __require('core/club.js');
 const { clamp } = __require('core/rng.js');
+const { overall } = __require('core/roster.js');
+const { PITCH_NAME, canTrainPitch, growPitch, learnNeed, learnPitch, learnReason, learnable, pitchBlock, pitchCap, pitchStep, weakestPitch } = __require('core/pitchGrowth.js');
 
 const T = BALANCE.training;
 const TRAINING_FOCUS = Object.keys(T.focus).map((id) => ({ id, ...T.focus[id] }));
+// 구종 훈련 두 가지. 능력치 훈련과 게이지를 함께 쓰고, 고르는 곳은 단장실 `육성` 탭이다.
+const PITCH_FOCUS = Object.entries(BALANCE.pitchTraining.focus).map(([id, f]) => ({ id, ...f }));
+const isPitchFocus = (focus) => PITCH_FOCUS.some((f) => f.id === focus);
 const GROW_ATTRS = new Set([...TRAINING_FOCUS.map((f) => f.attr), ...Object.values(BALANCE.myPlayer.train).flatMap(Object.keys)]);
 
 function defaultTraining() {
@@ -6297,8 +6498,11 @@ function defaultTraining() {
 }
 
 function trainingInfo(focus) {
-  return TRAINING_FOCUS.find((f) => f.id === focus) ?? null;
+  return TRAINING_FOCUS.find((f) => f.id === focus) ?? PITCH_FOCUS.find((f) => f.id === focus) ?? null;
 }
+
+// 지금 훈련을 끝내는 데 필요한 게이지. 새 구종만 여러 번 채운다.
+function gaugeGoal({ focus, pitch }) { return T.gaugeMax * (focus === 'learn' ? learnNeed(pitch) ?? 1 : 1); }
 
 function groupIds(ctx, teamId, group) {
   const t = ctx.rosters.teams[teamId];
@@ -6321,8 +6525,46 @@ function trainingTargets(data, ctx) {
   ];
 }
 
+// 구종 훈련 화면·API용: 우리 1군 투수. 가장 낮은 구종에 자랄 여유가 큰 투수부터
+function pitchTrainees(data, ctx) {
+  const perGame = T.perGame.prospect * trainingSpeed(data.club.facilities.training);
+  const room = (x) => (x.weakest ? x.cap - x.pitches.find((t) => t.type === x.weakest).value : -1);
+  return groupIds(ctx, data.userTeam, 'pit').map((id) => {
+    const p = ctx.players[id];
+    return {
+      id, name: p.name, age: p.age, role: p.role, overall: overall(p), cap: pitchCap(p), weakest: weakestPitch(data, p),
+      pitches: Object.entries(p.pitches).map(([type, value]) => ({ type, name: PITCH_NAME[type], value, step: pitchStep(data, p, type), tag: '', reason: '', ...pitchBlock(data, p, type) })),
+      learn: learnable(p).map((type) => ({ type, name: PITCH_NAME[type], need: learnNeed(type), games: Math.ceil((learnNeed(type) * T.gaugeMax) / perGame) })),
+    };
+  }).sort((a, b) => room(b) - room(a) || b.overall - a.overall || (a.id < b.id ? -1 : 1));
+}
+
 // 훈련·대상 바꾸기. 빼먹은 항목은 지금 값을 유지한다. 바뀌면 게이지는 0부터 다시 찬다.
-function setTraining(data, { focus, target } = {}, ctx) {
+// pitch: 구종 훈련에서 고른 구종. `팀 전체`면 각자 가장 낮은 구종을 올린다.
+function setPitchTraining(data, { focus, target = 'team', pitch }, ctx) {
+  const fail = (reason) => ({ ok: false, reason });
+  const p = target === 'team' ? null : ctx.players[target];
+  if (p ? !groupIds(ctx, data.userTeam, 'pit').includes(target) : target !== 'team') return fail('구종 훈련은 우리 1군 투수만 할 수 있습니다');
+  if (focus === 'learn') {
+    if (!p) return fail('새 구종은 투수 한 명을 골라야 합니다');
+    const why = learnReason(p, pitch);
+    if (why) return fail(why);
+  } else if (p) {
+    const block = pitchBlock(data, p, pitch);
+    if (block) return fail(block.reason);
+  }
+  const now = data.training;
+  const next = { focus, target, gauge: 0, ...(p ? { pitch } : {}) };
+  const changed = ['focus', 'target', 'pitch'].some((k) => now[k] !== next[k]);
+  const lost = changed ? now.gauge : 0;
+  if (changed) data.training = next;
+  const what = focus === 'learn' ? `새 구종 ${PITCH_NAME[pitch]} 배우기` : p ? `${PITCH_NAME[pitch]} 강화` : '구종 강화';
+  return { ok: true, changed, reset: lost > 0, ...data.training, message: `${what} · ${p?.name ?? '투수 전체'}${lost > 0 ? ' — 게이지를 0부터 다시 채웁니다' : ''}` };
+}
+
+function setTraining(data, { focus, target, pitch } = {}, ctx) {
+  if (isPitchFocus(focus)) return setPitchTraining(data, { focus, target, pitch }, ctx);
+  if (focus === undefined && isPitchFocus(data.training.focus)) return { ok: false, reason: '구종 훈련 중입니다. 훈련 종류를 먼저 고르세요' };
   const now = data.training;
   const nextFocus = focus === undefined ? now.focus : focus;
   const info = trainingInfo(nextFocus);
@@ -6407,6 +6649,34 @@ function recoverPitchers(data, ctx) {
   }
 }
 
+function logUp(data, row) {
+  data.trainingLog.push(row);
+  data.trainingLog = data.trainingLog.slice(-T.logMax);
+}
+
+// 구종 훈련을 다 채웠을 때. 올릴 구종이 없으면 null
+function completePitch(data, ctx, info) {
+  const { target, pitch } = data.training;
+  const list = trainees(data, ctx).map((id) => ctx.players[id]);
+  const one = target === 'team' ? null : list[0];
+  let ups;
+  if (info.id === 'learn') {
+    if (learnReason(one, pitch)) return null;
+    ups = [learnPitch(data, one, pitch)];
+    data.training = { focus: 'pitch', target, gauge: data.training.gauge, pitch }; // 배운 구종을 이어서 다듬는다
+  } else ups = list.map((p) => [p, one ? pitch : weakestPitch(data, p)]).filter(([p, t]) => t && canTrainPitch(data, p, t)).map(([p, t]) => growPitch(data, p, t));
+  if (!ups.length) return null;
+  const avg = (k) => Math.round(ups.reduce((n, u) => n + u[k], 0) / ups.length);
+  const [from, to] = [avg('from'), avg('to')];
+  const text = info.id === 'learn' ? `🎉 새 구종 습득 — ${one.name} ${ups[0].name} (완성도 ${to})`
+    : one ? `🎉 구종 강화 완료 — ${one.name} ${ups[0].name} ${from} → ${to}` : `🎉 구종 강화 완료 — 투수 ${ups.length}명의 가장 낮은 구종 (평균 ${from}→${to})`;
+  const attr = one ? `pitch:${pitch}` : 'pitch';
+  const attrName = one ? ups[0].name : '구종';
+  const row = { focus: info.id, focusName: info.name, attr, attrName, playerId: one?.id ?? null, teamWide: !one, from, to, text };
+  logUp(data, { day: data.day, playerName: one?.name ?? null, ...row });
+  return { ...row, name: one?.name ?? '투수 전체', count: ups.length };
+}
+
 // 게이지 한 번을 다 채웠을 때. 모두 상한이면 null
 function complete(data, ctx, info) {
   const all = trainees(data, ctx).map((id) => ctx.players[id]);
@@ -6422,11 +6692,10 @@ function complete(data, ctx, info) {
   const text = teamWide
     ? `🎉 ${info.name} 완료 — 우리 팀 ${info.group === 'pit' ? '투수' : '야수'} ${grow.length}명 ${info.attrName} +1 (평균 ${from}→${to})`
     : `🎉 ${info.name} 완료 — ${one.name} ${info.attrName} ${from} → ${to}`;
-  data.trainingLog.push({
+  logUp(data, {
     day: data.day, focus: info.id, focusName: info.name, attr: info.attr, attrName: info.attrName,
     playerId: one?.id ?? null, playerName: one?.name ?? null, teamWide, from, to, text,
   });
-  data.trainingLog = data.trainingLog.slice(-T.logMax);
   return {
     playerId: one?.id ?? null, name: one?.name ?? '팀 전체', attr: info.attr, attrName: info.attrName, from, to,
     focus: info.id, focusName: info.name, teamWide, count: grow.length, text,
@@ -6435,32 +6704,38 @@ function complete(data, ctx, info) {
 
 // 경기를 치른 만큼 게이지를 올린다. capped: 대상이 모두 상한이라 100에서 멈춤
 function advanceTraining(data, ctx, { games = 1, wins = 0, trainingLv = 1 } = {}) {
-  const t = data.training;
+  let t = data.training;
   const info = trainingInfo(t.focus);
   const out = { gaugeBefore: t.gauge, gaugeAfter: t.gauge, gained: 0, ups: [], capped: false };
   if (!info || !trainees(data, ctx).length) return out;
   const per = T.perGame[t.target === 'team' ? 'team' : 'prospect'] * trainingSpeed(trainingLv);
   out.gained = Math.round((per * (games - wins) + per * T.winMul * wins) * 10) / 10;
   t.gauge = Math.round((t.gauge + out.gained) * 10) / 10;
-  while (t.gauge >= T.gaugeMax) {
-    const up = complete(data, ctx, info);
+  while (t.gauge >= gaugeGoal(t)) {
+    const goal = gaugeGoal(t);
+    const now = trainingInfo(t.focus);
+    const up = isPitchFocus(now.id) ? completePitch(data, ctx, now) : complete(data, ctx, now);
     if (!up) {
       out.capped = true;
-      t.gauge = T.gaugeMax;
+      t.gauge = goal;
       break;
     }
     out.ups.push(up);
-    t.gauge = Math.round((t.gauge - T.gaugeMax) * 10) / 10;
+    t = data.training; // 새 구종을 배우면 훈련이 강화로 바뀐다
+    t.gauge = Math.round((t.gauge - goal) * 10) / 10;
   }
   out.gaugeAfter = t.gauge;
   return out;
 }
 
 __exports.TRAINING_FOCUS = TRAINING_FOCUS;
+__exports.isPitchFocus = isPitchFocus;
 __exports.defaultTraining = defaultTraining;
 __exports.trainingInfo = trainingInfo;
+__exports.gaugeGoal = gaugeGoal;
 __exports.prospectIds = prospectIds;
 __exports.trainingTargets = trainingTargets;
+__exports.pitchTrainees = pitchTrainees;
 __exports.setTraining = setTraining;
 __exports.trainees = trainees;
 __exports.attrCap = attrCap;
@@ -6507,7 +6782,7 @@ function swap(season, { upId, downId }) {
   if (!up && !down) return fail('선수를 고르세요');
   if (!up) up = sameKind(who, farmIds(t), who(down)).filter((id) => !hurt(id)).sort((a, b) => (who(down).role === who(b).role) - (who(down).role === who(a).role) || promise(who(b)) - promise(who(a)))[0] ?? null;
   if (!up) return fail('올릴 수 있는 2군 선수가 없습니다');
-  if (hurt(up)) return fail('부상 중인 선수는 올릴 수 없습니다');
+  if (hurt(up)) return fail(isAbroad(data, up) ? '해외 유학 중인 선수입니다' : '부상 중인 선수는 올릴 수 없습니다');
   if (!down) {
     // 자리가 비어 있으면 그대로 올리고, 꽉 찼으면 같은 보직에서 가장 약한 선수와 맞바꾼다.
     const group = groupOf(who(up));
@@ -6598,7 +6873,12 @@ function rollInjury(data, ctx, game, chance = G.injury.perGame) {
   return { id, name, days, until: data.day + days };
 }
 
+// 결장 사유가 부상이 아니라 해외 유학인가
+const isAbroad = (data, id) => Boolean(data.injuries?.[id]?.abroad) && daysLeft(data, id) > 0;
 function daysLeft(data, id) { return Math.max(0, (data.injuries?.[id]?.until ?? 0) - data.day); }
+
+// 특수 훈련 피로가 남은 경기일
+const strainLeft = (data, id) => Math.max(0, (data.invest?.special.find((x) => x.id === id)?.until ?? 0) - data.day);
 
 // 화면·API용 1군·2군 목록
 function farmState(season) {
@@ -6610,12 +6890,12 @@ function farmState(season) {
     const left = daysLeft(data, id);
     return {
       id, name: p.name, age: p.age, pos: p.pos, role: p.role, overall: overall(p), potential: p.potential, grade: prospectGrade(p.potential), armSlot: p.armSlot ?? null,
-      cond: p.dayCond ?? 0, form: p.yearForm ?? 0, salary: p.salary, years: p.years, rookie: Boolean(p.rookie), foreign: Boolean(p.foreign), injured: left > 0, daysLeft: left,
+      cond: p.dayCond ?? 0, form: p.yearForm ?? 0, salary: p.salary, years: p.years, rookie: Boolean(p.rookie), foreign: Boolean(p.foreign), injured: left > 0, daysLeft: left, abroad: isAbroad(data, id), strainLeft: strainLeft(data, id),
     };
   };
   const first = firstIds(t).map(row);
   const farm = farmIds(t).map(row);
-  return { first, farm, injured: [...first, ...farm].filter((r) => r.injured).map(({ id, name, daysLeft: d }) => ({ id, name, daysLeft: d })) };
+  return { first, farm, injured: [...first, ...farm].filter((r) => r.injured).map(({ id, name, daysLeft: d, abroad }) => ({ id, name, daysLeft: d, ...(abroad ? { abroad } : {}) })) };
 }
 
 // 선수 명단(1군 먼저, 그다음 2군). 타자는 포지션 순, 투수는 선발 → 불펜, 같은 자리에서는 종합이 높은 순
@@ -6630,7 +6910,7 @@ function squadState(season) {
     const last = p.role && data.phase !== 'offseason' ? rest[p.id] : null;
     return {
       id: p.id, name: p.name, age: p.age, pos: p.pos, role: p.role, overall: p.overall, cond: p.cond, form: p.form, salary: p.salary, years: p.years, unit,
-      military: ctx.players[p.id].military?.status ?? null, foreign: p.foreign, rookie: p.rookie, injured: p.injured, daysLeft: p.daysLeft, traits: traitsOf(ctx.players[p.id]).map((id) => TRAITS[id].name),
+      military: ctx.players[p.id].military?.status ?? null, foreign: p.foreign, rookie: p.rookie, injured: p.injured, daysLeft: p.daysLeft, abroad: p.abroad, strainLeft: p.strainLeft, traits: traitsOf(ctx.players[p.id]).map((id) => TRAITS[id].name),
       b2b: Boolean(last && last.day === day - 1), restDays: last ? Math.max(0, day - last.day - 1) : null,
     };
   };
@@ -6647,6 +6927,7 @@ __exports.advanceFarm = advanceFarm;
 __exports.prospectGrade = prospectGrade;
 __exports.healInjuries = healInjuries;
 __exports.rollInjury = rollInjury;
+__exports.isAbroad = isAbroad;
 __exports.daysLeft = daysLeft;
 __exports.farmState = farmState;
 __exports.squadState = squadState;
@@ -7575,12 +7856,413 @@ __exports.createGameState = createGameState;
 __exports.Game = Game;
 });
 
+__define('core/invest.js', function (__exports, __require) {
+"use strict";
+// 육성 투자: 개인 트레이너·해외 유학·특수 훈련·재활 케어. 구단 예산으로만 사고, 결과는 시드·연도·선수로 정해진다.
+const { BALANCE } = __require('core/balance.js');
+const { addLog, formatWon } = __require('core/club.js');
+const { isPending, isServing } = __require('core/duty.js');
+const { daysLeft } = __require('core/farm.js');
+const { capInfo } = __require('core/frontOffice.js');
+const { Rng, mixSeed } = __require('core/rng.js');
+const { overall, salaryOf } = __require('core/roster.js');
+const { josa } = __require('core/textcast.js');
+const { attrCap, canGrow, growOne } = __require('core/training.js');
+const { TRAITS, TRAIT_IDS, traitsOf } = __require('core/traits.js');
+const { closeDeal, farmIds, firstIds, followGlove, followStuff, openDeal } = __require('core/world.js');
+const { CLASH } = __require('data/rosters.js');
+const { TEAM_IDS } = __require('data/teams.js');
+
+const V = BALANCE.invest;
+const INVEST = {
+  trainer: { name: '개인 트레이너', group: 'first', max: V.trainer.max, desc: '1군 선수 한 명을 시즌 내내 전담합니다', risk: '시즌이 끝나면 계약도 끝납니다' },
+  abroad: { name: '해외 유학', group: 'farm', max: V.abroad.max, desc: `확정 성장 ${V.abroad.points}±${V.abroad.spread}가 본체, 특성은 덤(${Math.round(V.abroad.traitChance * 100)}%)`, risk: `이듬해 첫 ${V.abroad.daysOut}경기일은 뛸 수 없고 2군 성장도 멈춥니다. 다시 불러와도 결과는 같습니다` },
+  special: { name: '특수 훈련', group: 'all', max: V.special.max, desc: `가장 약한 능력치를 바로 +${V.special.gain}`, risk: `${V.special.strainDays}경기일 동안 컨디션이 ${V.special.strain}점 떨어집니다` },
+  rehab: { name: '재활 케어', group: 'hurt', max: null, desc: '남은 결장일을 절반으로 줄입니다', risk: '줄어든 날만큼만 비용을 냅니다' },
+};
+const ATTR_NAME = { contact: '컨택트', power: '파워', eye: '선구안', speed: '주력', glove: '수비', stuff: '구위', control: '제구', stamina: '스태미나' };
+const investAttrs = (p) => (p.role ? ['stuff', 'control', 'stamina'] : ['contact', 'power', 'eye', 'speed', 'glove']);
+
+const slackOf = (p) => (p.potential ?? overall(p)) - overall(p);
+const emptyYear = (year) => ({ year, trainers: [], abroad: [], special: [], rehab: [], log: [], ai: {} });
+const investOf = (data) => data.invest ?? emptyYear(data.year);
+const usedOf = (data, kind) => investOf(data)[kind === 'trainer' ? 'trainers' : kind].length;
+
+// ── 예산 ──
+// 연봉은 시즌이 끝날 때 한꺼번에 나간다. 지금까지 쌓인 연봉과 예상 사치세는 남겨 둬야 투자 때문에 적자가 나지 않는다.
+function spendable(season) {
+  const { data } = season;
+  const { payroll, tax } = capInfo(season);
+  const owed = data.phase === 'offseason' ? 0 : Math.round(payroll * Math.min(1, data.day / season.days));
+  return Math.max(0, data.club.budget - owed - tax);
+}
+
+function investCost(season, kind, id) {
+  const { data, ctx } = season;
+  switch (kind) {
+    case 'trainer': return Math.round(salaryOf(ctx.players[id]) * V.trainer.payMul);
+    case 'special': return Math.round(salaryOf(ctx.players[id]) * V.special.payMul);
+    case 'abroad': return V.abroad.cost;
+    case 'rehab': return Math.floor(daysLeft(data, id) / 2) * V.rehab.perDay;
+    default: return null;
+  }
+}
+
+// ── 능력치 올리기 ── 잠재력과 훈련 상한 안에서만 오른다. 원본 대신 사본에 대고 계산한다.
+function trial(season, id) {
+  const { data, ctx } = season;
+  return {
+    data: { growth: { [id]: { ...data.growth[id] } }, myPlayer: null },
+    ctx: { players: { [id]: { ...ctx.players[id] } }, base: { [id]: { ...ctx.base[id] } } },
+  };
+}
+const open = (data, ctx, id, attr) => slackOf(ctx.players[id]) > 0 && canGrow(data, ctx, id, attr);
+function weakestAttr(data, ctx, id) {
+  const p = ctx.players[id];
+  return investAttrs(p).filter((k) => open(data, ctx, id, k)).sort((a, b) => p[a] - p[b])[0] ?? null;
+}
+function growBy(data, ctx, id, attr, n) {
+  let up = 0;
+  while (up < n && open(data, ctx, id, attr)) {
+    growOne(data, ctx, id, attr);
+    up += 1;
+  }
+  return up;
+}
+
+// 능력치 투자로 더 오르지 않는 이유 { tag, reason }. 오를 수 있으면 null
+function growthBlock(season, id) {
+  const p = season.ctx.players[id];
+  const slack = slackOf(p);
+  if (slack < 0) return { tag: '자연 성장분', reason: '이미 잠재력을 넘어 자랐습니다. 투자로는 더 오르지 않습니다' };
+  if (slack === 0) return { tag: '잠재력 상한', reason: `잠재력 ${p.potential}에 닿아 투자로는 더 오르지 않습니다` };
+  return weakestAttr(season.data, season.ctx, id) ? null : { tag: '훈련 상한', reason: '이번 시즌에 오를 수 있는 만큼 모두 올랐습니다' };
+}
+
+const gamesLeft = (season) => Math.max(0, season.days - season.data.day);
+
+// 해외 유학에서 오를 점수를 고르게 나눠 올린다. 오른 양을 돌려준다.
+function study(p, points, seed) {
+  const rng = new Rng(seed);
+  const { stuff, glove } = p;
+  let up = 0;
+  while (up < points && overall(p) < p.potential) {
+    const keys = investAttrs(p).filter((k) => p[k] < BALANCE.management.aging.max);
+    if (!keys.length) break;
+    p[rng.pick(keys)] += 1;
+    up += 1;
+  }
+  followStuff(p, p.stuff - stuff);
+  followGlove(p, p.glove - glove);
+  return up;
+}
+const studySeed = (data, id, what) => mixSeed(`v081:${what}`, data.world.seed, data.year, id);
+
+// 사기 전 예상. { min, max, attr? }
+function expectOf(season, kind, id, attr) {
+  const { data } = season;
+  if (kind === 'rehab') {
+    const n = Math.floor(daysLeft(data, id) / 2);
+    return { min: n, max: n };
+  }
+  if (kind === 'abroad') {
+    const A = V.abroad;
+    const p = season.ctx.players[id];
+    const room = study({ ...p, ...(p.pitches ? { pitches: { ...p.pitches } } : {}) }, A.points + A.spread, studySeed(data, id, 'study'));
+    return { min: Math.min(room, A.points - A.spread), max: room };
+  }
+  const t = trial(season, id);
+  const pick = attr ?? weakestAttr(t.data, t.ctx, id);
+  const want = kind === 'special' ? V.special.gain : Math.floor((gamesLeft(season) * V.trainer.perGame) / BALANCE.training.gaugeMax);
+  let n = pick ? growBy(t.data, t.ctx, id, pick, want) : 0;
+  // 트레이너는 고른 능력치가 상한에 닿으면 가장 약한 능력치로 넘어간다.
+  for (let next = weakestAttr(t.data, t.ctx, id); kind === 'trainer' && next && n < want; next = weakestAttr(t.data, t.ctx, id)) n += growBy(t.data, t.ctx, id, next, want - n);
+  return { min: n, max: n, attr: pick };
+}
+
+// 트레이너에게 맡길 수 있는 능력치
+function attrChoices(season, id) {
+  return investAttrs(season.ctx.players[id]).filter((k) => open(season.data, season.ctx, id, k)).map((attr) => ({ attr, name: ATTR_NAME[attr], value: season.ctx.players[id][attr] }));
+}
+
+// ── 살 수 있나 ── 이 종류를 지금 살 수 없는 이유. 괜찮으면 null
+function investClosed(season, kind) {
+  const { data } = season;
+  if (!data.world) return '구단 시즌에서만 할 수 있습니다';
+  if (!Object.hasOwn(INVEST, kind ?? '')) return '없는 투자입니다';
+  const { max, name } = INVEST[kind];
+  if (kind === 'abroad') {
+    if (data.phase !== 'offseason') return '해외 유학은 스토브리그에 보냅니다';
+  } else if (data.phase === 'offseason' || season.finished) return `${josa(name, '은', '는')} 시즌 중에 할 수 있습니다`;
+  if (max !== null && usedOf(data, kind) >= max) return `${name}: ${kind === 'abroad' ? '한 해' : '한 시즌'} ${max}명까지입니다`;
+  if (kind === 'special' && gamesLeft(season) < V.special.strainDays) return `시즌이 ${V.special.strainDays}경기일보다 적게 남아 피로를 풀 수 없습니다`;
+  return null;
+}
+
+// 이 선수에게 살 수 없는 이유 { tag, reason }. 괜찮으면 null
+function blockOf(season, kind, id) {
+  const { data, ctx } = season;
+  const p = Object.hasOwn(ctx.players, id ?? '') ? ctx.players[id] : null;
+  const no = (reason, tag = '') => ({ tag, reason });
+  const team = data.world.teams[data.userTeam];
+  const [first, farm] = [firstIds(team).includes(id), farmIds(team).includes(id)];
+  if (!p || (!first && !farm)) return no('우리 팀 선수가 아닙니다');
+  const now = investOf(data);
+  if (kind === 'rehab') {
+    if (!daysLeft(data, id) || data.injuries[id].abroad) return no('부상 중인 선수가 아닙니다');
+    if (now.rehab.includes(id)) return no('이미 재활 케어를 받고 있습니다');
+    return daysLeft(data, id) < 2 ? no('곧 돌아와서 줄일 날이 없습니다') : null;
+  }
+  if (kind === 'trainer') {
+    if (!first) return no('1군 선수만 맡길 수 있습니다');
+    if (now.trainers.some((x) => x.id === id)) return no('이미 전담 트레이너가 있습니다');
+  }
+  if (kind === 'special' && now.special.some((x) => x.id === id)) return no('이번 시즌에 이미 받았습니다');
+  if (kind === 'abroad') {
+    if (!farm || p.age > V.abroad.maxAge) return no(`2군의 ${V.abroad.maxAge}세 이하 선수만 갈 수 있습니다`);
+    if (isPending(p) || isServing(p)) return no('병역을 먼저 마쳐야 합니다');
+    if (data.retirees.some((r) => r.id === id)) return no('은퇴를 앞둔 선수입니다');
+    if (now.abroad.includes(id)) return no('이미 유학이 정해졌습니다');
+    const slack = slackOf(p);
+    return slack > 0 ? null : no('잠재력에 닿아 더 배울 것이 없습니다', slack < 0 ? '자연 성장분' : '잠재력 상한');
+  }
+  const cap = growthBlock(season, id);
+  if (cap) return cap;
+  return expectOf(season, kind, id).max > 0 ? null : no('남은 경기가 적어 효과가 없습니다');
+}
+
+const tagOf = (kind, p) => (kind === 'rehab' ? '복귀 단축' : kind !== 'special' && slackOf(p) >= V.slackBig ? '잠재력 여유 큼' : '약점 보강');
+function gainText({ min, max }, kind) { return `${kind === 'rehab' ? '복귀 ' : '+'}${min === max ? max : `${min}~${max}`}${kind === 'rehab' ? '일 단축' : ''}`; }
+
+function row(season, kind, id, money) {
+  const p = season.ctx.players[id];
+  const block = blockOf(season, kind, id);
+  const cost = investCost(season, kind, id);
+  const expect = block ? { min: 0, max: 0 } : expectOf(season, kind, id);
+  const poor = !block && cost > money ? { tag: '', reason: `투자할 수 있는 돈이 모자랍니다 (필요 ${formatWon(cost)})` } : null;
+  const why = block ?? poor;
+  return {
+    id, name: p.name, age: p.age, pos: p.pos, role: p.role ?? null, overall: overall(p), potential: p.potential, cost, expect, expectText: block ? '-' : gainText(expect, kind),
+    attr: expect.attr ?? null, attrName: ATTR_NAME[expect.attr] ?? null, tag: block ? block.tag : tagOf(kind, p), ok: !why, reason: why?.reason ?? '', blocked: Boolean(block),
+  };
+}
+
+// 추천 순서: 유학은 잠재력, 재활은 줄어드는 날, 나머지는 지금 실력과 자랄 여유를 함께 본다.
+const rank = {
+  trainer: (a, b) => b.expect.max - a.expect.max || b.overall + Math.min(10, b.potential - b.overall) - a.overall - Math.min(10, a.potential - a.overall),
+  special: (a, b) => b.expect.max - a.expect.max || b.overall - a.overall,
+  abroad: (a, b) => b.expect.max - a.expect.max || b.potential - a.potential,
+  rehab: (a, b) => b.expect.max - a.expect.max || b.overall - a.overall,
+};
+
+// 화면·API가 함께 쓰는 투자 현황
+function investOptions(season) {
+  const { data } = season;
+  if (!data.world) return null;
+  const team = data.world.teams[data.userTeam];
+  const money = spendable(season);
+  const pool = {
+    first: firstIds(team), farm: farmIds(team).filter((id) => season.ctx.players[id].age <= V.abroad.maxAge), all: [...firstIds(team), ...farmIds(team)],
+    hurt: Object.keys(data.injuries).filter((id) => !data.injuries[id].abroad && daysLeft(data, id) > 0 && season.ctx.players[id]?.teamId === data.userTeam),
+  };
+  const kinds = Object.entries(INVEST).map(([kind, info]) => {
+    const list = pool[info.group].map((id) => row(season, kind, id, money)).sort((a, b) => b.ok - a.ok || a.blocked - b.blocked || rank[kind](a, b) || (a.id < b.id ? -1 : 1));
+    return { kind, ...info, used: usedOf(data, kind), closed: investClosed(season, kind), list, picks: list.filter((x) => !x.blocked).slice(0, V.picks) };
+  });
+  return { year: data.year, budget: data.club.budget, spendable: money, kinds, trainers: trainerRows(season), league: investTotals(data), log: [...investOf(data).log].reverse() };
+}
+
+function trainerRows({ data, ctx }) {
+  return investOf(data).trainers.filter((x) => ctx.players[x.id]).map((x) => ({ ...x, name: ctx.players[x.id].name, attrName: ATTR_NAME[x.attr], gaugeMax: BALANCE.training.gaugeMax }));
+}
+
+// 이번 시즌 리그 전체 투자액. 다른 구단은 특수 훈련 가격으로 환산한 값이다.
+function investTotals(data) {
+  const now = investOf(data);
+  const mine = now.log.reduce((n, x) => n + (x.year === undefined || x.year === data.year ? x.cost : 0), 0);
+  const ai = Object.values(now.ai).reduce((a, b) => a + b, 0);
+  return { mine, ai, teams: { ...now.ai }, total: mine + ai, perTeam: Math.round((mine + ai) / TEAM_IDS.length) };
+}
+function investLine(data) {
+  const t = investTotals(data);
+  return `리그 투자 총액 ${formatWon(t.total)} · 우리 ${formatWon(t.mine)} · 다른 구단 ${t.ai ? `평균 ${formatWon(Math.round(t.ai / (TEAM_IDS.length - 1)))}` : '없음(다음 시즌부터)'}`;
+}
+
+// ── 사기 ── 거래처럼 사본에서 고치고 새 시즌을 돌려준다.
+function buyInvest(season, kind, id, { attr = null } = {}) {
+  const fail = (reason) => ({ ok: false, reason });
+  if (!season?.data.world) return fail('구단 시즌에서만 할 수 있습니다');
+  const why = investClosed(season, kind) ?? blockOf(season, kind, id)?.reason;
+  if (why) return fail(why);
+  const p = season.ctx.players[id];
+  if (attr !== null && (kind !== 'trainer' || !investAttrs(p).includes(attr))) return fail('고를 수 없는 능력치입니다');
+  if (attr !== null && !open(season.data, season.ctx, id, attr)) return fail(`${josa(ATTR_NAME[attr], '은', '는')} 더 오르지 않습니다. 다른 능력치를 고르세요`);
+  const cost = investCost(season, kind, id);
+  if (cost > spendable(season)) return fail(`투자할 수 있는 돈이 모자랍니다 (필요 ${formatWon(cost)}). 시즌 끝에 낼 연봉은 남겨 둡니다`);
+  const expect = expectOf(season, kind, id, attr);
+  const { data } = openDeal(season);
+  const now = (data.invest ??= emptyYear(data.year));
+  const entry = { year: data.year, day: data.day, kind, id, name: p.name, cost, expect: gainText(expect, kind), actual: null, tag: tagOf(kind, p) };
+  let done = '';
+  if (kind === 'trainer') {
+    now.trainers.push({ id, attr: expect.attr, gauge: 0 });
+    entry.gain = 0;
+    done = `${ATTR_NAME[expect.attr]}부터 맡습니다`;
+  } else if (kind === 'special') {
+    const t = trial(season, id);
+    const from = p[expect.attr];
+    const up = growBy(t.data, t.ctx, id, expect.attr, V.special.gain);
+    data.growth[id] = t.data.growth[id];
+    now.special.push({ id, attr: expect.attr, until: data.day + V.special.strainDays });
+    entry.actual = `${ATTR_NAME[expect.attr]} ${from} → ${from + up}`;
+    done = entry.actual;
+  } else if (kind === 'rehab') {
+    data.injuries[id].until -= expect.max;
+    now.rehab.push(id);
+    entry.actual = gainText(expect, kind);
+    done = entry.actual;
+  } else {
+    now.abroad.push(id);
+    done = '새 시즌을 열 때 결과가 나옵니다';
+  }
+  now.log = [...now.log, entry].slice(-V.logMax);
+  data.club.budget -= cost;
+  const message = `${INVEST[kind].name} · ${p.name} · ${done}`;
+  addLog(data.club, { day: data.day, kind: 'invest', text: `${message} · -${formatWon(cost)}` });
+  return { ok: true, season: closeDeal(season, data), kind, id, cost, expect: entry.expect, actual: entry.actual, message };
+}
+
+// ── 시간이 지나면 ── 경기마다 트레이너 게이지가 찬다. 오른 능력치 목록을 돌려준다.
+function advanceTrainers(data, ctx) {
+  const now = data.invest;
+  if (!data.world || !now?.trainers.length) return [];
+  const max = BALANCE.training.gaugeMax;
+  const mine = firstIds(data.world.teams[data.userTeam]);
+  const ups = [];
+  for (const t of now.trainers) {
+    if (!mine.includes(t.id)) continue; // 2군에 있는 동안은 쉰다
+    t.gauge = Math.min(max, t.gauge + V.trainer.perGame);
+    if (t.gauge < max) continue;
+    if (!open(data, ctx, t.id, t.attr)) t.attr = weakestAttr(data, ctx, t.id) ?? t.attr;
+    if (!growBy(data, ctx, t.id, t.attr, 1)) continue;
+    t.gauge = 0;
+    const p = ctx.players[t.id];
+    const entry = now.log.find((x) => x.kind === 'trainer' && x.id === t.id);
+    if (entry) {
+      entry.gain = (entry.gain ?? 0) + 1;
+      entry.actual = `+${entry.gain}`;
+    }
+    ups.push({ id: t.id, name: p.name, attr: t.attr, from: p[t.attr] - 1, to: p[t.attr], text: `🏋️ 트레이너 · ${p.name} ${ATTR_NAME[t.attr]} ${p[t.attr] - 1} → ${p[t.attr]}` });
+  }
+  return ups;
+}
+
+// 다 나은 선수는 다음에 다치면 다시 재활을 받을 수 있다.
+function closeRehab(data, healed) {
+  if (healed.length && data.invest) data.invest.rehab = data.invest.rehab.filter((id) => !healed.includes(id));
+}
+
+// ── 해 넘기기 ──
+// 유학 결과를 선수에게 굳힌다. 돌아온 선수의 기록 줄 목록
+function settleAbroad(data, world) {
+  const A = V.abroad;
+  return investOf(data).abroad.filter((id) => world.players[id]?.teamId === data.userTeam).map((id) => {
+    const p = world.players[id];
+    const rng = new Rng(studySeed(data, id, 'abroad'));
+    const points = A.points - A.spread + rng.int(A.spread * 2 + 1);
+    const before = overall(p);
+    const up = study(p, points, studySeed(data, id, 'study'));
+    let trait = null;
+    if (rng.chance(A.traitChance) && traitsOf(p).length < A.traitMax) {
+      trait = rng.pick(TRAIT_IDS.filter((t) => GOOD_TRAITS.has(t) && ['any', p.role ? 'pit' : 'bat'].includes(TRAITS[t].side) && !traitsOf(p).includes(t) && !traitsOf(p).includes(CLASH[t])));
+      p.traits = [...traitsOf(p), trait];
+    }
+    const old = investOf(data).log.find((x) => x.kind === 'abroad' && x.id === id && x.year === data.year);
+    return { ...old, year: data.year, kind: 'abroad', id, name: p.name, actual: `+${up} (종합 ${before} → ${overall(p)})${trait ? ` · 특성 ${TRAITS[trait].name}` : ''}` };
+  });
+}
+const GOOD_TRAITS = new Set(TRAIT_IDS.filter((t) => !['choker', 'ninthBlowup'].includes(t))); // 돈을 쓰고 나쁜 특성을 받지는 않는다
+
+// 다른 구단: 자랄 여유가 있는 1군 가운데 종합이 높은 두 명이 가장 약한 능력치를 올린다. { 구단: 환산 비용 }
+function aiInvest(world, me) {
+  const cost = {};
+  for (const teamId of TEAM_IDS) {
+    if (teamId === me) continue;
+    const list = firstIds(world.teams[teamId]).map((id) => world.players[id]).filter((p) => slackOf(p) > 0).sort((a, b) => overall(b) - overall(a) || (a.id < b.id ? -1 : 1));
+    let left = V.ai.players;
+    cost[teamId] = 0;
+    for (const p of list) {
+      if (!left) break;
+      const { stuff, glove } = p;
+      const attr = investAttrs(p).filter((k) => p[k] < attrCap(p[k])).sort((a, b) => p[a] - p[b])[0];
+      if (!attr) continue;
+      const pay = Math.round(salaryOf(p) * V.special.payMul);
+      const cap = attrCap(p[attr]);
+      for (let n = 0; n < V.ai.gain && slackOf(p) > 0 && p[attr] < cap; n++) p[attr] += 1;
+      followStuff(p, p.stuff - stuff);
+      followGlove(p, p.glove - glove);
+      cost[teamId] += pay;
+      left -= 1;
+    }
+  }
+  return cost;
+}
+
+// 새 시즌의 빈 투자 칸. 유학생은 개막 초반을 쉰다.
+function openInvestYear(data, studied, ai) {
+  data.invest = { ...emptyYear(data.year), log: studied, ai };
+  for (const { id } of studied) data.injuries[id] = { until: V.abroad.daysOut, abroad: true };
+}
+
+// 저장값 정리: 모양이 망가진 줄만 버린다. 통째로 망가졌으면 칸을 지운다.
+function cleanInvest(data) {
+  const v = data.invest;
+  const record = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
+  if (!record(v) || !data.world || v.year !== data.year) {
+    delete data.invest;
+    return;
+  }
+  const has = (id) => typeof id === 'string' && Object.hasOwn(data.world.players, id);
+  const fits = (x) => record(x) && has(x.id) && investAttrs(data.world.players[x.id]).includes(x.attr);
+  const list = (k) => (Array.isArray(v[k]) ? v[k] : []);
+  data.invest = {
+    year: v.year, trainers: list('trainers').filter((x) => fits(x) && Number.isFinite(x.gauge)), special: list('special').filter((x) => fits(x) && Number.isInteger(x.until)),
+    abroad: list('abroad').filter(has), rehab: list('rehab').filter(has),
+    log: list('log').filter((x) => record(x) && Object.hasOwn(INVEST, x.kind ?? '') && typeof x.name === 'string' && Number.isFinite(x.cost)),
+    ai: Object.fromEntries(Object.entries(record(v.ai) ? v.ai : {}).filter(([id, n]) => TEAM_IDS.includes(id) && Number.isFinite(n))),
+  };
+}
+
+__exports.INVEST = INVEST;
+__exports.ATTR_NAME = ATTR_NAME;
+__exports.investAttrs = investAttrs;
+__exports.investOf = investOf;
+__exports.spendable = spendable;
+__exports.investCost = investCost;
+__exports.growthBlock = growthBlock;
+__exports.attrChoices = attrChoices;
+__exports.investClosed = investClosed;
+__exports.gainText = gainText;
+__exports.investOptions = investOptions;
+__exports.investTotals = investTotals;
+__exports.investLine = investLine;
+__exports.buyInvest = buyInvest;
+__exports.advanceTrainers = advanceTrainers;
+__exports.closeRehab = closeRehab;
+__exports.settleAbroad = settleAbroad;
+__exports.aiInvest = aiInvest;
+__exports.openInvestYear = openInvestYear;
+__exports.cleanInvest = cleanInvest;
+});
+
 __define('core/migrate.js', function (__exports, __require) {
 "use strict";
 const { FACILITY_IDS, defaultClub } = __require('core/club.js');
 const { defaultTraining } = __require('core/training.js');
 const { BALANCE } = __require('core/balance.js');
 const { BAT_KEYS, PIT_KEYS } = __require('core/stats.js');
+const { PITCH_NAME, cleanPitchGrowth, learnNeed } = __require('core/pitchGrowth.js');
+const { cleanInvest } = __require('core/invest.js');
 const { defaultMilitary, validMilitary } = __require('core/duty.js');
 
 // 저장 형식 버전과 마이그레이션. 형식을 바꿀 때는 버전을 올리고 STEPS에 한 칸을 더한다.
@@ -7640,6 +8322,13 @@ function fillExtras(data) {
   }
   if (!Number.isFinite(training.gauge)) training.gauge = 0;
   if (typeof training.target !== 'string') training.target = 'team';
+  // v0.8.1 선택 칸: 있을 때만 살펴본다. 나만의 선수 시즌에는 선수 원본이 없어 모양만 본다.
+  cleanPitchGrowth(data, (id) => !data.world || Object.hasOwn(data.world.players, id));
+  if ('invest' in data) cleanInvest(data);
+  if ('pitch' in training || training.focus === 'learn') {
+    const ok = training.focus === 'learn' ? learnNeed(training.pitch) : training.focus === 'pitch' && Object.hasOwn(PITCH_NAME, training.pitch ?? '');
+    if (!ok || training.target === 'team') data.training = seasonExtras().training;
+  }
   return data;
 }
 
@@ -7700,6 +8389,11 @@ function fillCareer(data) {
   data.history = Array.isArray(data.history) ? data.history.filter(isRecord) : [];
 }
 
+const validPitchAttr = (attr) => {
+  const [kind, type, more] = typeof attr === 'string' ? attr.split(':') : [];
+  return more === undefined && (kind === 'learn' ? Boolean(learnNeed(type)) : kind === 'pitch' && Object.hasOwn(PITCH_NAME, type ?? ''));
+};
+
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
 
 // 나만의 선수 저장을 최신 형식으로. 못 읽으면 이유를 담아 던진다.
@@ -7711,7 +8405,7 @@ function migrateMyCareer(raw) {
   const attrs = Object.keys(BALANCE.myPlayer.train[data.kind]);
   const t = isRecord(data.myTraining) ? data.myTraining : {};
   data.myTraining = {
-    attr: attrs.includes(t.attr) ? t.attr : attrs[0], gauge: Number.isFinite(t.gauge) ? t.gauge : 0, log: Array.isArray(t.log) ? t.log : [],
+    attr: attrs.includes(t.attr) || (data.kind === 'pitcher' && validPitchAttr(t.attr)) ? t.attr : attrs[0], gauge: Number.isFinite(t.gauge) ? t.gauge : 0, log: Array.isArray(t.log) ? t.log : [],
   };
   data.inducted = isRecord(data.inducted) && text(data.inducted.hallId) ? data.inducted : null;
   data.lastResult = text(data.lastResult) ? data.lastResult : null;
@@ -7747,6 +8441,7 @@ __define('core/quickSim.js', function (__exports, __require) {
 // 빠른 시뮬: 경기별 활약 선수와 기간 요약. season.js가 하루씩 돌린 결과를 모은다.
 const { BALANCE } = __require('core/balance.js');
 const { ipText } = __require('core/stats.js');
+const { investLine } = __require('core/invest.js');
 const { trainingInfo } = __require('core/training.js');
 
 const Q = BALANCE.quickSim;
@@ -7865,10 +8560,11 @@ class QuickRun {
       training: {
         focus, focusName: trainingInfo(focus)?.name ?? null, target, targetName: target === 'team' ? '팀 전체' : s.ctx.players[target]?.name ?? null,
         gaugeBefore: from.gauge, gaugeAfter: gauge, gained: Math.round(mine.reduce((n, d) => n + d.training.gained, 0) * 10) / 10,
-        ups: mine.flatMap((d) => d.training.ups), capped: Boolean(last.training?.capped),
+        ups: [...mine.flatMap((d) => d.training.ups), ...mine.flatMap((d) => d.trainers)], capped: Boolean(last.training?.capped),
       },
       facility: { ...data.club.facilities },
       incentives: { count: mine.flatMap((d) => d.incentives).length, total: mine.flatMap((d) => d.incentives).reduce((n, x) => n + x.amount, 0) },
+      ...(s.finished && data.world ? { invest: investLine(data) } : {}),
       farmUps: mine.flatMap((d) => d.farm), injuries: mine.map((d) => d.injury).filter(Boolean),
     }));
   }
@@ -8041,7 +8737,7 @@ __define('core/season.js', function (__exports, __require) {
 const { BALANCE } = __require('core/balance.js');
 const { mixSeed } = __require('core/rng.js');
 const { logIncident } = __require('core/incidents.js');
-const { applyDayCond, applyMorale, applyYearForm } = __require('core/condition.js');
+const { applyDayCond, applyMorale, applyStrain, applyYearForm } = __require('core/condition.js');
 const { backToBackLoad, restStreak } = __require('core/pitch.js');
 const { Game, createGameState } = __require('core/game.js');
 const { simGame } = __require('core/sim.js');
@@ -8053,6 +8749,8 @@ const { buildWorld, recustomWorld, rosterSig, worldRosters } = __require('core/w
 const { SAVE_SCHEMA_VERSION, migrateSeason, seasonExtras } = __require('core/migrate.js');
 const { restFactor, settleClub } = __require('core/club.js');
 const { advanceTraining, applyGrowth, growthBases } = __require('core/training.js');
+const { advanceTrainers, closeRehab } = __require('core/invest.js');
+const { applyPitchGrowth } = __require('core/pitchGrowth.js');
 const { QuickRun, performersOf } = __require('core/quickSim.js');
 const { applyCustomRoster, applyCustomTeams } = __require('core/customRoster.js');
 const { applyRecruits } = __require('core/recruits.js');
@@ -8085,6 +8783,7 @@ class Season {
     this.ctx = createContext(data.seed, data.custom, data.recruits, { world: data.world });
     this.ctx.base = growthBases(this.ctx.players, data.growth);
     applyGrowth(this.ctx.players, data.growth, data.myPlayer?.slotId ?? null); // 훈련으로 오른 능력치
+    applyPitchGrowth(this.ctx.players, data);
     applyMorale(this.ctx.players, data.morale);
     this.schedule = createSchedule(TEAM_IDS);
     this.days = this.schedule[this.schedule.length - 1].day + 1;
@@ -8092,6 +8791,7 @@ class Season {
     // 가을야구 경기가 열려 있으면 그 날짜와 그때의 등판 기록을 쓴다.
     const fall = this.game && this.finished && data.postseason;
     applyDayCond(this.ctx.players, data.seed, fall ? fall.day : Math.min(data.day, this.days - 1));
+    applyStrain(this.ctx.players, data.invest?.special, data.day);
     if (this.game) this.attachRest(this.game, fall ? fall.rest : data.rest, fall ? fall.day : data.day);
     this.cache = null;
     if (this.finished) finalizeAwards(data, this); // 끝난 채로 저장된 옛 시즌도 수상자를 정해 준다
@@ -8269,7 +8969,8 @@ class Season {
     this.game = null;
     this.data.setup.starter = null;
     this.data.day += 1;
-    healInjuries(this.data);
+    closeRehab(this.data, healInjuries(this.data));
+    applyStrain(this.ctx.players, this.data.invest?.special, this.data.day);
     if (this.finished) finalizeAwards(this.data, this);
     else applyDayCond(this.ctx.players, this.data.seed, this.data.day);
     return { day, date: this.date(day), results: this.gamesOn(day).map((g) => ({ ...g, ...this.result(g.id) })), user, ...after };
@@ -8289,10 +8990,11 @@ class Season {
     const before = snap();
     const settle = settleClub(this.data, { home: isHome, result, day });
     const training = advanceTraining(this.data, this.ctx, { games: 1, wins: result === 'w' ? 1 : 0, trainingLv: club.facilities.training });
+    const trainers = advanceTrainers(this.data, this.ctx);
     const incentives = settleIncentives(this.data, this.ctx, game);
     const farm = advanceFarm(this.data, this.ctx);
     const injury = rollInjury(this.data, this.ctx, game);
-    return { club: { before, after: snap(), settle }, training, incentives, farm, injury };
+    return { club: { before, after: snap(), settle }, training, trainers, incentives, farm, injury };
   }
 
   // 빠른 시뮬: 최대 n경기일을 치르고 요약을 돌려준다(시즌이 이미 끝났으면 null).
@@ -8435,7 +9137,8 @@ function recruitHof(season, list, hallId, { slotId: want = null } = {}) {
   const replaced = { name: season.ctx.players[slotId].name, stats: data.stats[slotId] ?? null, ...(data.playerHistory?.[slotId] ? { history: data.playerHistory[slotId] } : {}) };
   sealDepartures(data, slotId, hallId);
   if (replaced.history) delete data.playerHistory[slotId]; // 앞 주인의 통산이 새 선수 것으로 보이지 않게
-  for (const k of ['stats', 'rest', 'growth', 'injuries']) if (data[k]) delete data[k][slotId];
+  for (const k of ['stats', 'rest', 'growth', 'injuries', 'pitchGrowth', 'pitchLearned']) if (data[k]) delete data[k][slotId];
+  if (data.invest) for (const k of ['trainers', 'special', 'abroad', 'rehab']) data.invest[k] = data.invest[k].filter((x) => (x.id ?? x) !== slotId);
   const duty = BALANCE.myPlayer.styles[e.style]?.duty;
   data.recruits.push({
     hallId, slotId, kind: e.kind, name: e.name, pos: e.pos, role, bats: e.bats, throws: e.throws, style: e.style, ...(duty ? { duty } : {}),
@@ -9757,7 +10460,7 @@ __define('core/playerActions.js', function (__exports, __require) {
 // 프로필 빠른 행동. 지금 이 선수에게 할 수 있는 단장 일을 고르고(조건·사유), 기존 코어 함수로 실행한다.
 const { formatWon } = __require('core/club.js');
 const { DUTY_NAME, isPending, isServing } = __require('core/duty.js');
-const { callUp, daysLeft, sendDown } = __require('core/farm.js');
+const { callUp, daysLeft, isAbroad, sendDown } = __require('core/farm.js');
 const { INCENTIVES, incentivesFor, setIncentive } = __require('core/frontOffice.js');
 const { closedReason, draftPick, draftState, signFA, signForeign, tiedReason, tradeOpen } = __require('core/market.js');
 const { POS_NAME, overall } = __require('core/roster.js');
@@ -9794,7 +10497,7 @@ function mineActions(season, p) {
   const farm = isFarm(world, p);
   const stuck = stuckReason(data, p);
   const left = daysLeft(data, p.id);
-  const hurt = left > 0 ? `부상 중 · ${left}일 뒤 돌아옵니다` : null;
+  const hurt = isAbroad(data, p.id) ? `해외 유학 중 · ${left}일 뒤 돌아옵니다` : left > 0 ? `부상 중 · ${left}일 뒤 돌아옵니다` : null;
   const noSub = () => (kindOf(ctx, farmIds(world.teams[p.teamId]), p).some(healthy(data)) ? null : '올릴 수 있는 2군 선수가 없습니다');
   return [
     farm || isServing(p) ? ['callup', stuck ?? hurt] : ['senddown', stuck ?? hurt ?? noSub()],
@@ -9928,7 +10631,7 @@ const { awardsOfPlayer, batterLine, pitcherLine, warTable } = __require('core/aw
 const { DUTY_NAME, defaultMilitary, isServing } = __require('core/duty.js');
 const { INCENTIVES } = __require('core/frontOffice.js');
 const { INTL_RESULT } = __require('core/international.js');
-const { daysLeft } = __require('core/farm.js');
+const { daysLeft, isAbroad } = __require('core/farm.js');
 const { isArchived } = __require('core/careerArchive.js');
 const { farewellLine, narrativeOf } = __require('core/narrative.js');
 const { actionsOf } = __require('core/playerActions.js');
@@ -10071,7 +10774,7 @@ function profileOf(season, ref, { busy = null } = {}) {
     cond: p.dayCond ?? 0, form: p.yearForm ?? 0,
     traits: traitsOf(p).map((t) => ({ name: TRAITS[t].name, desc: TRAITS[t].note })),
     salary: p.salary ?? null, years: p.years ?? null, demand: team ? null : p.demand ?? null, incentiveName: INCENTIVES[p.incentive ?? 'none']?.name ?? '없음', signed: p.signed ?? null, serviceYears: p.serviceYears ?? null,
-    rookie: Boolean(p.rookie), foreign: Boolean(p.foreign), retiring: (data.retirees ?? []).some((r) => r.id === id), injured: left > 0, daysLeft: left,
+    rookie: Boolean(p.rookie), foreign: Boolean(p.foreign), retiring: (data.retirees ?? []).some((r) => r.id === id), injured: left > 0 && !isAbroad(data, id), abroad: isAbroad(data, id), daysLeft: left,
     unit: !team || isServing(p) ? null : world && isFarm(world, p) ? 'farm' : 'first', mine: Boolean(world && team && p.teamId === data.userTeam), tracked: Boolean(world),
     attrs: attrs(pitcher ? PIT_ATTRS : BAT_ATTRS), extra: pitcher ? [] : attrs(BAT_EXTRA),
     pitches: pitcher ? pitchesOf(p.pitches) : [], speed: pitcher ? p.speed : null,
@@ -10436,6 +11139,7 @@ const { Season, createContext } = __require('core/season.js');
 const { SAVE_SCHEMA_VERSION, migrateMyCareer } = __require('core/migrate.js');
 const { attrKeys, pickSlot } = __require('core/recruits.js');
 const { attrCap, canGrow, growOne } = __require('core/training.js');
+const { PITCH_NAME, growPitch, learnNeed, learnPitch, learnReason, pitchBlock, pitchCap } = __require('core/pitchGrowth.js');
 const { awardsOfPlayer, batterLine, pitcherLine, qualifiers, warTable } = __require('core/awards.js');
 const { addWar } = __require('core/war.js');
 const { hallEntryFromCareer } = __require('core/hallOfFame.js');
@@ -10447,6 +11151,11 @@ const { TEAM_MAP } = __require('data/teams.js');
 const { makeKoreanName } = __require('data/names.js');
 
 const M = BALANCE.myPlayer;
+// 'pitch:slider' → { kind: 'pitch', type: 'slider' }. 능력치 훈련이면 null
+const pitchFocus = (attr) => {
+  const [, kind, type] = /^(pitch|learn):(\w+)$/.exec(attr ?? '') ?? [];
+  return kind ? { kind, type } : null;
+};
 const MY_POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
 
 function stylesFor(kind, role = 'SP') {
@@ -10727,8 +11436,8 @@ class MyCareer {
 
   // ── 훈련 1칸 ──
   train(attr) {
-    const names = M.train[this.data.kind];
-    if (!Object.hasOwn(names, attr ?? '')) return { ok: false, reason: '고를 수 없는 훈련입니다' };
+    const why = this.pitchReason(attr);
+    if (why === undefined ? !Object.hasOwn(M.train[this.data.kind], attr ?? '') : why) return { ok: false, reason: why ?? '고를 수 없는 훈련입니다' };
     const t = this.data.myTraining;
     if (t.attr !== attr) Object.assign(t, { attr, gauge: 0 });
     return { ok: true, ...this.training() };
@@ -10741,13 +11450,44 @@ class MyCareer {
     return attrCap(base, true);
   }
 
+  // 구종 훈련을 할 수 없는 이유. 할 수 있으면 null, 구종 훈련이 아니면 undefined
+  pitchReason(attr) {
+    const f = pitchFocus(attr);
+    if (!f) return undefined;
+    if (!this.pitcher) return '투수만 할 수 있는 훈련입니다';
+    return f.kind === 'learn' ? learnReason(this.player, f.type, true) : pitchBlock(this.season.data, this.player, f.type, true)?.reason ?? null;
+  }
+
   canTrain(attr = this.data.myTraining.attr) {
+    const why = this.pitchReason(attr);
+    if (why !== undefined) return !why;
     return this.grown() < BALANCE.growth.mine.totalMax && canGrow(this.season.data, this.season.ctx, this.data.slotId, attr);
   }
 
   training() {
     const { attr, gauge, log } = this.data.myTraining;
-    return { attr, attrName: M.train[this.data.kind][attr], gauge, capped: !this.canTrain(), cap: this.capOf(attr), total: this.grown(), totalMax: BALANCE.growth.mine.totalMax, log };
+    const f = pitchFocus(attr);
+    if (f) {
+      return {
+        attr, pitch: f, attrName: PITCH_NAME[f.type], gauge, goal: this.goal(), capped: !this.canTrain(), cap: pitchCap(this.player, true), total: this.grown(), totalMax: BALANCE.growth.mine.totalMax, log,
+        tag: f.kind === 'pitch' ? pitchBlock(this.season.data, this.player, f.type, true)?.tag ?? '' : '',
+      };
+    }
+    return { goal: M.gaugeMax, attr, attrName: M.train[this.data.kind][attr], gauge, capped: !this.canTrain(), cap: this.capOf(attr), total: this.grown(), totalMax: BALANCE.growth.mine.totalMax, log };
+  }
+
+  // 이번 훈련을 끝내는 데 필요한 게이지
+  goal() {
+    const f = pitchFocus(this.data.myTraining.attr);
+    return M.gaugeMax * (f?.kind === 'learn' ? learnNeed(f.type) : 1);
+  }
+
+  // 구종 훈련 한 번 완료. 새 구종을 배우면 그 구종 강화로 이어진다.
+  finishPitch({ kind, type }) {
+    const { season: { data }, player } = this;
+    if (kind === 'pitch') return growPitch(data, player, type, true);
+    this.data.myTraining.attr = `pitch:${type}`;
+    return learnPitch(data, player, type);
   }
 
   gainTraining(won) {
@@ -10756,14 +11496,23 @@ class MyCareer {
     const t = data.myTraining;
     const per = M.perGame[data.kind] * (data.role === 'SP' ? M.starterMul : 1) * (won ? M.winMul : 1);
     t.gauge = Math.round((t.gauge + per) * 10) / 10;
-    while (t.gauge >= M.gaugeMax && this.canTrain()) {
+    while (t.gauge >= this.goal() && this.canTrain()) {
+      const goal = this.goal();
+      const f = pitchFocus(t.attr);
+      if (f) {
+        const up = this.finishPitch(f);
+        t.gauge = Math.round((t.gauge - goal) * 10) / 10;
+        t.log.push({ day: season.data.day, attr: t.attr, from: up.from, to: up.to, text: `${dateText(season.date())} · ${f.kind === 'learn' ? `새 구종 ${up.name} 습득 (완성도 ${up.to})` : `${up.name} ${up.from} → ${up.to}`}` });
+        t.log = t.log.slice(-M.logMax);
+        continue;
+      }
       const from = this.player[t.attr];
       growOne(season.data, season.ctx, data.slotId, t.attr);
       t.gauge = Math.round((t.gauge - M.gaugeMax) * 10) / 10;
       t.log.push({ day: season.data.day, attr: t.attr, from, to: from + 1, text: `${dateText(season.date())} · ${M.train[data.kind][t.attr]} ${from} → ${from + 1}` });
       t.log = t.log.slice(-M.logMax);
     }
-    t.gauge = Math.min(t.gauge, M.gaugeMax);
+    t.gauge = Math.min(t.gauge, this.goal());
   }
 
   // ── 다년 커리어 ──
@@ -10854,9 +11603,11 @@ const { isFrozen } = __require('core/duty.js');
 const { recordDeparture } = __require('core/ledger.js');
 const { formatWon } = __require('core/club.js');
 const { farmSpeed } = __require('core/farm.js');
+const { aiInvest, openInvestYear, settleAbroad } = __require('core/invest.js');
+const { foldPitchGrowth } = __require('core/pitchGrowth.js');
 const { aiMarket, aiPromote, fillFromMarket, lastLineOf, makeDraft, makeScoutPool, openFa, runDraft } = __require('core/market.js');
 const { overall, salaryOf } = __require('core/roster.js');
-const { addNews, balanceFarm, closeDeal, farmIds, fillFirst, firstIds, groupOf, isFarm, openDeal, rebuildLineup, refreshTeam, removeFrom } = __require('core/world.js');
+const { addNews, balanceFarm, closeDeal, farmIds, fillFirst, firstIds, followGlove, followStuff, groupOf, isFarm, openDeal, rebuildLineup, refreshTeam, removeFrom } = __require('core/world.js');
 const { TEAM_IDS } = __require('data/teams.js');
 
 const G = BALANCE.management;
@@ -10894,16 +11645,6 @@ function agePlayer(p, year) {
     followStuff(p, p.stuff - stuff);
   }
   return p;
-}
-
-// 구종 완성도는 구위를 따라간다.
-function followStuff(p, gain) {
-  if (p.role && gain) for (const k of Object.keys(p.pitches)) p.pitches[k] = clamp(p.pitches[k] + gain, G.aging.min, G.aging.max);
-}
-
-// 수비가 늘면 수비 범위와 어깨도 함께 는다.
-function followGlove(p, gain) {
-  if (!p.role && gain > 0) for (const k of ['range', 'arm']) p[k] = Math.min(Math.max(p[k], G.aging.max), p[k] + gain);
 }
 
 // 한 해 육성: AI 구단의 2군과 모든 구단의 젊은 1군 선수가 잠재력 안에서 자란다(내 2군은 경기일마다 이미 자랐다).
@@ -11059,7 +11800,8 @@ function historyRow(season) {
 }
 
 // ── 다음 시즌 ──
-function nextSeason(season) {
+// ai: false면 다른 구단이 투자하지 않는다(측정용)
+function nextSeason(season, { ai = true } = {}) {
   if (!season?.data.world) return fail('구단 시즌에서만 할 수 있습니다');
   if (season.data.phase !== 'offseason') return fail('스토브리그를 먼저 시작하세요');
   const { data, world, me, who: now } = openDeal(season);
@@ -11070,6 +11812,7 @@ function nextSeason(season) {
   const rng = new Rng(mixSeed(data.seed, 'v06:refill', year));
   if (data.draft && !data.draft.done) runDraft(data, world, season.ctx.teams, { all: true });
 
+  foldPitchGrowth(data, world.players);
   // 훈련·2군에서 오른 능력치를 선수에게 굳히고, 나이와 계약을 넘긴다.
   for (const [id, gains] of Object.entries(data.growth)) {
     const p = world.players[id];
@@ -11099,6 +11842,8 @@ function nextSeason(season) {
   }
   discharge(data, world, year);
   developLeague(world, me, year);
+  const studied = settleAbroad(data, world);
+  const spentByAi = ai ? aiInvest(world, me) : {};
   aiMarket(data, world, order, who);
   const { size } = G;
   // 내 팀 빈자리도 비워 두지 않는다: 2군보다 나은 FA가 캡 안에 있으면 계약하고, 나머지는 2군에서 올린다.
@@ -11108,14 +11853,15 @@ function nextSeason(season) {
     signed.push(who(id).name);
   }
   if (signed.length) addNews(data, 'fa', `✍️ 빈자리 보강 · ${signed.join('·')} 선수와 계약했습니다`);
-  const promoted = fillFirst(world, me, who, size, rng, year);
+  const away = studied.map((x) => x.id);
+  const promoted = fillFirst(world, me, who, size, rng, year, away);
   if (promoted.length) addNews(data, 'farm', `🔼 새 시즌 준비 · ${promoted.map((id) => who(id).name).join('·')} 1군 합류`);
   for (const teamId of TEAM_IDS) {
     if (teamId !== me) {
       aiPromote(world, teamId, who);
       fillFirst(world, teamId, who, size, rng, year);
     }
-    balanceFarm(world, teamId, who, rng, year);
+    balanceFarm(world, teamId, who, rng, year, teamId === me ? away : []);
     rebuildLineup(world, teamId, who);
     refreshTeam(world, teamId, who);
   }
@@ -11137,6 +11883,7 @@ function nextSeason(season) {
     training: { ...data.training, gauge: 0 }, trainingLog: [], injuries: {}, scoutPool: [], draft: null, retirees: [], offseason: null, phase: 'season', farmLog: [], incentiveLog: [], dp: 0,
     history: [...data.history, row].slice(-G.historyMax), recruits: data.recruits.filter((r) => who(r.slotId)?.teamId === me),
   });
+  openInvestYear(data, studied, spentByAi); // 부상 칸을 비운 뒤라야 유학 결장이 남는다
   data.club.winStreak = 0;
   data.morale = {}; // 새 시즌은 다들 새 마음으로 시작한다
   addNews(data, 'season', `⚾ ${next}시즌 개막 준비 완료 — 새 얼굴들과 다시 시작합니다`);
@@ -11366,6 +12113,7 @@ __exports.removeItem = removeItem;
 __define('core/todo.js', function (__exports, __require) {
 "use strict";
 // 단장실 할 일: 지금 살펴볼 것만 [{ key, count, text }]로 모은다.
+const { isAbroad } = __require('core/farm.js');
 const { capInfo } = __require('core/frontOffice.js');
 const { formatWon } = __require('core/club.js');
 const { draftState, faList } = __require('core/market.js');
@@ -11395,7 +12143,7 @@ function todoList(season) {
   }
   const cap = capInfo(season);
   add('cap', cap.over > 0 ? 1 : 0, `🧾 샐러리캡 ${formatWon(cap.over)} 초과`);
-  const hurt = Object.keys(data.injuries).length;
+  const hurt = Object.keys(data.injuries).filter((id) => !isAbroad(data, id)).length;
   add('injured', hurt, `🩹 부상 ${hurt}명`);
   const news = unreadNews(data);
   add('news', news, `📰 새 소식 ${news}건`);
@@ -15186,6 +15934,146 @@ function choose(root, o, onOk, onCancel) {
 __exports.choose = choose;
 });
 
+__define('ui/growth.js', function (__exports, __require) {
+"use strict";
+// 단장실 `육성` 탭: 투자 4종과 구종 훈련. 규칙과 문구는 core가 정하고 여기서는 고르고 보여 주기만 한다.
+const { BALANCE } = __require('core/balance.js');
+const { formatWon } = __require('core/club.js');
+const { attrChoices, buyInvest, investLine, investOptions } = __require('core/invest.js');
+const { gaugeGoal, pitchTrainees, trainingInfo } = __require('core/training.js');
+const { POS_NAME } = __require('core/roster.js');
+const { button, dialog, h, toast } = __require('ui/dom.js');
+const { choose } = __require('ui/choose.js');
+
+const P = BALANCE.pitchTraining;
+const ROLE = { SP: '선발', RP: '불펜' };
+const BUY = { trainer: '맡기기', abroad: '유학 보내기', special: '훈련시키기', rehab: '재활 시작' };
+const money = (v) => (v ? formatWon(v) : '무료');
+
+// 배우던 새 구종을 버리게 되면 먼저 묻는다. 허브의 훈련 카드도 함께 쓴다.
+function askTraining(app, root, change) {
+  const go = () => {
+    const r = app.setTraining(change);
+    if (!r.ok || r.changed) toast(r.ok ? r.message : r.reason);
+  };
+  const { focus, gauge, target, pitch } = app.season.data.training;
+  const same = change.focus === focus && change.target === target && change.pitch === pitch;
+  if (focus !== 'learn' || !gauge || same) return go();
+  return dialog(root, '배우던 구종을 그만둘까요?', h('p', {}, `새 구종 게이지 ${Math.floor(gauge)}만큼이 사라지고 0부터 다시 찹니다.`), [
+    { label: '바꾸기', testid: 'dlg-ok', danger: true, run: go }, { label: '계속 배우기', testid: 'dlg-cancel' }]);
+}
+
+function createGrowthTab(app, root, { run, paint, link }) {
+  let opened = null; // 처음에는 모두 접어 둔다
+  const sub = (p) => `${ROLE[p.role] ?? POS_NAME[p.pos]} · ${p.age}세 · 종합 ${p.overall}`;
+  const tag = (text, cls = '') => text && h('em', { class: `gr-tag ${cls}` }, text);
+
+  function fold(id, title, side, desc, body) {
+    const on = opened === id;
+    return h('li', { class: `gr-fold${on ? ' on' : ''}` },
+      h('button', { type: 'button', class: 'gr-head', testid: `gr-open-${id}`, 'aria-expanded': String(on), onclick: () => {
+        opened = on ? null : id;
+        paint();
+      } }, h('b', {}, title), h('em', {}, side), h('small', {}, desc), h('i', { 'aria-hidden': 'true' }, on ? '▴' : '▾')),
+      on && h('div', { class: 'gr-body', testid: `gr-body-${id}` }, body()));
+  }
+
+  // ── 투자 ──
+  function confirm(s, k, x) {
+    const text = [`비용 ${money(x.cost)} · 예상 ${x.expectText}`, k.risk];
+    if (k.kind === 'trainer') {
+      choose(root, { title: `${x.name} · ${k.name}`, note: `${text.join('. ')}. 먼저 키울 능력치를 고르세요. 상한에 닿으면 가장 약한 능력치로 넘어갑니다.`, ok: `${money(x.cost)} 투자`, pick: x.attr, choices: attrChoices(s, x.id).map((a) => ({ id: a.attr, name: a.name, sub: `지금 ${a.value}` })) },
+        (attr) => run((y) => buyInvest(y, k.kind, x.id, { attr })));
+      return;
+    }
+    dialog(root, `${x.name} · ${k.name}`, [h('p', {}, text[0], x.attrName && ` (${x.attrName})`), h('p', { class: 'dim' }, `${k.desc}. ${text[1]}.`)], [
+      { label: `${money(x.cost)} 투자`, testid: 'dlg-ok', primary: true, run: () => run((y) => buyInvest(y, k.kind, x.id)) }, { label: '취소', testid: 'dlg-cancel' }]);
+  }
+
+  function card(s, k, x) {
+    return h('li', { class: 'gr-card', testid: `gr-pick-${k.kind}-${x.id}` }, link(x, sub(x)), tag(x.tag),
+      h('p', {}, h('b', {}, x.expectText), x.attrName && ` ${x.attrName}`, h('span', {}, money(x.cost))),
+      button(BUY[k.kind], `btn-invest-${k.kind}-${x.id}`, () => confirm(s, k, x), 'small primary', { disabled: !x.ok, title: x.reason || null }),
+      !x.ok && h('small', { class: 'over' }, x.reason));
+  }
+
+  function investBody(s, k) {
+    const more = k.list.filter((x) => x.ok && !k.picks.includes(x));
+    const stuck = k.list.filter((x) => x.blocked && x.tag).slice(0, 3);
+    return [
+      h('p', { class: 'dim' }, `⚠ ${k.risk}.`),
+      k.closed ? h('p', { class: 'gr-closed', testid: `gr-closed-${k.kind}` }, k.closed)
+        : k.picks.length ? [h('ul', { class: 'gr-cards' }, k.picks.map((x) => card(s, k, x))),
+          more.length > 0 && button(`다른 선수 고르기 (${more.length}명)`, `btn-invest-more-${k.kind}`, () => choose(root, { title: k.name, note: '이어서 비용과 효과를 확인합니다.', ok: '고르기', choices: more.map((x) => ({ id: x.id, name: x.name, sub: `${sub(x)} · ${x.expectText} · ${money(x.cost)}` })) }, (id) => confirm(s, k, more.find((x) => x.id === id))), 'small')]
+          : h('p', { class: 'gr-closed' }, k.kind === 'rehab' ? '재활이 필요한 부상 선수가 없습니다' : '지금 효과를 볼 수 있는 선수가 없습니다'),
+      !k.closed && stuck.length > 0 && h('ul', { class: 'gr-stuck' }, stuck.map((x) => h('li', {}, tag(x.tag, 'cap'), h('span', {}, h('b', {}, x.name), ` ${x.reason}`)))),
+    ];
+  }
+
+  // ── 구종 훈련 ──
+  const train = (change) => askTraining(app, root, change);
+  function pickType(p, focus) {
+    const list = focus === 'learn' ? p.learn : p.pitches.filter((x) => !x.reason);
+    choose(root, {
+      title: `${p.name} · ${focus === 'learn' ? '새 구종' : '구종 강화'}`, ok: '훈련 시작',
+      note: focus === 'learn' ? `완성도 ${P.start}에서 시작합니다. 배운 직후에는 효과가 거의 없습니다.` : `한 번 채울 때마다 최대 +${P.gain}, 한 시즌 +${P.seasonMax}까지 오릅니다.`,
+      choices: list.map((x) => ({ id: x.type, name: x.name, sub: focus === 'learn' ? `게이지 ${x.need}회 · 약 ${x.games}경기` : `지금 ${x.value} · 다음 +${x.step}` })),
+    }, (pitch) => train({ focus, target: p.id, pitch }));
+  }
+
+  function pitchBody(list, focus) {
+    const can = (p) => (focus === 'learn' ? p.learn.length > 0 : Boolean(p.weakest));
+    const open = list.filter(can);
+    const picks = open.slice(0, 3);
+    const row = (p) => h('li', { class: 'gr-card', testid: `gr-pick-${focus}-${p.id}` }, link(p, sub(p)), focus === 'pitch' && tag('구종 낮음'),
+      h('p', { class: 'gr-pitches' }, p.pitches.map((x) => h('span', {}, `${x.name} ${x.value}`, x.tag && tag(x.tag, 'cap')))),
+      button(focus === 'learn' ? '구종 고르기' : '강화하기', `btn-${focus}-${p.id}`, () => pickType(p, focus), 'small primary'));
+    return [
+      h('p', { class: 'dim' }, focus === 'learn' ? `완성도 ${P.start}에서 시작해 배운 직후에는 효과가 거의 없습니다. 선발 ${P.max.SP}개, 불펜 ${P.max.RP}개까지 가질 수 있습니다.`
+        : `한 번 채우면 +${P.gain}, 한 구종은 시즌 +${P.seasonMax}까지. 상한은 ${P.cap}과 잠재력 가운데 낮은 쪽입니다.`),
+      focus === 'pitch' && open.length > 0 && button(`투수 전체 · 각자 가장 낮은 구종 (${open.length}명)`, 'btn-pitch-team', () => train({ focus: 'pitch', target: 'team' }), 'small'),
+      picks.length ? h('ul', { class: 'gr-cards' }, picks.map(row)) : h('p', { class: 'gr-closed' }, focus === 'learn' ? '새 구종을 배울 수 있는 투수가 없습니다' : '올릴 수 있는 구종이 없습니다'),
+      open.length > 3 && button(`다른 투수 고르기 (${open.length - 3}명)`, `btn-${focus}-more`, () => choose(root, { title: '투수 고르기', note: '이어서 구종을 고릅니다.', ok: '고르기', choices: open.slice(3).map((p) => ({ id: p.id, name: p.name, sub: sub(p) })) }, (id) => pickType(open.find((p) => p.id === id), focus)), 'small'),
+    ];
+  }
+
+  function nowTraining(s) {
+    const t = s.data.training;
+    const info = trainingInfo(t.focus);
+    if (!info) return '지금 고른 훈련이 없습니다';
+    const who = t.target === 'team' ? '전체' : s.ctx.players[t.target]?.name ?? '';
+    return `지금 훈련: ${info.name}${t.pitch ? ` ${BALANCE.pitchTypes[t.pitch].name}` : ''} · ${who} · ${Math.floor(t.gauge)} / ${gaugeGoal(t)}`;
+  }
+
+  return function growthTab(s) {
+    const o = investOptions(s);
+    const pit = pitchTrainees(s.data, s.ctx);
+    const playing = s.data.phase !== 'offseason' && !s.finished;
+    return h('div', { class: 'fo-roster gr-tab', testid: 'fo-growth' },
+      h('section', { class: 'panel' },
+        h('div', { class: 'panel-head' }, h('h2', {}, '육성 투자'), h('b', { class: 'gr-money', testid: 'gr-spendable' }, `쓸 수 있는 돈 ${formatWon(o.spendable)}`)),
+        h('p', { class: 'dim tip' }, o.spendable < o.budget ? `예산 ${formatWon(o.budget)}에서 시즌 끝에 낼 연봉과 사치세를 남겨 둔 금액입니다.` : '예산 안에서만 투자합니다. 시즌이 지날수록 낼 연봉만큼은 남겨 둡니다.'),
+        h('ul', { class: 'gr-list' }, o.kinds.map((k) => fold(k.kind, k.name, k.max ? `${k.used} / ${k.max}명` : `${k.list.length}명`, k.desc, () => investBody(s, k)))),
+        o.trainers.length > 0 && [h('h3', {}, '전담 트레이너'), h('ul', { class: 'gr-trainers', testid: 'gr-trainers' }, o.trainers.map((x) => h('li', {}, h('b', {}, x.name), h('span', {}, x.attrName), h('div', { class: 'gauge', role: 'img', 'aria-label': `게이지 ${x.gauge}%` }, h('i', { style: { width: `${x.gauge}%` } })), h('small', {}, `${x.gauge} / ${x.gaugeMax}`))))],
+        h('h3', {}, '구종 훈련'),
+        h('p', { class: 'dim tip' }, '집중 훈련과 같은 게이지를 씁니다. 승패에는 능력치 훈련이 더 크게 작용하니, 능력치가 상한에 닿은 뒤에 고르면 좋습니다.'),
+        h('p', { class: 'gr-now', testid: 'gr-now' }, nowTraining(s)),
+        playing ? h('ul', { class: 'gr-list' },
+          fold('pitch', '구종 강화', `+${P.gain}`, '던지는 구종의 완성도를 올립니다', () => pitchBody(pit, 'pitch')),
+          fold('learn', '새 구종', `게이지 ${Math.min(...Object.values(P.learn))}~${Math.max(...Object.values(P.learn))}회`, '투수 한 명이 새 구종을 배웁니다', () => pitchBody(pit, 'learn')))
+          : h('p', { class: 'gr-closed' }, '구종 훈련은 시즌 중에 할 수 있습니다')),
+      h('section', { class: 'panel' }, h('h2', {}, '투자 기록'),
+        h('p', { class: 'gr-league', testid: 'gr-league' }, investLine(s.data)),
+        h('ul', { class: 'gr-log', testid: 'gr-log' }, o.log.length ? o.log.map((x) => h('li', {},
+          h('p', {}, h('b', {}, x.name), ` ${o.kinds.find((k) => k.kind === x.kind).name}`, tag(x.tag)),
+          h('p', {}, `${formatWon(x.cost)} · 예상 ${x.expect} · 실제 ${x.actual ?? '진행 중'}`))) : h('li', { class: 'dim' }, '아직 투자한 기록이 없습니다.'))));
+  };
+}
+
+__exports.askTraining = askTraining;
+__exports.createGrowthTab = createGrowthTab;
+});
+
 __define('ui/playerProfile.js', function (__exports, __require) {
 "use strict";
 // 선수 프로필 모달. 값과 라벨은 core/playerProfile.js가 만들고, 여기서는 그리기와 열고 닫기만 한다.
@@ -15298,7 +16186,7 @@ const VIEW = {
 function badgeRow(m) {
   const tag = (on, cls, text, testid) => on && h('em', { class: `fo-badge ${cls}`, testid }, text);
   const list = [
-    m.military.golden && exemptBadge('pp-badge-exempt'), tag(m.foreign, 'foreign', '외국인'), tag(m.rookie, 'rookie', '루키'), tag(m.injured, 'hurt', `부상 D-${m.daysLeft}`),
+    m.military.golden && exemptBadge('pp-badge-exempt'), tag(m.foreign, 'foreign', '외국인'), tag(m.rookie, 'rookie', '루키'), tag(m.injured, 'hurt', `부상 D-${m.daysLeft}`), tag(m.abroad, 'duty', `해외 유학 D-${m.daysLeft}`),
     tag(m.military.status === 'pending', 'duty', '입대 대상'), tag(m.military.status === 'serving', 'duty', m.military.label), tag(m.retiring, '', '은퇴 예정'), tag(m.unit === 'farm', '', '2군'),
   ].filter(Boolean);
   return list.length > 0 && h('p', { class: 'pp-badges', testid: 'pp-badges' }, list);
@@ -15520,10 +16408,12 @@ const { choose: pickOne } = __require('ui/choose.js');
 const { condTag } = __require('ui/fans.js');
 const { emblem } = __require('ui/emblem.js');
 const { portrait } = __require('ui/portrait.js');
+const { createGrowthTab } = __require('ui/growth.js');
 const { exemptBadge, profileLink } = __require('ui/playerProfile.js');
+const { investLine } = __require('core/invest.js');
 
 const G = BALANCE.management;
-const TABS = [['roster', '선수단'], ['farm', '2군'], ['fa', 'FA'], ['trade', '트레이드'], ['foreign', '외국인'], ['draft', '드래프트'], ['military', '병역'], ['intl', '국제·해외'], ['news', '소식'], ['squad', '선수 명단']];
+const TABS = [['roster', '선수단'], ['farm', '2군'], ['grow', '육성'], ['fa', 'FA'], ['trade', '트레이드'], ['foreign', '외국인'], ['draft', '드래프트'], ['military', '병역'], ['intl', '국제·해외'], ['news', '소식'], ['squad', '선수 명단']];
 const TODO_TAB = { military: 'military', draft: 'draft', fa: 'fa', posting: 'intl', intl: 'intl', cap: 'roster', injured: 'squad', news: 'news' };
 const ROLE = { SP: '선발', RP: '불펜' };
 const LOG_ROWS = 6;
@@ -15539,7 +16429,7 @@ function detail(p) {
 function badges(p) {
   return [
     p.foreign && h('em', { class: 'fo-badge foreign' }, '외국인'), p.rookie && h('em', { class: 'fo-badge rookie' }, '루키'),
-    p.daysLeft > 0 && h('em', { class: 'fo-badge hurt' }, `부상 D-${p.daysLeft}`), p.retiring && h('em', { class: 'fo-badge' }, '은퇴 예정'),
+    p.daysLeft > 0 && h('em', { class: `fo-badge ${p.abroad ? 'duty' : 'hurt'}` }, `${p.abroad ? '유학' : '부상'} D-${p.daysLeft}`), p.strainLeft > 0 && h('em', { class: 'fo-badge' }, `특훈 피로 D-${p.strainLeft}`), p.retiring && h('em', { class: 'fo-badge' }, '은퇴 예정'),
   ];
 }
 
@@ -15827,6 +16717,7 @@ function createFrontOffice(app) {
     const gone = s.data.retirees.filter((r) => r.teamId === s.data.userTeam);
     return h('section', { class: 'panel fo-banner', testid: 'fo-offseason-banner' },
       h('div', {}, h('h2', {}, `${s.data.year}시즌 스토브리그`), h('p', {}, done ? `${s.data.year + 1}시즌을 시작할 수 있습니다. 넘기면 FA·외국인 명단이 닫힙니다.` : '신인 드래프트를 마치면 다음 시즌으로 넘어갈 수 있습니다.'),
+        h('p', { class: 'dim', testid: 'fo-invest-line' }, investLine(s.data)),
         gone.length > 0 && h('p', { class: 'dim', testid: 'fo-retirees' }, '은퇴: ', gone.map((r) => profileLink(app, r.id, `retiree-${r.id}`, { open: () => app.profile.openRetiree(r.id) }, h('u', {}, `${r.name}(${r.age})`)))),
         cap.tax > 0 && h('p', { class: 'over' }, `지금 넘기면 사치세 ${formatWon(cap.tax)}`)),
       button(`${s.data.year + 1}시즌 시작`, 'btn-next-season', () => {
@@ -15836,7 +16727,8 @@ function createFrontOffice(app) {
       }, 'primary big', { disabled: !done }));
   }
 
-  const VIEW = { roster: rosterTab, farm: farmTab, fa: faTab, trade: tradeTab, foreign: foreignTab, draft: draftTab, military: militaryTab, intl: intlTab, news: newsTab, squad: squadTab };
+  const growthTab = createGrowthTab(app, root, { run, paint: () => paint(), link: (p, sub) => profileLink(app, p.id, `grow-profile-${p.id}`, { source: 'grow', class: 'pp-who' }, h('span', { class: 'fo-name' }, h('b', {}, h('u', {}, p.name)), h('small', {}, sub))) });
+  const VIEW = { roster: rosterTab, farm: farmTab, grow: growthTab, fa: faTab, trade: tradeTab, foreign: foreignTab, draft: draftTab, military: militaryTab, intl: intlTab, news: newsTab, squad: squadTab };
 
   function open(id) {
     tab = id;
@@ -16178,7 +17070,9 @@ const { FACILITY_IDS, attendanceFor, canUpgrade, formatWon } = __require('core/c
 const { POS_NAME, overall } = __require('core/roster.js');
 const { recordText } = __require('core/quickSim.js');
 const { rate3 } = __require('core/stats.js');
-const { TRAINING_FOCUS, canGrow, setTraining, trainees, trainingInfo, trainingTargets } = __require('core/training.js');
+const { PITCH_NAME, pitchBlock, pitchStep } = __require('core/pitchGrowth.js');
+const { askTraining } = __require('ui/growth.js');
+const { TRAINING_FOCUS, canGrow, gaugeGoal, isPitchFocus, setTraining, trainees, trainingInfo, trainingTargets } = __require('core/training.js');
 const { button, dialog, fill, h, toast } = __require('ui/dom.js');
 const { emblem } = __require('ui/emblem.js');
 const { POWER_NOTE, recruitButton, roleName } = __require('ui/hall.js');
@@ -16347,17 +17241,25 @@ function createHub(app) {
           line('관중·수입', r.attendance.homeGames ? `홈 ${r.attendance.homeGames}경기 ${r.attendance.total.toLocaleString('en-US')}명 · ` : '원정 · ', `수입 +${formatWon(r.income.total)}`),
           line('팬심', `${Math.round(r.fans.before)} → ${Math.round(r.fans.after)} (${signed(r.fans.delta, 1)})`),
           line('순위', `${r.season.rank}위 · ${recordText(r.season)} · ${r.season.streak}`),
-          line('훈련', t.focus ? `${t.focusName} 게이지 ${signed(Math.round(t.gained))} → ${Math.floor(t.gaugeAfter)}` : '훈련을 고르지 않아 게이지가 쌓이지 않았습니다', t.ups.map((u) => h('p', { class: 'grew' }, u.text))))));
+          line('훈련', t.focus ? `${t.focusName} 게이지 ${signed(Math.round(t.gained))} → ${Math.floor(t.gaugeAfter)}` : '훈련을 고르지 않아 게이지가 쌓이지 않았습니다', t.ups.map((u) => h('p', { class: 'grew' }, u.text))),
+          r.invest && line('육성 투자', h('span', { testid: 'sum-invest' }, r.invest)))));
   }
 
   // ── 집중 훈련 ──
   function applyTraining(change) {
-    const r = app.setTraining(change);
-    if (!r.ok || r.changed) toast(r.ok ? r.message : r.reason);
+    askTraining(app, root, change);
   }
 
   function preview(s, info) {
     const { players } = app.context;
+    const { target, pitch } = s.data.training;
+    if (isPitchFocus(info.id)) {
+      if (!pitch) return '투수마다 가장 낮은 구종을 올립니다';
+      const name = `${players[target].name} ${PITCH_NAME[pitch]}`;
+      if (info.id === 'learn') return `${name} 배우는 중 · 완성도 ${BALANCE.pitchTraining.start}에서 시작합니다`;
+      const step = pitchStep(s.data, players[target], pitch);
+      return step ? `완료 시 ${name} ${players[target].pitches[pitch]} → ${players[target].pitches[pitch] + step}` : `${pitchBlock(s.data, players[target], pitch).reason}. 다른 훈련을 골라 보세요`;
+    }
     const list = trainees(s.data, app.context).map((id) => players[id]);
     const open = list.filter((p) => canGrow(s.data, app.context, p.id, info.attr));
     if (!open.length) return `${info.attrName} 상한에 도달했습니다. 다른 훈련을 골라 보세요`;
@@ -16371,16 +17273,19 @@ function createHub(app) {
     const info = trainingInfo(focus);
     const { players } = app.context;
     const shown = Math.floor(gauge);
+    const goal = gaugeGoal(s.data.training);
+    const pitching = isPitchFocus(focus);
     const log = s.data.trainingLog.slice(-LOG_ROWS).reverse();
     return h('section', { class: 'panel training-card', testid: 'training-card' },
-      h('div', { class: 'panel-head' }, h('h2', {}, '집중 훈련'), info && h('b', { class: 'gauge-num' }, `${shown} / ${BALANCE.training.gaugeMax}`)),
-      h('div', { class: 'gauge', testid: 'train-gauge', role: 'progressbar', 'aria-label': '훈련 게이지', 'aria-valuemin': '0', 'aria-valuemax': String(BALANCE.training.gaugeMax), 'aria-valuenow': String(shown) }, h('i', { style: { width: `${(gauge / BALANCE.training.gaugeMax) * 100}%` } })),
+      h('div', { class: 'panel-head' }, h('h2', {}, '집중 훈련'), info && h('b', { class: 'gauge-num' }, `${shown} / ${goal}`)),
+      h('div', { class: 'gauge', testid: 'train-gauge', role: 'progressbar', 'aria-label': '훈련 게이지', 'aria-valuemin': '0', 'aria-valuemax': String(goal), 'aria-valuenow': String(shown) }, h('i', { style: { width: `${(gauge / goal) * 100}%` } })),
       h('p', { class: 'train-now' }, info ? preview(s, info) : '집중 훈련을 고르세요. 경기를 치를 때마다 게이지가 찹니다'),
       h('div', { class: 'focus-list', role: 'group', 'aria-label': '훈련 종류' }, TRAINING_FOCUS.map((f) => h('button', {
         type: 'button', class: 'chip-btn', testid: `train-focus-${f.id}`, 'aria-pressed': String(f.id === focus), title: f.desc, onclick: () => applyTraining({ focus: f.id }),
       }, h('b', {}, f.name), h('small', {}, `${f.group === 'pit' ? '투수' : '야수'} ${f.attrName}`)))),
-      h('h3', {}, '훈련 대상'),
-      h('div', { class: 'target-list', role: 'group', 'aria-label': '훈련 대상' }, trainingTargets(s.data, app.context).map((t) => {
+      button([h('b', {}, pitching ? `${info.name} 중` : '구종 훈련 · 육성 투자'), h('small', {}, '단장실 육성 탭 →')], 'btn-hub-growth', () => app.go('front-office', { tab: 'grow' }), 'small hub-growth'),
+      !pitching && h('h3', {}, '훈련 대상'),
+      !pitching && h('div', { class: 'target-list', role: 'group', 'aria-label': '훈련 대상' }, trainingTargets(s.data, app.context).map((t) => {
         const p = players[t.id];
         return h('button', { type: 'button', class: 'chip-btn', testid: `train-target-${t.id}`, 'aria-pressed': String(t.id === target), onclick: () => applyTraining({ target: t.id }) },
           h('b', {}, t.name), h('small', {}, p ? `${p.age}세 · ${POS_NAME[p.pos]} · 종합 ${overall(p)}` : `${t.count}명 · 천천히 함께`));
@@ -17628,7 +18533,7 @@ function createManager(app) {
           },
         }, h('b', {}, p.name, condTag(p, `pen-cond-${id}`), traitChips(p)), h('small', {}, `${p.hand === 'L' ? '좌' : '우'} · 구위 ${p.stuff} 제구 ${p.control}${p.armSlot ? ` · ${BALANCE.armSlot[p.armSlot].name}` : ''}${s?.outs ? ` · ERA ${pitchingRates(s).era.toFixed(2)}` : ''}`), staminaTag(stamina, backToBack)));
       })),
-      hurt.length > 0 && h('p', { class: 'hurt-line', testid: 'manager-injured' }, hurt.map((x) => h('span', {}, `${x.name} `, h('em', {}, `부상 D-${x.daysLeft}`)))),
+      hurt.length > 0 && h('p', { class: 'hurt-line', testid: 'manager-injured' }, hurt.map((x) => h('span', {}, `${x.name} `, h('em', {}, `${x.abroad ? '유학' : '부상'} D-${x.daysLeft}`)))),
       h('h3', {}, '벤치'),
       h('ul', { class: 'picks' }, side.bench.map((id) => {
         const p = g.players[id];
@@ -17786,6 +18691,7 @@ __exports.createManager = createManager;
 __define('ui/myPlayer.js', function (__exports, __require) {
 "use strict";
 // 나만의 타자·투수: 만들기 폼과 한 시즌 대시보드.
+const { PITCH_NAME, learnNeed, learnable, pitchBlock } = __require('core/pitchGrowth.js');
 const { BALANCE } = __require('core/balance.js');
 const { awardsOfPlayer, warTable } = __require('core/awards.js');
 const { hallFull } = __require('core/hallOfFame.js');
@@ -17804,6 +18710,7 @@ const { traitChips } = __require('ui/fans.js');
 const { awardChips, roleName } = __require('ui/hall.js');
 
 const M = BALANCE.myPlayer;
+const P = BALANCE.pitchTraining;
 const KIND = { batter: '타자', pitcher: '투수' };
 const ATTRS = {
   batter: [['contact', '컨택트'], ['power', '파워'], ['eye', '선구안'], ['speed', '주력'], ['range', '수비 범위'], ['glove', '수비'], ['arm', '송구']],
@@ -18003,20 +18910,47 @@ function createMyPlayerView(app) {
       button('기록실에서 순위 보기', 'btn-my-records', () => app.go('records', { source: 'career', mode }), 'small'));
   }
 
+  // 구종 훈련 한 줄 안내
+  function pitchText(t, now, left) {
+    if (t.pitch.kind === 'learn') return t.capped ? '배울 수 없는 구종입니다. 다른 훈련을 골라 보세요' : `새 구종 ${t.attrName} · 게이지 ${left} 남음. 완성도 ${P.start}에서 시작합니다`;
+    return t.capped ? `${t.tag} · ${t.attrName} ${now}. 다른 훈련을 골라 보세요` : `게이지 ${left}을 채우면 ${t.attrName} ${now}에서 최대 +${P.gain}`;
+  }
+
+  function pitchChips(c, chip) {
+    const { data } = c.season;
+    const list = learnable(c.player, true);
+    return h('div', { class: 'my-pitches', testid: 'my-pitches' },
+      h('h3', {}, '구종 강화'),
+      h('div', { class: 'focus-list', role: 'group', 'aria-label': '구종 강화' }, Object.entries(c.player.pitches).map(([type, v]) => {
+        const block = pitchBlock(data, c.player, type, true);
+        return chip(`pitch:${type}`, `${PITCH_NAME[type]} ${v}`, block?.tag, block && `pitch:${type}` !== c.data.myTraining.attr);
+      })),
+      h('h3', {}, '새 구종'),
+      list.length ? h('div', { class: 'focus-list', role: 'group', 'aria-label': '새 구종' }, list.map((type) => chip(`learn:${type}`, PITCH_NAME[type], `게이지 ${learnNeed(type)}회`)))
+        : h('p', { class: 'dim' }, `구종을 ${P.max[c.player.role]}개 모두 익혔습니다.`),
+      h('p', { class: 'dim tip' }, `한 번 채우면 +${P.gain}, 한 구종은 시즌 +${P.seasonMax}, 상한 ${P.cap}. 새 구종은 배운 직후에는 효과가 거의 없습니다.`));
+  }
+
   function trainingCard(c) {
     const t = c.training();
     const shown = Math.floor(t.gauge);
-    const now = c.player[t.attr];
+    const now = t.pitch ? c.player.pitches[t.pitch.type] : c.player[t.attr];
+    const left = Math.ceil(t.goal - t.gauge);
+    const pick = (attr) => () => {
+      const go = () => {
+        const r = app.trainMy(mode, attr);
+        if (!r.ok) toast(r.reason);
+      };
+      if (t.pitch?.kind !== 'learn' || !t.gauge || attr === t.attr) return go();
+      return dialog(root, '배우던 구종을 그만둘까요?', h('p', {}, `새 구종 게이지 ${shown}만큼이 사라지고 0부터 다시 찹니다.`), [{ label: '바꾸기', testid: 'dlg-ok', danger: true, run: go }, { label: '계속 배우기', testid: 'dlg-cancel' }]);
+    };
+    const chip = (attr, name, sub, off) => h('button', { type: 'button', class: 'chip-btn', testid: `my-train-${attr.replace(':', '-')}`, 'aria-pressed': String(attr === t.attr), disabled: Boolean(off), onclick: pick(attr) }, h('b', {}, name), sub && h('small', {}, sub));
     return h('section', { class: 'panel', testid: 'my-training' },
-      h('div', { class: 'panel-head' }, h('h2', {}, '훈련'), h('b', { class: 'gauge-num' }, `${shown} / ${M.gaugeMax}`)),
-      h('div', { class: 'gauge', testid: 'my-train-gauge', role: 'progressbar', 'aria-label': '훈련 게이지', 'aria-valuemin': '0', 'aria-valuemax': String(M.gaugeMax), 'aria-valuenow': String(shown) }, h('i', { style: { width: `${(t.gauge / M.gaugeMax) * 100}%` } })),
-      h('p', { class: 'train-now' }, t.capped ? `상한 도달 · ${t.total >= t.totalMax ? `이번 시즌은 +${t.totalMax}까지 자랍니다` : '다른 훈련을 골라 보세요'}` : `+1까지 게이지 ${Math.ceil(M.gaugeMax - t.gauge)} · 완료 시 ${t.attrName} ${now} → ${now + 1}`),
-      h('div', { class: 'focus-list', role: 'group', 'aria-label': '훈련 종류' }, Object.entries(M.train[mode]).map(([k, n]) => h('button', {
-        type: 'button', class: 'chip-btn', testid: `my-train-${k}`, 'aria-pressed': String(k === t.attr), onclick: () => {
-          const r = app.trainMy(mode, k);
-          if (!r.ok) toast(r.reason);
-        },
-      }, h('b', {}, n)))),
+      h('div', { class: 'panel-head' }, h('h2', {}, '훈련'), h('b', { class: 'gauge-num' }, `${shown} / ${t.goal}`)),
+      h('div', { class: 'gauge', testid: 'my-train-gauge', role: 'progressbar', 'aria-label': '훈련 게이지', 'aria-valuemin': '0', 'aria-valuemax': String(t.goal), 'aria-valuenow': String(shown) }, h('i', { style: { width: `${(t.gauge / t.goal) * 100}%` } })),
+      h('p', { class: 'train-now' }, t.pitch ? pitchText(t, now, left) : t.capped ? `상한 도달 · ${t.total >= t.totalMax ? `이번 시즌은 +${t.totalMax}까지 자랍니다` : '다른 훈련을 골라 보세요'}` : `+1까지 게이지 ${Math.ceil(M.gaugeMax - t.gauge)} · 완료 시 ${t.attrName} ${now} → ${now + 1}`),
+      h('div', { class: 'focus-list', role: 'group', 'aria-label': '훈련 종류' }, Object.entries(M.train[mode]).map(([k, n]) => chip(k, n))),
+      c.pitcher && pitchChips(c, chip),
       h('p', { class: 'dim tip' }, `경기를 치르면 저절로 찹니다. 이번 시즌 성장 +${t.total} / +${t.totalMax}`),
       h('ul', { class: 'hub-log', testid: 'my-train-log' }, t.log.length ? t.log.slice(-LOG_ROWS).reverse().map((x) => h('li', {}, x.text)) : h('li', {}, '아직 오른 능력치가 없습니다.')));
   }
@@ -18737,7 +19671,8 @@ const { nicknameOf } = __require('core/traits.js');
 const { fanReactions } = __require('core/fanReaction.js');
 const { loadItem, onStorageProblem, removeItem, saveItem } = __require('core/storage.js');
 const { canUpgrade, upgradeFacility } = __require('core/club.js');
-const { setTraining, trainingTargets } = __require('core/training.js');
+const { buyInvest, investOptions } = __require('core/invest.js');
+const { pitchTrainees, setTraining, trainingTargets } = __require('core/training.js');
 const { TEAM_IDS, TEAM_MAP } = __require('data/teams.js');
 const { fullBoard, recordsBoard } = __require('core/awards.js');
 const { addToHall, cleanHall, hallFull, recruitHof, removeFromHall, syncRecruited } = __require('core/hallOfFame.js');
@@ -18780,7 +19715,7 @@ const { createSaveAlert } = __require('ui/saveAlert.js');
 const { createSettings } = __require('ui/settings.js');
 const { dialog, fill, h, toast } = __require('ui/dom.js');
 
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 const EXHIBITION_SEED = 1; // 시즌이 없을 때 아케이드·더비에 쓰는 로스터
 const TIMES = ['day', 'sunset', 'night'];
 const DEFAULTS = { time: 'day', difficulty: 'normal', sound: true, volume: 0.6, teamId: 'beacons', assist: true, decisionCards: true, pitchTiming: false, directScope: 'pa', orientation: 'portrait', orientationMigrated: true, progressSpeed: 1.5, chanceOnly: false, chanceTitle: false, aimAssist: 'auto' };
@@ -19961,6 +20896,9 @@ function debugApi(app) {
       draftState: () => read(draftState),
       draftPick: (id) => deal((s) => draftPick(s, id)),
       draftAuto: () => deal(draftAuto),
+      investOptions: () => read(investOptions),
+      invest: (kind, id, o) => deal((s) => buyInvest(s, kind, id, o)),
+      pitchers: () => read((s) => pitchTrainees(s.data, s.ctx), []),
       startOffseason: () => plain(app.startOffseason()),
       nextSeason: () => plain(app.nextSeason()),
     },
@@ -19999,7 +20937,7 @@ function debugApi(app) {
       playNext: () => plain(app.postseasonPlayNext()),
     },
     training: {
-      set: (focus, target) => plain(app.setTraining({ focus, target })),
+      set: (focus, target, pitch) => plain(app.setTraining({ focus, target, pitch })),
       state: () => (app.season ? plain(app.season.data.training) : null),
       targets: () => (app.season ? plain(trainingTargets(app.season.data, app.season.ctx)) : []),
     },
@@ -20115,10 +21053,10 @@ __require('main.js');
   <button type="button" id="pwa-update-dismiss" aria-label="알림 닫기" style="appearance:none;border:0;background:transparent;color:#221600;font:700 15px/1 inherit;padding:8px 8px;cursor:pointer;">✕</button>
 </div>
 <script>
-/* PWA boot (v0.8.0) — 게임 스크립트와 독립적으로 동작 */
+/* PWA boot (v0.8.1) — 게임 스크립트와 독립적으로 동작 */
 (function () {
   'use strict';
-  var PAGE_VERSION = '0.8.0';
+  var PAGE_VERSION = '0.8.1';
   var toast = document.getElementById('pwa-update-toast');
   var applyBtn = document.getElementById('pwa-update-apply');
   var dismissBtn = document.getElementById('pwa-update-dismiss');
